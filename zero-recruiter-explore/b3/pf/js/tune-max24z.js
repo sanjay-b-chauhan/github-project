@@ -9,7 +9,7 @@
    Sizes: Name 24, Section 16, Title 14, Body 12/18, Meta 12/16. Every 12 line shares one colour (Secondary).
    js/tune4.js reads this. */
 window.TUNE = {
-  id: 'max26-v97', build: 'Sirjan · build v97',
+  id: 'max26-v97', build: 'build v97',
   fonts: [
     { name: 'Inter', css: '"Inter",-apple-system,system-ui,sans-serif', url: 'https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..600&display=swap' },
     { name: 'Geist', css: '"Geist",system-ui,sans-serif', url: 'https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap' },

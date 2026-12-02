@@ -2,17 +2,17 @@
    by css/max21.css), as pills of the same make as the level.
    real17 (v67): for max20. Zero's read, condensed: a one-line head, the summary clamped to three lines with Read
    more, the questions folded behind one row, the links as four slim one-line buttons.
-   real16 (v66): for max19, Sirjan condensed. Few things show and the rest opens on request: a folded project group
+   real16 (v66): for max19, the learner, condensed. Few things show and the rest opens on request: a folded project group
    (Earlier builds), "See all" for tools, certificates and skills, all recommendations in a row moved with arrow
    buttons or the arrow keys, and in the popup her Result shows while Context and Action open on click.
-   real15 (v65): for max18, the edited Sirjan. Projects sit in named groups (Reviewed on Zero, Her own builds) with no
+   real15 (v65): for max18, the edited learner. Projects sit in named groups (Reviewed on Zero, Her own builds) with no
    fold, the tool stack sits in named groups, and recommendations are one exact sentence each in a row of three with
    a link to the rest.
-   real14 (v64): for max17 (Sirjan, every real source). Adds her LinkedIn headline under the name, link rows with their
+   real14 (v64): for max17 (every real source). Adds her LinkedIn headline under the name, link rows with their
    own second line, an Impact row, her recommendations, a source line on each project card (On Zero or Own build), a
    picture thumbnail for builds without video, and in the popup: her own builds open with their demo video or picture,
    her links, and her context, action and result.
-   real13 (v62): for max15 (Sirjan, real data). A real project (p.pz) opens the same popup: its own recording in a
+   real13 (v62): for max15 (real data). A real project (p.pz) opens the same popup: its own recording in a
    player when there is one, else its number on a card in the sky's colours; every manager review on the record;
    tools as stored; deliverables marked private. Maya's projects (p.zp) open exactly as before.
    real12 (v61): for max14. No counts after the section labels or in the tabs. Awards carry a medal. In the popup the
@@ -39,7 +39,7 @@
    picture is bigger. real3 (v47): Sanjay's notes on max.html. No rating chips on the projects, "Tool stack", the résumé and LinkedIn
    live in the right panel (and the island), a live moving gradient behind the top when the data asks for one
    (R.live), and the presentation keeps its picture at 16:9: on the left on a desktop, on top on a phone.
-   The portfolio page for one candidate, from window.REAL (real2.html: Siri, the real learner; max.html: a dummy
+   The portfolio page for one candidate, from window.REAL (real2.html: a real learner; max.html: a dummy
    candidate with every kind of record a résumé or LinkedIn can hold). Slate 12 underneath: the top is their card in
    the finish of their level, Zero's read sits on the right on a desktop and in the island on phones.
    Sections appear only when the record has them: projects, skills, tools, experience, education, publications,

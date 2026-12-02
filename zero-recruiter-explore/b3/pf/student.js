@@ -1,6 +1,6 @@
 /* b3: the real Zero portfolio (zero-portfolio v97, the public /p/ page) filled with one student from ../data.js.
    The page code is the portfolio's own; only the data is ours. No real learner data is loaded here:
-   data-real.js and sirjan-data5.js are left out on purpose. The student is picked by the hash (#7 = id 7). */
+   the learner data files are left out on purpose. The student is picked by the hash (#7 = id 7). */
 (function () {
   const X = window.ZX, id = +(location.hash.slice(1)) || 1, p = X.people.find(s => s.id === id) || X.people[0], o = p.o;
   const NAME = X.NAME, TOOL = X.TOOL, DOM = X.DOM;

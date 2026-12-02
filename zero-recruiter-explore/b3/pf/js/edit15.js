@@ -348,7 +348,7 @@
   const SPECS = {
     profile: { title: 'Profile', fields: [
       { k: 'name', label: 'Name', type: 'text', half: true, test: req(2, 60, 'your name') },
-      { k: 'tagline', label: 'Tagline', type: 'text', placeholder: 'Business Analyst at Scotiabank', hint: 'One line under your name, like a headline.', test: opt(100) },
+      { k: 'tagline', label: 'Tagline', type: 'text', placeholder: 'Business Analyst at Stripe', hint: 'One line under your name, like a headline.', test: opt(100) },
       { k: 'place', label: 'Your location', type: 'text', half: true, placeholder: 'City, region', test: req(2, 60, 'your location') },
       { k: 'bio', label: 'Bio', type: 'textarea', rows: 6, max: 600, hint: `Start a line with - or 1. to make a list. ${BOLDK} makes words bold.`, test: opt(600) },
       { k: 'media', label: 'Photo and video', type: 'media', test: (v, d) => !d.photo ? 'Add a photo' : d.pvideo === 'upload' && !d.intro ? 'Upload your video, or pick one of yours' : '' },
@@ -1045,7 +1045,7 @@
     setTimeout(next, 3000); };
   const startImport = k => { if (!ST || ST[k] || IMP) return;
     if (k === 'li') { scrim.innerHTML = `<div class="ed-modal st-modal" role="dialog" aria-modal="true" aria-labelledby="st-t"><header class="ed-mh"><h3 id="st-t">Connect your LinkedIn</h3><button class="ed-x" type="button" data-cancel aria-label="Close">${I.x(16)}</button></header>
-        <div class="st-b"><p class="st-p">Paste your profile link. Zero reads it once and fills your portfolio. You can change anything after.</p><label class="ed-l" for="st-li">Your LinkedIn</label><input id="st-li" class="ed-in" type="url" placeholder="https://www.linkedin.com/in/you" value="https://www.linkedin.com/in/sirjan-bhalla"><p class="ed-err" id="st-err" hidden></p></div>
+        <div class="st-b"><p class="st-p">Paste your profile link. Zero reads it once and fills your portfolio. You can change anything after.</p><label class="ed-l" for="st-li">Your LinkedIn</label><input id="st-li" class="ed-in" type="url" placeholder="https://www.linkedin.com/in/you" value=""><p class="ed-err" id="st-err" hidden></p></div>
         <footer class="ed-foot"><span class="ed-need"></span><button class="zj-ghost zj-sm" type="button" data-cancel>Cancel</button><button class="zj-key zj-sm" type="button" data-stgo="li">Connect</button></footer></div>`;
       scrim.hidden = false; document.documentElement.style.overflow = 'hidden'; cur = { kind: 'start', d: {} }; setTimeout(() => $('#st-li', scrim).focus(), 30); return; }
     if (k === 'cv') runImport('cv', `${(P.name || 'Your').trim().replace(/\s+/g, '_')}_Resume.pdf`); };
