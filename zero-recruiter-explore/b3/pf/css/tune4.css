@@ -1,0 +1,102 @@
+/* tune2.css (v69): the design controls as a small design system. Sanjay's control style: plain solid slabs, hairline
+   outlines, no blur, no glass, no shadows; Figma-like rows at 12px. A selected style fills its text with a blue surface. */
+@font-face{font-family:"Inter Var";src:url(../fonts/Inter-var-latin.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"GSF Var";src:url(../fonts/GoogleSansFlex-wght-ROND.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+.tune-gear,.tune-panel,.tune-toast,.tune-hl,.tune-layer{--tk:#14161b;--tk2:#5b5f68;--tk3:#8b8f97;--tl:rgba(20,22,27,.1);--tf:#f4f5f6;--tb:#2f6bff;--tbf:rgba(47,107,255,.14);font:400 12px/16px "Inter Var",system-ui,sans-serif;letter-spacing:0;color:var(--tk);-webkit-font-smoothing:antialiased}
+.tune-gear{position:fixed;right:18px;bottom:18px;z-index:2000;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#fff;color:var(--tk);box-shadow:0 0 0 1px var(--tl);cursor:pointer;transition:transform .1s}
+.tune-gear:active{transform:scale(.94)}
+.tune-gear.on{background:var(--tk);color:#fff;box-shadow:none}
+.tune-panel{position:fixed;right:18px;bottom:68px;z-index:2000;display:flex;flex-direction:column;width:352px;max-height:calc(100vh - 92px);border-radius:14px;background:#fff;box-shadow:0 0 0 1px var(--tl)}
+.tune-panel[hidden]{display:none}
+.tune-panel button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.tune-head{display:flex;align-items:center;gap:8px;padding:12px 10px 10px 14px}
+.tune-head b{font-weight:600}
+.tune-head em{flex:1;font-style:normal;color:var(--tk3)}
+.tune-x{display:grid;place-items:center;width:24px;height:24px;border-radius:7px;font-size:16px;line-height:1;color:var(--tk2)}
+.tune-x:hover{background:var(--tf);color:var(--tk)}
+.tune-tabs{display:flex;gap:2px;margin:0 10px;padding:2px;border-radius:9px;background:var(--tf)}
+.tune-tabs button{flex:1;height:26px;border-radius:7px;color:var(--tk2)}
+.tune-tabs button[aria-current="true"]{background:#fff;color:var(--tk);box-shadow:0 0 0 1px var(--tl)}
+.tune-body{flex:1;min-height:0;overflow:auto;padding:6px 10px 8px;scroll-padding-top:8px}
+.tune-body h4{margin:12px 8px 4px;font:inherit;font-weight:500;color:var(--tk3)}
+.tune-body h4:first-child{margin-top:6px}
+/* fields */
+.tune-f{position:relative;display:flex;flex-direction:column;gap:3px;min-width:0}
+.tune-f>span{color:var(--tk3)}
+.tune-wide{grid-column:1/-1}
+.tune-f input,.tune-f select,.tune-n{width:100%;height:28px;box-sizing:border-box;padding:0 8px;border:0;border-radius:7px;background:var(--tf);font:inherit;color:var(--tk);outline:0;box-shadow:0 0 0 1px transparent;font-variant-numeric:tabular-nums}
+.tune-f input:focus,.tune-f select:focus,.tune-n:focus{box-shadow:0 0 0 1px var(--tk)}
+.tune-f i{position:absolute;right:8px;bottom:6px;font-style:normal;color:var(--tk3);pointer-events:none}
+.tune-f.own input{box-shadow:0 0 0 1px var(--tb)}
+.tune-panel input[type=number]::-webkit-inner-spin-button,.tune-panel input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.tune-panel input[type=number]{-moz-appearance:textfield;appearance:textfield}
+/* system: rows of label + control */
+.tune-row{display:grid;grid-template-columns:1fr 160px;align-items:center;gap:8px;padding:3px 8px}
+.tune-row>span{font-weight:500}
+.tune-presets{display:flex;gap:4px;padding:4px 8px 2px}
+.tune-presets button{flex:1;height:26px;border-radius:7px;background:var(--tf);color:var(--tk2);font-variant-numeric:tabular-nums}
+.tune-presets button[aria-pressed="true"]{background:var(--tk);color:#fff}
+.tune-scale{display:grid;grid-template-columns:1fr 52px 52px 62px;align-items:center;gap:4px 6px;padding:2px 8px}
+.tune-scale>small{font-size:inherit;color:var(--tk3);text-align:left}
+.tune-scale>span{display:flex;flex-direction:column;min-width:0}
+.tune-scale>span b{font-weight:500}
+.tune-scale>span em{font-style:normal;color:var(--tk3)}
+.tune-scale .tune-n{height:26px;padding:0 6px}
+/* styles: one row per style, one open at a time */
+.tune-role{border-radius:9px}
+.tune-role+.tune-role{margin-top:1px}
+.tune-panel .tune-rh{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:7px 8px;border-radius:9px;text-align:left}
+.tune-rh span{font-weight:500}
+.tune-rh em{font-style:normal;color:var(--tk3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tune-panel .tune-rh:hover{background:var(--tf)}
+.tune-role.open{background:var(--tf)}
+.tune-panel .tune-role.open .tune-rh{background:var(--tb);color:#fff}
+.tune-role.open .tune-rh em{color:rgba(255,255,255,.78)}
+.tune-ctl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding:8px 8px 10px}
+.tune-ctl .tune-f input,.tune-ctl .tune-f select{background:#fff}
+.tune-two{grid-column:span 2}
+.tune-meta{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;color:var(--tk3)}
+.tune-meta button{color:var(--tb)}
+.tune-meta button[hidden]{display:none}
+/* colours and spacing */
+.tune-sp{display:grid;grid-template-columns:1fr 92px 56px 18px;align-items:center;gap:8px;padding:5px 8px}
+.tune-sp span{font-weight:500}
+.tune-sp input[type=range]{width:100%;accent-color:var(--tk)}
+.tune-sp input[type=number]{height:26px;padding:0 6px;border:0;border-radius:7px;background:var(--tf);font:inherit;color:var(--tk);outline:0;font-variant-numeric:tabular-nums}
+.tune-sp i{font-style:normal;color:var(--tk3)}
+.tune-col{grid-template-columns:1fr 40px 74px}
+.tune-col input[type=color]{width:40px;height:26px;padding:0;border:0;border-radius:7px;background:none;cursor:pointer}
+.tune-col code{font:inherit;color:var(--tk2);font-variant-numeric:tabular-nums}
+.tune-foot{display:flex;gap:6px;padding:10px;border-top:1px solid var(--tl)}
+.tune-foot button{flex:1;height:30px;border-radius:8px;background:var(--tf);white-space:nowrap}
+.tune-foot button:hover{background:#eceef0}
+.tune-foot [data-copy="changes"]{background:var(--tk);color:#fff}
+.tune-foot .tune-pick[aria-pressed="true"]{background:var(--tb);color:#fff}
+.tune-tip{margin:0;padding:0 12px 12px;color:var(--tk3)}
+/* on the page: hover in pick mode is a hairline; the selected style is a blue surface with its name */
+.tune-picking,.tune-picking *{cursor:crosshair!important}
+.tune-hl{position:fixed;z-index:1998;border-radius:4px;box-shadow:0 0 0 1px var(--tb);pointer-events:none}
+.tune-hl[hidden]{display:none}
+.tune-hl-l,.tune-sel-tag{position:absolute;left:-1px;bottom:calc(100% + 4px);padding:2px 6px;border-radius:5px;background:var(--tb);color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tune-layer{position:fixed;inset:0;z-index:1999;pointer-events:none}
+.tune-sel{position:fixed;border-radius:4px;background:var(--tbf);box-shadow:0 0 0 1.5px var(--tb)}
+.tune-toast{position:fixed;right:68px;bottom:24px;z-index:2002;padding:7px 12px;border-radius:9px;background:var(--tk);color:#fff}
+@media (max-width:700px){.tune-panel{right:8px;left:8px;width:auto;bottom:66px}}
+@media print{.tune-gear,.tune-panel,.tune-hl,.tune-layer{display:none}}
+/* sections: a handle, the name, move arrows, the eye; a hidden row goes quiet */
+.tune-panel .tune-tabs button{padding:0 2px}
+.tune-secs{display:flex;flex-direction:column;gap:2px}
+.tune-srow{display:grid;grid-template-columns:14px 1fr 24px 24px 28px;align-items:center;gap:6px;height:34px;padding:0 6px 0 8px;border-radius:9px;background:#fff;cursor:grab}
+.tune-srow:hover{background:var(--tf)}
+.tune-srow.drag{background:var(--tf);box-shadow:0 0 0 1px var(--tb)}
+.tune-srow>span{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tune-srow.off>span{color:var(--tk3)}
+.tune-grip{width:8px;height:12px;background:radial-gradient(circle,var(--tk3) 1.1px,transparent 1.3px) 0 0/4px 4px}
+.tune-panel .tune-srow button{display:grid;place-items:center;width:24px;height:24px;border-radius:7px;color:var(--tk2)}
+.tune-panel .tune-srow button:hover{background:#fff;color:var(--tk);box-shadow:0 0 0 1px var(--tl)}
+.tune-panel .tune-srow button:disabled{opacity:.3;cursor:default;box-shadow:none;background:none}
+.tune-panel .tune-srow [data-eye]{width:28px}
+.tune-srow.off [data-eye]{color:var(--tk3)}
+/* on the page: a hidden section goes with its divider and its tab; the first one shown has no divider */
+.sz-main .tune-off{display:none!important}
+.sz-main .sz-sec.tune-first{border-top:0!important;padding-top:0!important}
