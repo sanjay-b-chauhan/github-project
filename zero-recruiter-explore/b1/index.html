@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explore talent | Zero Recruiter Platform</title>
+<!-- build b1 -->
+<link rel="icon" href="img/logo/zero-mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,400;6..144,500;6..144,600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#121212;--ink2:#5c5c5c;--mute:#a0a0a0;--mute2:#b4b4b4;--line:#e5e5e5;--line2:#efefef;--canvas:#f7f7f7;--card:#fff;--soft:#fafafa;--act:#f1f1f1;--green:#1f9d55;--spring:cubic-bezier(.32,.72,0,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Google Sans Flex",Arial,Helvetica,sans-serif;color:var(--ink);background:var(--canvas);font-size:14px;-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+img{display:block}
+.app{display:flex;height:100vh}
+
+/* sidebar, replicated from company.zero.university */
+.sb{width:248px;flex:none;background:rgba(255,255,255,.6);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:16px 16px 14px}
+.sb-co{display:flex;align-items:center;gap:10px;padding:4px 6px 18px}
+.sb-co .av{width:32px;height:32px;border-radius:9px;background:#8a7b5c;color:#fff;font-size:12px;font-weight:600;display:grid;place-items:center}
+.sb-co b{display:block;font-size:14px;font-weight:600;letter-spacing:-.2px}
+.sb-co span{font-size:11.5px;color:var(--mute)}
+.sb-co .chev{margin-left:auto;color:var(--mute2)}
+.sb-h{font-size:11px;font-weight:600;color:var(--mute2);letter-spacing:.4px;text-transform:uppercase;padding:14px 10px 6px}
+.sb a{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:12px;font-size:14.5px;font-weight:500;letter-spacing:-.29px;color:#3a3a3a;text-decoration:none}
+.sb a svg{width:16px;height:16px;color:#9a9a9a;flex:none}
+.sb a:hover{background:#f6f6f6}
+.sb a.on{background:var(--act);color:var(--ink)}
+.sb a.on svg{color:var(--ink)}
+.sb-sp{flex:1}
+.sb-me{display:flex;align-items:center;gap:10px;padding:10px 6px}
+.sb-me img{width:30px;height:30px;border-radius:50%;object-fit:cover}
+.sb-me b{display:block;font-size:13.5px;font-weight:600}
+.sb-me span{font-size:11.5px;color:var(--mute)}
+.sb-ft{display:flex;align-items:center;justify-content:space-between;padding:6px 6px 0}
+.sb-ft svg{height:14px;width:auto}
+.sb-ft span{font-size:11px;color:var(--mute2)}
+
+/* main */
+.main{flex:1;min-width:0;overflow:auto;position:relative}
+.wrap{max-width:1320px;padding:44px 40px 80px}
+.top{display:flex;align-items:baseline;gap:14px}
+h1{font-size:36px;font-weight:400;letter-spacing:-1.08px;line-height:1.25}
+.count{font-size:15px;color:var(--mute);font-weight:500;letter-spacing:-.3px}
+.bar{display:flex;gap:10px;align-items:center;margin-top:26px}
+.search{flex:1;position:relative}
+.search input{width:100%;height:43px;border-radius:999px;border:1px solid var(--line);background:var(--soft);padding:0 18px 0 42px;font:inherit;font-size:14px;color:var(--ink);outline:none;transition:border-color .2s,background .2s}
+.search input:focus{border-color:#cfcfcf;background:#fff}
+.search input::placeholder{color:var(--mute)}
+.search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--mute)}
+.filters{display:flex;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.dd{position:relative}
+.dd>button{height:32px;border-radius:999px;border:1px solid var(--line);background:#fff;padding:0 12px 0 14px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:#3a3a3a;letter-spacing:-.2px;transition:border-color .2s}
+.dd>button:hover{border-color:#cfcfcf}
+.dd>button svg{width:12px;height:12px;color:var(--mute)}
+.dd.set>button{background:var(--ink);color:#fff;border-color:var(--ink)}
+.dd.set>button svg{color:#fff}
+.menu{position:absolute;top:38px;left:0;z-index:20;min-width:230px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.08);transform-origin:top left;transform:scale(.92) translateY(-4px);filter:blur(4px);opacity:0;pointer-events:none;transition:transform .32s var(--spring),filter .32s var(--spring),opacity .18s}
+.dd.open .menu{transform:none;filter:none;opacity:1;pointer-events:auto}
+.menu button{width:100%;display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:10px;font-size:13px;text-align:left;color:#2a2a2a}
+.menu button:hover{background:var(--act)}
+.menu button .n{margin-left:auto;color:var(--mute);font-variant-numeric:tabular-nums}
+.menu button.on{font-weight:600}
+.menu img{width:18px;height:18px}
+.clear{font-size:13px;color:var(--ink2);font-weight:500;padding:0 8px;height:32px;display:none}
+.clear.show{display:block}
+.clear:hover{color:var(--ink)}
+.seg{margin-left:auto;display:flex;gap:6px}
+.seg button{height:31.5px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:500;color:#3a3a3a}
+.seg button.on{background:var(--ink);color:#fff}
+.seg button:not(.on):hover{background:#eee}
+
+/* table */
+.card{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:24px;overflow:hidden}
+.tbl{width:100%;border-collapse:collapse;table-layout:fixed}
+.tbl th{height:44px;text-align:left;font-size:12px;font-weight:500;color:var(--mute);padding:0 10px;letter-spacing:-.1px;white-space:nowrap;user-select:none}
+.tbl th:first-child,.tbl td:first-child{padding-left:22px}
+.tbl th:last-child,.tbl td:last-child{padding-right:18px}
+.tbl th.s{cursor:pointer}
+.tbl th.s:hover{color:var(--ink2)}
+.tbl th .ar{display:inline-block;width:10px;margin-left:3px;color:var(--ink2);font-size:10px}
+.tbl td{height:60px;padding:0 10px;font-size:13px;border-top:1px solid var(--line2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#2b2b2b}
+.tbl tbody tr{cursor:pointer;transition:background .15s}
+.tbl tbody tr:hover{background:#fbfbfb}
+.tbl tbody tr.pick{background:#f6f6f6}
+.who{display:flex;align-items:center;gap:11px;min-width:0}
+.who img{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none}
+.who b{font-weight:500;font-size:13.5px;letter-spacing:-.2px;overflow:hidden;text-overflow:ellipsis}
+.em{color:var(--ink2)}
+.co{display:flex;align-items:center;gap:9px;min-width:0}
+.lg{width:24px;height:24px;border-radius:7px;border:1px solid var(--line2);background:#fff;display:grid;place-items:center;flex:none}
+.lg img{width:13px;height:13px;object-fit:contain}
+.co span{overflow:hidden;text-overflow:ellipsis}
+.co em{font-style:normal;color:var(--mute);font-variant-numeric:tabular-nums;flex:none}
+.lv{display:flex;align-items:center;gap:8px}
+.lv img{width:26px;height:26px;object-fit:contain}
+.lv b{font-weight:500;font-variant-numeric:tabular-nums}
+.vp{height:30px;padding:0 13px;border-radius:999px;border:1px solid var(--line);font-size:12.5px;font-weight:500;background:#fff;transition:background .15s,border-color .15s,transform .15s var(--spring)}
+.vp:hover{border-color:var(--ink);background:var(--ink);color:#fff}
+.vp:active{transform:scale(.96)}
+.empty{padding:56px 0;text-align:center;color:var(--mute);font-size:14px}
+.blink{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+
+/* side panel: an overlay, the page never squeezes */
+.scrim{position:fixed;inset:0;z-index:30;pointer-events:none}
+.scrim.on{pointer-events:auto}
+.pn{position:fixed;top:12px;right:12px;bottom:12px;width:440px;z-index:31;background:#fff;border:1px solid var(--line);border-radius:24px;box-shadow:0 24px 60px rgba(0,0,0,.10);transform:translateX(calc(100% + 24px));filter:blur(6px);transition:transform .5s var(--spring),filter .5s var(--spring);display:flex;flex-direction:column;overflow:hidden}
+.pn.on{transform:none;filter:none}
+.pn-x{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--ink2);z-index:2}
+.pn-x:hover{background:var(--act);color:var(--ink)}
+.pn-in{overflow:auto;padding:26px 26px 20px;flex:1}
+.pn-hd{display:flex;gap:14px;align-items:center}
+.pn-hd img{width:64px;height:64px;border-radius:50%;object-fit:cover}
+.pn-hd h2{font-size:22px;font-weight:400;letter-spacing:-.6px}
+.pn-hd p{font-size:13px;color:var(--ink2);margin-top:2px}
+.mail{display:flex;align-items:center;gap:8px;margin-top:18px;height:40px;border:1px solid var(--line);border-radius:12px;padding:0 6px 0 14px;font-size:13px;color:#2b2b2b}
+.mail span{flex:1;overflow:hidden;text-overflow:ellipsis}
+.mail button{height:28px;padding:0 10px;border-radius:8px;font-size:12px;font-weight:500;color:var(--ink2)}
+.mail button:hover{background:var(--act);color:var(--ink)}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:14px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.facts div{padding:12px 14px}
+.facts div:nth-child(odd){border-right:1px solid var(--line2)}
+.facts div:nth-child(n+3){border-top:1px solid var(--line2)}
+.facts small{display:block;font-size:11.5px;color:var(--mute);margin-bottom:3px}
+.facts b{font-weight:500;font-size:13px}
+.st{display:inline-flex;align-items:center;gap:6px}
+.st i{width:7px;height:7px;border-radius:50%;background:#c9c9c9}
+.st.ok i{background:var(--green)}
+.sec{margin-top:24px}
+.sec h3{font-size:12px;font-weight:500;color:var(--mute);margin-bottom:10px;letter-spacing:-.1px}
+.lvbox{display:flex;gap:14px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:14px}
+.lvbox img{width:64px;height:64px;object-fit:contain}
+.lvbox b{font-size:17px;font-weight:500;letter-spacing:-.3px;display:block}
+.lvbox p{font-size:12.5px;color:var(--ink2);margin-top:2px;font-variant-numeric:tabular-nums}
+.ladder{display:flex;gap:3px;margin-top:9px}
+.ladder i{flex:1;height:4px;border-radius:2px;background:#ececec}
+.ladder i.d{background:var(--ink)}
+.ladder i.c{background:#9a9a9a}
+.now{border:1px solid var(--line);border-radius:16px;padding:14px}
+.now .co{gap:10px}
+.now .co b{font-weight:500;font-size:13.5px;white-space:normal}
+.now p{font-size:12.5px;color:var(--ink2);margin-top:8px;line-height:1.5}
+.steps{display:flex;gap:4px;margin-top:12px;align-items:center}
+.steps i{width:28px;height:4px;border-radius:2px;background:#ececec}
+.steps i.d{background:var(--ink)}
+.steps span{margin-left:6px;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.list .row{display:flex;align-items:center;gap:10px;height:42px;font-size:13px}
+.list .row+.row{border-top:1px solid var(--line2)}
+.list .row>span:not(.lg){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list .row em{font-style:normal;font-size:12px;color:var(--mute);white-space:nowrap}
+.list .row em.x{color:var(--green)}
+.tools{display:flex;flex-wrap:wrap;gap:6px}
+.tools span{display:flex;align-items:center;gap:7px;height:30px;padding:0 11px 0 8px;border:1px solid var(--line);border-radius:999px;font-size:12.5px}
+.tools img{width:15px;height:15px;object-fit:contain}
+.pn-ft{display:flex;gap:8px;padding:14px 20px 18px;border-top:1px solid var(--line2)}
+.btn{height:40px;border-radius:999px;padding:0 18px;font-size:13.5px;font-weight:500;display:flex;align-items:center;gap:8px;transition:transform .15s var(--spring),background .15s}
+.btn:active{transform:scale(.97)}
+.btn.k{background:var(--ink);color:#fff;flex:1;justify-content:center}
+.btn.k:hover{background:#2a2a2a}
+.btn.o{border:1px solid var(--line)}
+.btn.o:hover{border-color:#cfcfcf}
+.btn svg{width:16px;height:16px}
+.btn.liked svg{fill:#121212}
+.toast{position:fixed;left:50%;bottom:28px;z-index:80;background:var(--ink);color:#fff;font-size:13px;padding:10px 16px;border-radius:999px;transform:translate(-50%,80px);transition:transform .45s var(--spring)}
+.toast.on{transform:translate(-50%,0)}
+
+/* portfolio sheet: the student's portfolio, rising over the app */
+.pf{position:fixed;inset:0;z-index:60;background:#fff;transform:translateY(100%);transition:transform .6s var(--spring);overflow:auto}
+.pf.on{transform:none}
+.pf-bar{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;height:64px;padding:0 24px;background:rgba(255,255,255,.92);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px)}
+.key{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;background:#fff}
+.key:hover{border-color:#cfcfcf}
+.key svg{width:14px;height:14px}
+.pf-bar .zw{height:15px;width:auto;color:var(--ink)}
+.pf-bar .sp{flex:1}
+.pf-bar .btn{height:34px;font-size:13px;padding:0 14px}
+.pf-page{max-width:820px;margin:0 auto;padding:8px 24px 100px}
+.pc{border:1px solid var(--line);border-radius:24px;overflow:hidden}
+.pc-ban{height:112px;background:#161616;position:relative}
+.pc-ban img{position:absolute;right:20px;top:18px;width:76px;height:76px;object-fit:contain}
+.pc-body{display:grid;grid-template-columns:1fr 300px;gap:28px;padding:0 26px 24px}
+.pc-ph{width:96px;height:96px;border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 0 0 2px var(--green);margin-top:-50px;position:relative}
+.pc h2{font-size:28px;font-weight:400;letter-spacing:-.8px;margin-top:14px}
+.pc .hl{font-size:15px;color:#2b2b2b;margin-top:4px}
+.pc .loc{font-size:13px;color:var(--ink2);margin-top:8px;display:flex;align-items:center;gap:6px}
+.pc .loc svg{width:13px;height:13px}
+.pc .bio{font-size:13.5px;line-height:1.6;color:#3a3a3a;margin-top:14px}
+.pc .links{display:flex;gap:18px;margin-top:16px;font-size:13px;font-weight:500}
+.pc .links a{display:flex;align-items:center;gap:6px;color:var(--ink);text-decoration:none}
+.pc .links a:hover{color:var(--ink2)}
+.pc .links img,.pc .links svg{width:14px;height:14px}
+.feat{margin-top:26px}
+.feat small{display:block;font-size:12px;color:var(--mute);margin-top:10px}
+.feat b{display:block;font-size:13.5px;font-weight:500;margin-top:3px;line-height:1.35}
+.tabs{display:flex;gap:6px;margin:30px 0 8px}
+.tabs button{height:32px;padding:0 14px;border-radius:999px;font-size:13.5px;color:var(--ink2);border:1px solid transparent}
+.tabs button.on{border-color:var(--line);color:var(--ink)}
+.tabs button:not(.on):hover{color:var(--ink)}
+.pf-sec{padding-top:18px}
+.pf-sec h4{font-size:17px;font-weight:500;letter-spacing:-.3px;margin-bottom:14px}
+.prj{display:grid;grid-template-columns:200px 1fr;gap:22px;padding:16px 0;align-items:start}
+.prj+.prj{border-top:1px solid var(--line2)}
+.prj h5{font-size:15px;font-weight:500;letter-spacing:-.25px;display:flex;align-items:center;gap:7px;line-height:1.35}
+.prj h5 svg{width:15px;height:15px;flex:none}
+.prj p{font-size:13px;color:#4a4a4a;line-height:1.55;margin-top:6px}
+.prj .meta{display:flex;align-items:center;gap:14px;margin-top:10px;font-size:12.5px;color:var(--ink2);flex-wrap:wrap}
+.prj .meta span{display:flex;align-items:center;gap:6px}
+.prj .meta img{width:14px;height:14px;object-fit:contain}
+.prj .rt{color:var(--green);font-weight:500}
+/* deliverable thumb, drawn as the first page of the write up */
+.doc{aspect-ratio:16/10;border-radius:14px;background:#f1f1f1;position:relative;overflow:hidden;border:1px solid var(--line2)}
+.doc .pg{position:absolute;left:14%;right:14%;top:12%;bottom:-6%;background:#fff;border-radius:3px;box-shadow:0 2px 8px rgba(0,0,0,.06);padding:10% 9%}
+.doc .pg img{width:12px;height:12px;object-fit:contain}
+.doc .pg b{display:block;font-size:7.5px;font-weight:600;line-height:1.25;margin-top:6px;color:#222}
+.doc .pg i{display:block;height:3px;border-radius:2px;background:#e6e6e6;margin-top:5px}
+.doc .pg i:nth-of-type(2){width:86%}.doc .pg i:nth-of-type(3){width:92%}.doc .pg i:nth-of-type(4){width:60%}
+.doc .tag{position:absolute;left:8px;bottom:8px;background:rgba(20,20,20,.82);color:#fff;font-size:10.5px;padding:3px 7px;border-radius:6px;font-variant-numeric:tabular-nums}
+.big .doc .pg b{font-size:10px}
+.big .doc .pg img{width:16px;height:16px}
+.big .doc .pg i{height:4px;margin-top:7px}
+.lvl{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.lvl div{border:1px solid var(--line);border-radius:16px;padding:12px 10px;text-align:center}
+.lvl img{width:52px;height:52px;margin:0 auto;object-fit:contain}
+.lvl div.lock img{filter:grayscale(1);opacity:.28}
+.lvl b{display:block;font-size:12.5px;font-weight:500;margin-top:6px}
+.lvl small{display:block;font-size:11px;color:var(--mute);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tg{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+.tg div{display:flex;align-items:center;gap:10px;height:44px;border-bottom:1px solid var(--line2);font-size:13.5px}
+.tg img{width:18px;height:18px;object-fit:contain}
+.tg em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mute)}
+.contact{margin-top:34px;border:1px solid var(--line);border-radius:20px;padding:20px 22px;display:flex;align-items:center;gap:16px}
+.contact b{font-size:15px;font-weight:500;display:block}
+.contact span{font-size:13px;color:var(--ink2)}
+.contact .btn{margin-left:auto}
+@media (max-width:1100px){.c-want,.c-em{display:none}}
+@media (max-width:760px){.sb{display:none}.wrap{padding:28px 16px 60px}.pn{left:8px;right:8px;width:auto}.pc-body{grid-template-columns:1fr}.prj{grid-template-columns:1fr}.c-focus{display:none}.lvl{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sb">
+    <div class="sb-co"><div class="av">AG</div><div><b>Alphabet (Google)</b><span>Recruiting</span></div><svg class="chev" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3.5 4.5 6 2l2.5 2.5M3.5 7.5 6 10l2.5-2.5"/></svg></div>
+    <div class="sb-h">Workspace</div>
+    <a href="#"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 7.2 8 2.5l6 4.7V14H2z"/></svg>Overview</a>
+    <a href="#"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="2" width="10" height="12" rx="1.5"/></svg>Resources</a>
+    <a href="#"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>Integrations</a>
+    <div class="sb-h">Hiring</div>
+    <a href="#" class="on"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3" stroke-linecap="round"/></svg>Explore talent</a>
+    <a href="#"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="2" width="12" height="12" rx="3"/></svg>Create role</a>
+    <a href="#"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 5h12v8H2zM5 3h6v2H5z"/></svg>Openings</a>
+    <a href="#"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 4C4.5 4 2 8 2 8s2.5 4 6 4 6-4 6-4-2.5-4-6-4zm0 6a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/></svg>Talent watch</a>
+    <a href="#"><svg viewBox="0 0 16 16" fill="currentColor"><circle cx="6" cy="5" r="2.5"/><path d="M1.5 13c0-2.5 2-4 4.5-4s4.5 1.5 4.5 4z"/><circle cx="11.5" cy="5.5" r="2"/></svg>Candidates</a>
+    <a href="#"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="2" width="3" height="12" rx="1"/><rect x="6.5" y="2" width="3" height="8" rx="1"/><rect x="11" y="2" width="3" height="5" rx="1"/></svg>Pipeline</a>
+    <a href="#"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="1.5" y="4" width="9" height="8" rx="2"/><path d="m11.5 7 3-2v6l-3-2z"/></svg>Interviews</a>
+    <a href="#"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M3 2h10v12H3z"/></svg>Offers</a>
+    <a href="#" id="navShort"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 14s-5.5-3.3-5.5-7A3 3 0 0 1 8 4.8 3 3 0 0 1 13.5 7c0 3.7-5.5 7-5.5 7z"/></svg>Shortlist</a>
+    <a href="#"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2h8v3a4 4 0 0 1-8 0zM7 9h2v3h2v2H5v-2h2z"/></svg>Challenges</a>
+    <div class="sb-sp"></div>
+    <div class="sb-me"><img src="img/face/sanjay.jpg" alt=""><div><b>Sanjay Chauhan</b><span>Recruiter</span></div></div>
+    <div class="sb-ft"><span id="zw"></span><span>b1</span></div>
+  </aside>
+
+  <main class="main" id="main">
+    <div class="wrap">
+      <div class="top"><h1>Explore talent</h1><span class="count" id="count"></span></div>
+      <div class="bar">
+        <label class="search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3" stroke-linecap="round"/></svg><input id="q" placeholder="Search names, emails, scenarios, tools..." autocomplete="off"></label>
+      </div>
+      <div class="filters" id="filters">
+        <button class="clear" id="clear">Clear</button>
+        <div class="seg" id="seg"><button class="on" data-v="all">All</button><button data-v="liked">Shortlisted (0)</button></div>
+      </div>
+      <div class="card">
+        <table class="tbl">
+          <colgroup><col style="width:17%"><col class="c-em" style="width:20%"><col class="c-focus" style="width:15%"><col class="c-want" style="width:16%"><col style="width:24%"><col style="width:8%"><col style="width:146px"></colgroup>
+          <thead><tr>
+            <th class="s" data-k="name">Student<span class="ar"></span></th>
+            <th class="c-em">Email</th>
+            <th class="s c-focus" data-k="focus">Focus<span class="ar"></span></th>
+            <th class="c-want">Looking for</th>
+            <th>Scenario now</th>
+            <th class="s" data-k="level">Level<span class="ar"></span></th>
+            <th></th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div class="empty" id="empty" hidden>No one matches that. <button class="blink" id="reset">Clear the filters</button></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="pn" id="pn" aria-hidden="true">
+  <button class="pn-x" id="pnX" aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="m3 3 8 8M11 3l-8 8"/></svg></button>
+  <div class="pn-in" id="pnIn"></div>
+  <div class="pn-ft">
+    <button class="btn k" id="pnView">View portfolio</button>
+    <button class="btn o" id="pnLike"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 13.5s-5.5-3.2-5.5-6.9A2.9 2.9 0 0 1 8 4.7a2.9 2.9 0 0 1 5.5 1.9c0 3.7-5.5 6.9-5.5 6.9z"/></svg><span>Shortlist</span></button>
+  </div>
+</aside>
+
+<section class="pf" id="pf" aria-hidden="true">
+  <div class="pf-bar">
+    <button class="key" id="pfBack" aria-label="Back to Explore"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3 4.5 7l4 4"/></svg></button>
+    <span id="zw2"></span>
+    <span class="sp"></span>
+    <button class="btn o" id="pfLike"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 13.5s-5.5-3.2-5.5-6.9A2.9 2.9 0 0 1 8 4.7a2.9 2.9 0 0 1 5.5 1.9c0 3.7-5.5 6.9-5.5 6.9z"/></svg><span>Shortlist</span></button>
+    <button class="btn k" id="pfMail" style="flex:none">Email</button>
+  </div>
+  <div class="pf-page" id="pfPage"></div>
+</section>
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  const P = ZX.people, $ = s => document.querySelector(s);
+  const NAME = { spotify:'Spotify', zendesk:'Zendesk', asana:'Asana', twilio:'Twilio', okta:'Okta', gusto:'Gusto', docusign:'DocuSign', zoom:'Zoom', datadog:'Datadog', dropbox:'Dropbox', notion:'Notion', shopify:'Shopify', netflix:'Netflix', slack:'Slack', airbnb:'Airbnb', amazon:'Amazon', microsoft:'Microsoft', canva:'Canva', meta:'Meta', linear:'Linear', stripe:'Stripe', loom:'Loom', figma:'Figma', webflow:'Webflow', intercom:'Intercom', discord:'Discord', openai:'OpenAI', duolingo:'Duolingo', uber:'Uber', reddit:'Reddit', instacart:'Instacart', doordash:'DoorDash', tesla:'Tesla', robinhood:'Robinhood', google:'Google', salesforce:'Salesforce', coinbase:'Coinbase', atlassian:'Atlassian', anthropic:'Anthropic' };
+  const LOGO = c => c === 'salesforce' ? 'img/tool/salesforce.png' : 'img/logo/' + c + '.svg';
+  const TOOL = { claude:['Claude','claude.png'], gsheets:['Google Sheets','gsheets.png'], hubspot:['HubSpot','hubspot.png'], n8n:['n8n','n8n.png'], clay:['Clay','clay.png'], apollo:['Apollo.io','apollo.png'], instantly:['Instantly','instantly.png'], sql:['SQL','sql.svg'], excel:['Excel','ms-excel.svg'], powerbi:['Power BI','powerbi.svg'], python:['Python','python.png'], supabase:['Supabase','supabase.png'], vercel:['Vercel','vercel.png'], figma:['Figma','figma.png'], stripe:['Stripe','stripe.png'], github:['GitHub','github-mark.svg'], mixpanel:['Mixpanel','mixpanel.png'], openai:['OpenAI','openai.png'], pandas:['Pandas','pandas.svg'], scikitlearn:['scikit-learn','scikitlearn.svg'], pytorch:['PyTorch','pytorch.svg'], databricks:['Databricks','databricks.svg'], streamlit:['Streamlit','streamlit.svg'], langchain:['LangChain','langchain.png'], salesforce:['Salesforce','salesforce.png'], amazonaws:['AWS','amazonaws.svg'], gslides:['Google Slides','gslides.svg'] };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+  const badge = (n, big) => `img/badge/badge-${n}-${big ? 192 : 80}.webp`;
+  const logo = c => `<span class="lg"><img src="${LOGO(c)}" alt="${NAME[c]}"></span>`;
+  const tool = t => TOOL[t] ? `<img src="img/tool/${TOOL[t][1]}" alt="">${TOOL[t][0]}` : t;
+  const liked = new Set();
+  const st = { q:'', focus:null, level:null, co:null, status:null, tab:'all', sort:{ k:'level', d:-1 }, pick:null };
+  const LV_ORDER = ['Business Analyst','Data Scientist','Financial Analyst','Forward Deployed Engineer','GTM AI Engineer','Product Engineer'];
+
+  fetch('img/logo/zero-wordmark.svg').then(r => r.text()).then(s => { $('#zw').innerHTML = s; $('#zw2').innerHTML = s; document.querySelectorAll('#zw svg,#zw2 svg').forEach(v => { v.setAttribute('class','zw'); v.style.height = '14px'; v.style.width = 'auto'; }); });
+
+  /* filters: dropdowns that show their name until set */
+  const FILTERS = [
+    { k:'focus', label:'Focus', opts:() => LV_ORDER.map(f => ({ v:f, t:f, n:P.filter(p => p.focus === f).length })) },
+    { k:'level', label:'Level', opts:() => [[1,3,'Levels 1 to 3'],[4,6,'Levels 4 to 6'],[7,8,'Levels 7 and 8'],[9,10,'Levels 9 and 10']].map(([a,b,t]) => ({ v:a+'-'+b, t, img:badge(b), n:P.filter(p => p.level >= a && p.level <= b).length })) },
+    { k:'co', label:'Scenario company', opts:() => [...new Set(P.map(p => p.now.co))].sort((a,b) => NAME[a].localeCompare(NAME[b])).map(c => ({ v:c, t:NAME[c], img:LOGO(c), n:P.filter(p => p.now.co === c).length })) },
+    { k:'status', label:'Status', opts:() => ['Open to work','Interviewing'].map(s => ({ v:s, t:s, n:P.filter(p => p.status === s).length })) }
+  ];
+  const fwrap = $('#filters'), clearB = $('#clear');
+  FILTERS.forEach(f => {
+    const d = document.createElement('div'); d.className = 'dd'; d.dataset.k = f.k;
+    d.innerHTML = `<button><span></span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m3 4.5 3 3 3-3"/></svg></button><div class="menu"></div>`;
+    fwrap.insertBefore(d, clearB);
+    d.firstElementChild.onclick = e => { e.stopPropagation(); const open = !d.classList.contains('open'); closeMenus(); if (open) { fillMenu(d, f); d.classList.add('open'); } };
+  });
+  function fillMenu(d, f) {
+    d.querySelector('.menu').innerHTML = f.opts().map(o => `<button data-v="${esc(o.v)}" class="${st[f.k] === o.v ? 'on' : ''}">${o.img ? `<img src="${o.img}" alt="">` : ''}${esc(o.t)}<span class="n">${o.n}</span></button>`).join('');
+    d.querySelectorAll('.menu button').forEach(b => b.onclick = e => { e.stopPropagation(); st[f.k] = st[f.k] === b.dataset.v ? null : b.dataset.v; closeMenus(); render(); });
+  }
+  const closeMenus = () => document.querySelectorAll('.dd.open').forEach(d => d.classList.remove('open'));
+  document.addEventListener('click', closeMenus);
+  function paintFilters() {
+    FILTERS.forEach(f => {
+      const d = fwrap.querySelector(`.dd[data-k="${f.k}"]`), v = st[f.k];
+      d.classList.toggle('set', !!v);
+      d.querySelector('span').textContent = v ? (f.opts().find(o => o.v === v) || {}).t : f.label;
+    });
+    clearB.classList.toggle('show', FILTERS.some(f => st[f.k]));
+  }
+  clearB.onclick = $('#reset').onclick = () => { FILTERS.forEach(f => st[f.k] = null); st.q = ''; $('#q').value = ''; render(); };
+  $('#q').oninput = e => { st.q = e.target.value.trim().toLowerCase(); render(); };
+  $('#seg').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.tab = b.dataset.v; render(); };
+  document.querySelectorAll('th.s').forEach(th => th.onclick = () => { const k = th.dataset.k; st.sort = st.sort.k === k ? { k, d:-st.sort.d } : { k, d:k === 'level' ? -1 : 1 }; render(); });
+
+  function list() {
+    let r = P.filter(p => {
+      if (st.tab === 'liked' && !liked.has(p.id)) return false;
+      if (st.focus && p.focus !== st.focus) return false;
+      if (st.level) { const [a,b] = st.level.split('-').map(Number); if (p.level < a || p.level > b) return false; }
+      if (st.co && p.now.co !== st.co) return false;
+      if (st.status && p.status !== st.status) return false;
+      if (st.q) { const hay = [p.name, p.email, p.focus, p.want, p.place, p.now.title, NAME[p.now.co], ...p.done.map(d => d.title + ' ' + NAME[d.co]), ...p.tools.map(t => TOOL[t] ? TOOL[t][0] : t)].join(' ').toLowerCase(); if (!hay.includes(st.q)) return false; }
+      return true;
+    });
+    const { k, d } = st.sort;
+    r.sort((a, b) => (k === 'level' ? (a.level - b.level) || (a.xp - b.xp) : String(a[k]).localeCompare(String(b[k]))) * d);
+    return r;
+  }
+
+  /* rows are built once and patched, never rebuilt, so nothing flickers */
+  const tbody = $('#rows'), rowEl = new Map();
+  P.forEach(p => {
+    const tr = document.createElement('tr'); tr.dataset.id = p.id;
+    tr.innerHTML = `<td><div class="who"><img src="${p.face}" alt=""><b>${esc(p.name)}</b></div></td>
+      <td class="c-em em">${esc(p.email)}</td>
+      <td class="c-focus">${esc(p.focus)}</td>
+      <td class="c-want">${esc(p.want)}</td>
+      <td><div class="co">${logo(p.now.co)}<span>${esc(NAME[p.now.co])} · ${esc(p.now.title)}</span><em>${p.stage}/${p.stages}</em></div></td>
+      <td><div class="lv"><img src="${badge(p.level)}" alt=""><b>${p.level}</b></div></td>
+      <td><button class="vp">View portfolio</button></td>`;
+    tr.onclick = e => { if (e.target.closest('.vp')) { openPf(p); return; } openPanel(p); };
+    rowEl.set(p.id, tr);
+  });
+  function render() {
+    const r = list();
+    r.forEach(p => tbody.appendChild(rowEl.get(p.id)));
+    rowEl.forEach((tr, id) => { if (!r.find(p => p.id === id)) tr.remove(); tr.classList.toggle('pick', st.pick === id); });
+    $('#empty').hidden = r.length > 0;
+    $('#count').textContent = r.length === P.length ? `${P.length} students` : `${r.length} of ${P.length} students`;
+    document.querySelectorAll('th.s').forEach(th => th.querySelector('.ar').textContent = st.sort.k === th.dataset.k ? (st.sort.d > 0 ? '↑' : '↓') : '');
+    document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', b.dataset.v === st.tab));
+    $('#seg [data-v="liked"]').textContent = `Shortlisted (${liked.size})`;
+    paintFilters();
+  }
+
+  /* side panel */
+  const pn = $('#pn'), scrim = $('#scrim');
+  let cur = null;
+  function openPanel(p) {
+    cur = p; st.pick = p.id;
+    const next = p.next ? `Next: Level ${p.level + 1} · ${NAME[p.next.co]}` : 'Top of the ladder';
+    $('#pnIn').innerHTML = `
+      <div class="pn-hd"><img src="${p.face}" alt=""><div><h2>${esc(p.name)}</h2><p>${esc(p.want)} · ${esc(p.place)}</p></div></div>
+      <div class="mail"><span>${esc(p.email)}</span><button data-copy="${esc(p.email)}">Copy</button></div>
+      <div class="facts">
+        <div><small>Focus</small><b>${esc(p.focus)}</b></div>
+        <div><small>Status</small><b class="st ${p.status === 'Open to work' ? 'ok' : ''}"><i></i>${p.status}</b></div>
+        <div><small>Scenarios done</small><b>${p.done.length}</b></div>
+        <div><small>Last active</small><b>${esc(p.active)}</b></div>
+      </div>
+      <div class="sec"><h3>Level</h3>
+        <div class="lvbox"><img src="${badge(p.level, 1)}" alt=""><div style="flex:1"><b>Level ${p.level}</b><p>${p.xp.toLocaleString('en-US')} XP · ${next}</p><div class="ladder">${Array.from({ length:10 }, (_, i) => `<i class="${i < p.level - 1 ? 'd' : i === p.level - 1 ? 'c' : ''}"></i>`).join('')}</div></div></div>
+      </div>
+      <div class="sec"><h3>Working on now</h3>
+        <div class="now"><div class="co">${logo(p.now.co)}<b>${esc(NAME[p.now.co])} · ${esc(p.now.title)}</b></div><p>${esc(p.now.brief)}</p>
+        <div class="steps">${Array.from({ length:p.stages }, (_, i) => `<i class="${i < p.stage ? 'd' : ''}"></i>`).join('')}<span>Stage ${p.stage} of ${p.stages}</span></div></div>
+      </div>
+      ${p.done.length ? `<div class="sec"><h3>Scenarios done</h3><div class="list">${p.done.slice().reverse().map(d => `<div class="row">${logo(d.co)}<span>${esc(NAME[d.co])} · ${esc(d.title)}</span><em class="${d.rating.startsWith('Exceeds') ? 'x' : ''}">${d.rating}</em></div>`).join('')}</div></div>` : ''}
+      <div class="sec"><h3>Tools</h3><div class="tools">${p.tools.map(t => `<span>${tool(t)}</span>`).join('')}</div></div>`;
+    $('#pnIn').querySelector('[data-copy]').onclick = e => { navigator.clipboard && navigator.clipboard.writeText(e.target.dataset.copy).catch(() => {}); toast('Email copied'); };
+    $('#pnIn').scrollTop = 0;
+    paintLike();
+    pn.classList.add('on'); pn.setAttribute('aria-hidden', 'false'); scrim.classList.add('on');
+    render();
+  }
+  function closePanel() { pn.classList.remove('on'); pn.setAttribute('aria-hidden', 'true'); scrim.classList.remove('on'); st.pick = null; render(); }
+  scrim.onclick = closePanel; $('#pnX').onclick = closePanel;
+  $('#pnView').onclick = () => cur && openPf(cur);
+  function like() { if (!cur) return; liked.has(cur.id) ? liked.delete(cur.id) : (liked.add(cur.id), toast(`${cur.first} is on your shortlist`)); paintLike(); render(); }
+  $('#pnLike').onclick = $('#pfLike').onclick = like;
+  function paintLike() { const on = cur && liked.has(cur.id); ['#pnLike','#pfLike'].forEach(s => { $(s).classList.toggle('liked', !!on); $(s).querySelector('span').textContent = on ? 'Shortlisted' : 'Shortlist'; }); }
+
+  /* portfolio */
+  const pf = $('#pf');
+  const doc = (c, t, tag) => `<div class="doc"><div class="pg">${LOGO(c) ? `<img src="${LOGO(c)}" alt="">` : ''}<b>${esc(t)}</b><i></i><i></i><i></i><i></i></div>${tag ? `<span class="tag">${tag}</span>` : ''}</div>`;
+  const check = '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#1f9d55"/><path d="m5 8.2 2 2 4-4.2" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function openPf(p) {
+    cur = p;
+    const feat = p.done.length ? p.done.reduce((a, b) => (b.rating.startsWith('Exceeds') && !a.rating.startsWith('Exceeds')) ? b : a, p.done[p.done.length - 1]) : p.now;
+    const projects = p.done.slice().reverse();
+    const toolUse = p.tools.map(t => [t, p.done.filter(d => d.tools.includes(t)).length]).sort((a, b) => b[1] - a[1]);
+    $('#pfPage').innerHTML = `
+      <div class="pc">
+        <div class="pc-ban"><img src="${badge(p.level, 1)}" alt="Level ${p.level}"></div>
+        <div class="pc-body">
+          <div>
+            <img class="pc-ph" src="${p.face}" alt="">
+            <h2>${esc(p.name)}</h2>
+            <div class="hl">${esc(p.focus)} · Level ${p.level} on Zero</div>
+            <div class="loc"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M7 12.5S2.8 8.6 2.8 5.6a4.2 4.2 0 0 1 8.4 0c0 3-4.2 6.9-4.2 6.9z"/><circle cx="7" cy="5.6" r="1.5"/></svg>${esc(p.place)}</div>
+            <p class="bio">${esc(p.bio)}</p>
+            <div class="links"><a href="#"><img src="img/tool/si-linkedin.svg" alt="">LinkedIn</a><a href="#"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M3.5 1.5h5l2.5 2.5v8.5h-7.5z"/><path d="M5.5 7h3M5.5 9.5h3"/></svg>Résumé</a><a href="mailto:${esc(p.email)}"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1.5" y="3" width="11" height="8" rx="1.5"/><path d="m2 3.5 5 4 5-4"/></svg>${esc(p.email)}</a></div>
+          </div>
+          <div class="feat big">${doc(feat.co, feat.title, p.done.length ? `Presentation · ${feat.min}:${String((p.id * 7) % 60).padStart(2,'0')}` : `Stage ${p.stage} of ${p.stages}`)}<small>${p.done.length ? 'Featured project' : 'Working on now'}</small><b>${esc(NAME[feat.co])} · ${esc(feat.title)}</b></div>
+        </div>
+      </div>
+      <div class="tabs" id="pfTabs"><button class="on" data-t="projects">Projects</button><button data-t="levels">Levels</button><button data-t="tools">Tools</button></div>
+      <div class="pf-sec" id="t-projects"><h4>Projects</h4>
+        ${projects.length ? projects.map(d => `<div class="prj">${doc(d.co, d.title, `Presentation · ${d.min}:${String((d.title.length * 7) % 60).padStart(2,'0')}`)}<div><h5>${esc(NAME[d.co])} · ${esc(d.title)} ${check}</h5><p>${esc(d.brief)}</p><div class="meta"><span class="rt">${d.rating}</span>${d.tools.map(t => `<span>${tool(t)}</span>`).join('')}</div></div></div>`).join('') : `<p style="font-size:13.5px;color:var(--ink2)">${esc(p.first)} is on the first scenario. Projects appear here as each one is approved.</p>`}
+        <div class="prj">${doc(p.now.co, p.now.title, `Stage ${p.stage} of ${p.stages}`)}<div><h5>${esc(NAME[p.now.co])} · ${esc(p.now.title)}</h5><p>${esc(p.now.brief)}</p><div class="meta"><span>In progress</span>${p.now.tools.map(t => `<span>${tool(t)}</span>`).join('')}</div></div></div>
+      </div>
+      <div class="pf-sec" id="t-levels"><h4>Levels</h4>
+        <div class="lvl">${ZX.ladders[p.focus].map((s, i) => `<div class="${i + 1 > p.level ? 'lock' : ''}"><img src="${badge(i + 1, 1)}" alt=""><b>Level ${i + 1}</b><small>${i + 1 <= p.level ? esc(NAME[s.co]) : 'Locked'}</small></div>`).join('')}</div>
+      </div>
+      <div class="pf-sec" id="t-tools"><h4>Tools</h4>
+        <div class="tg">${toolUse.map(([t, n]) => `<div>${tool(t)}<em>${n ? n + (n > 1 ? ' projects' : ' project') : 'In progress'}</em></div>`).join('')}</div>
+      </div>
+      <div class="contact"><img src="${p.face}" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover"><div><b>Talk to ${esc(p.first)}</b><span>${esc(p.email)}</span></div><button class="btn k" style="flex:none" onclick="location.href='mailto:${esc(p.email)}'">Email ${esc(p.first)}</button></div>`;
+    $('#pfTabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; document.querySelectorAll('#pfTabs button').forEach(x => x.classList.toggle('on', x === b)); const s = $('#t-' + b.dataset.t); pf.scrollTo({ top:s.offsetTop - 72, behavior:'smooth' }); };
+    $('#pfMail').onclick = () => location.href = 'mailto:' + p.email;
+    paintLike();
+    pf.scrollTop = 0; pf.classList.add('on'); pf.setAttribute('aria-hidden', 'false');
+  }
+  $('#pfBack').onclick = () => { pf.classList.remove('on'); pf.setAttribute('aria-hidden', 'true'); };
+  document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (pf.classList.contains('on')) $('#pfBack').click(); else if (pn.classList.contains('on')) closePanel(); else closeMenus(); });
+
+  let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 1800); }
+  render();
+})();
+</script>
+</body>
+</html>
