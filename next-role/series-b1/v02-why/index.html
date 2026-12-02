@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why GTM engineering is big</title>
+<meta name="robots" content="noindex">
+<link rel="preload" href="../fonts/aspekta-500.woff2" as="font" type="font/woff2" crossorigin>
+<!-- Next Role series, Why GTM engineering is big, build b1 -->
+<style>
+@font-face{font-family:"Aspekta";src:url(../fonts/aspekta-400.woff2) format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:"Aspekta";src:url(../fonts/aspekta-500.woff2) format("woff2");font-weight:500;font-display:block}
+@font-face{font-family:"Aspekta";src:url(../fonts/aspekta-650.woff2) format("woff2");font-weight:650;font-display:block}
+:root{--ground:#FFFFFF;--ink:#0E0E0E;--mute:#8A8985;--line:#E4E4E1;--sig:#D7FF3A}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#F4F4F3;height:100%;overflow:hidden}
+body{font-family:"Aspekta",system-ui,sans-serif;color:var(--ink);letter-spacing:-0.025em;-webkit-font-smoothing:antialiased}
+#vp{position:fixed;inset:0;display:grid;place-items:center}
+#stage{width:1080px;height:1920px;background:var(--ground);position:relative;overflow:hidden;transform-origin:center center;flex:none}
+#sv{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:visible}
+#sv text{font-family:"Aspekta",sans-serif}
+#cap{position:absolute;left:110px;right:110px;top:1290px;text-align:center;font-size:48px;line-height:1.22;font-weight:650;letter-spacing:-0.04em}
+#cap span{color:rgba(14,14,14,.2)}
+#cap span.on{color:var(--ink)}
+#tag{position:absolute;left:80px;top:130px;font-size:28px;color:var(--mute);display:flex;gap:12px;align-items:center}
+#tag i{width:18px;height:18px;border:2px solid var(--mute);border-radius:50%}
+#handle{position:absolute;right:80px;top:130px;font-size:28px;color:#B9B8B4}
+#prog{position:absolute;left:0;top:0;height:6px;background:var(--ink);width:0}
+#grain{position:absolute;inset:0;width:1080px;height:1920px;pointer-events:none;mix-blend-mode:multiply;opacity:.045}
+#ui{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:8px;z-index:5}
+#ui button{font:500 13px "Aspekta",sans-serif;color:#0E0E0E;background:#fff;border:1px solid #D6D6D3;border-radius:999px;padding:8px 14px;cursor:pointer}
+#ui button:hover{border-color:#8A8985}
+#scrub{position:fixed;left:0;right:0;bottom:0;height:4px;background:#E4E4E1;z-index:5;cursor:pointer}
+#scrub i{display:block;height:100%;background:#0E0E0E;width:0}
+#start{position:fixed;inset:0;display:grid;place-items:center;z-index:6;background:rgba(244,244,243,.35);cursor:pointer}
+#start span{font:500 15px "Aspekta",sans-serif;border:1px solid #0E0E0E;color:#0E0E0E;border-radius:999px;padding:12px 22px;background:#fff}
+#bstamp{position:fixed;right:14px;top:12px;font:12px "Aspekta",sans-serif;color:#999;z-index:5}
+.cap-mode #ui,.cap-mode #scrub,.cap-mode #start,.cap-mode #bstamp{display:none}
+</style>
+</head>
+<body>
+<div id="vp"><div id="stage">
+  <svg id="sv" viewBox="0 0 1080 1920"></svg>
+  <div id="tag"><i></i>next role · 02</div>
+  <div id="handle">@nextrole</div>
+  <div id="cap"></div>
+  <canvas id="grain" width="540" height="960"></canvas>
+  <div id="prog"></div>
+</div></div>
+<div id="start"><span>Play with sound</span></div>
+<div id="ui"><button id="pp">Pause</button><button id="sp">1x</button><button id="rs">Restart</button></div>
+<div id="scrub"><i></i></div>
+<div id="bstamp">b1</div>
+<audio id="au" src="mix.m4a" preload="auto"></audio>
+<script>
+const TL={"voice": "af_heart", "duration": 35.88, "lines": [{"id": "l1", "t": "This job barely existed two years ago.", "cap": "This job barely existed two years ago.", "start": 0.3, "end": 2.438}, {"id": "l2", "t": "Now there are more than three thousand open roles.", "cap": "Now there are more than 3,000 open roles.", "start": 2.638, "end": 4.983}, {"id": "l3", "t": "Here's why.", "cap": "Here's why.", "start": 5.283, "end": 5.974}, {"id": "l4", "t": "Every company has the same AI now. Same tools. Same emails. Same inbox.", "cap": "Every company has the same AI now. Same tools. Same emails. Same inbox.", "start": 6.224, "end": 11.32}, {"id": "l5", "t": "So the winner isn't the one who writes better. It's the one who knows who to talk to, and when.", "cap": "So the winner isn't the one who writes better. It's the one who knows who to talk to, and when.", "start": 11.52, "end": 15.898}, {"id": "l6", "t": "That takes a system. And somebody has to build it.", "cap": "That takes a system. And somebody has to build it.", "start": 16.098, "end": 18.476}, {"id": "l7", "t": "Some sales leaders say one GTM engineer does the work of three sales hires.", "cap": "Some sales leaders say 1 GTM engineer does the work of 3 sales hires.", "start": 18.676, "end": 23.338}, {"id": "l8", "t": "So they pay for it. The median is around a hundred and twenty seven K.", "cap": "So they pay for it. The median is around $127K.", "start": 23.538, "end": 27.303}, {"id": "l9", "t": "And ninety five percent of these job posts ask for AI.", "cap": "And 95% of these job posts ask for AI.", "start": 27.503, "end": 30.59}, {"id": "l10", "t": "It's not a trend. It's where sales is going.", "cap": "It's not a trend. It's where sales is going.", "start": 30.84, "end": 33.12}, {"id": "l11", "t": "Save this for when you look for your next role.", "cap": "Save this for when you look for your next role.", "start": 33.32, "end": 35.28}]}, LOGO={"crunchbase": ["M21.6 0H2.4A2.41 2.41 0 0 0 0 2.4v19.2A2.41 2.41 0 0 0 2.4 24h19.2a2.41 2.41 0 0 0 2.4-2.4V2.4A2.41 2.41 0 0 0 21.6 0zM7.045 14.465A2.11 2.11 0 0 0 9.84 13.42h1.66a3.69 3.69 0 1 1 0-1.75H9.84a2.11 2.11 0 1 0-2.795 2.795zm11.345.845a3.55 3.55 0 0 1-1.06.63 3.68 3.68 0 0 1-3.39-.38v.38h-1.51V5.37h1.5v4.11a3.74 3.74 0 0 1 1.8-.63H16a3.67 3.67 0 0 1 2.39 6.46zm-.223-2.766a2.104 2.104 0 1 1-4.207 0 2.104 2.104 0 0 1 4.207 0z"], "googlecalendar": ["M18.316 5.684H24v12.632h-5.684V5.684zM5.684 24h12.632v-5.684H5.684V24zM18.316 5.684V0H1.895A1.894 1.894 0 0 0 0 1.895v16.421h5.684V5.684h12.632zm-7.207 6.25v-.065c.272-.144.5-.349.687-.617s.279-.595.279-.982c0-.379-.099-.72-.3-1.025a2.05 2.05 0 0 0-.832-.714 2.703 2.703 0 0 0-1.197-.257c-.6 0-1.094.156-1.481.467-.386.311-.65.671-.793 1.078l1.085.452c.086-.249.224-.461.413-.633.189-.172.445-.257.767-.257.33 0 .602.088.816.264a.86.86 0 0 1 .322.703c0 .33-.12.589-.36.778-.24.19-.535.284-.886.284h-.567v1.085h.633c.407 0 .748.109 1.02.327.272.218.407.499.407.843 0 .336-.129.614-.387.832s-.565.327-.924.327c-.351 0-.651-.103-.897-.311-.248-.208-.422-.502-.521-.881l-1.096.452c.178.616.505 1.082.977 1.401.472.319.984.478 1.538.477a2.84 2.84 0 0 0 1.293-.291c.382-.193.684-.458.902-.794.218-.336.327-.72.327-1.149 0-.429-.115-.797-.344-1.105a2.067 2.067 0 0 0-.881-.689zm2.093-1.931l.602.913L15 10.045v5.744h1.187V8.446h-.827l-2.158 1.557zM22.105 0h-3.289v5.184H24V1.895A1.894 1.894 0 0 0 22.105 0zm-3.289 23.5l4.684-4.684h-4.684V23.5zM0 22.105C0 23.152.848 24 1.895 24h3.289v-5.184H0v3.289z"], "gmail": ["M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"], "adobe": ["M13.966 22.624l-1.69-4.281H8.122l3.892-9.144 5.662 13.425zM8.884 1.376H0v21.248zm15.116 0h-8.884L24 22.624Z"], "hubspot": ["M18.164 7.93V5.084a2.198 2.198 0 001.267-1.978v-.067A2.2 2.2 0 0017.238.845h-.067a2.2 2.2 0 00-2.193 2.193v.067a2.196 2.196 0 001.252 1.973l.013.006v2.852a6.22 6.22 0 00-2.969 1.31l.012-.01-7.828-6.095A2.497 2.497 0 104.3 4.656l-.012.006 7.697 5.991a6.176 6.176 0 00-1.038 3.446c0 1.343.425 2.588 1.147 3.607l-.013-.02-2.342 2.343a1.968 1.968 0 00-.58-.095h-.002a2.033 2.033 0 102.033 2.033 1.978 1.978 0 00-.1-.595l.005.014 2.317-2.317a6.247 6.247 0 104.782-11.134l-.036-.005zm-.964 9.378a3.206 3.206 0 113.215-3.207v.002a3.206 3.206 0 01-3.207 3.207z"], "openai": ["M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"], "vercel": ["M24 22.525H0l12-21.05 12 21.05z"], "linkedin": ["M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"], "googlechrome": ["M12 0C8.21 0 4.831 1.757 2.632 4.501l3.953 6.848A5.454 5.454 0 0 1 12 6.545h10.691A12 12 0 0 0 12 0zM1.931 5.47A11.943 11.943 0 0 0 0 12c0 6.012 4.42 10.991 10.189 11.864l3.953-6.847a5.45 5.45 0 0 1-6.865-2.29zm13.342 2.166a5.446 5.446 0 0 1 1.45 7.09l.002.001h-.002l-5.344 9.257c.206.01.413.016.621.016 6.627 0 12-5.373 12-12 0-1.54-.29-3.011-.818-4.364zM12 16.364a4.364 4.364 0 1 1 0-8.728 4.364 4.364 0 0 1 0 8.728Z"], "slack": ["M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zM6.313 15.165a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313zM8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zM8.834 6.313a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312zM18.956 8.834a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zM17.688 8.834a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312zM15.165 18.956a2.528 2.528 0 0 1 2.523 2.522A2.528 2.528 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.522h2.52zM15.165 17.688a2.527 2.527 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z"]};
+const L={};TL.lines.forEach(l=>L[l.id]=l);
+const DUR=TL.duration, FPS=12, INK='#0E0E0E', MUTE='#8A8985', LINE='#E4E4E1', SIG='#D7FF3A', WHITE='#FFFFFF';
+const CAPTURE=location.search.includes('capture');if(CAPTURE)document.body.classList.add('cap-mode');
+const $=s=>document.querySelector(s), NS='http://www.w3.org/2000/svg', SV=$('#sv');
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), ease=x=>1-Math.pow(1-clamp(x),3);
+const back=x=>{x=clamp(x);const c=1.6;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const prog=(t,a,d)=>clamp((t-a)/d), rnd=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+/* words: timing by character share of the caption text */
+const WORDS={};TL.lines.forEach(l=>{const tx=l.cap||l.t,ws=tx.split(' ');let c=0;WORDS[l.id]=ws.map(w=>{const s=l.start+(c/tx.length)*(l.end-l.start);c+=w.length+1;return{w,s}})});
+const clean=w=>w.toLowerCase().replace(/[^a-z0-9$%,]/g,'').replace(/,$/,'');
+function wt(id,word,n=0){const ws=WORDS[id].filter(o=>clean(o.w)===clean(word));if(!ws[n])throw new Error('no word '+word+' in '+id);return ws[n].s}
+/* svg primitives */
+function mk(tag,a,p){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);(p||SV).appendChild(e);return e}
+const G=(p)=>mk('g',{},p);
+const C=(p,cx,cy,r,o={})=>mk('circle',Object.assign({cx,cy,r,fill:'none',stroke:INK,'stroke-width':3},o),p);
+const RC=(p,x,y,w,h,o={})=>mk('rect',Object.assign({x,y,width:w,height:h,rx:o.rx??16,fill:'none',stroke:INK,'stroke-width':3},o),p);
+const PA=(p,d,o={})=>mk('path',Object.assign({d,fill:'none',stroke:INK,'stroke-width':3,'stroke-linecap':'round','stroke-linejoin':'round'},o),p);
+function TX(p,x,y,s,o={}){const e=mk('text',{x,y,'font-size':o.size||40,'font-weight':o.weight||500,fill:o.fill||INK,'text-anchor':o.anchor||'start','letter-spacing':o.ls||'-0.04em'},p);e.textContent=s;return e}
+function LG(p,name,cx,cy,size,fill=INK){const g=G(p);g.setAttribute('transform',`translate(${cx-size/2} ${cy-size/2}) scale(${size/24})`);LOGO[name].forEach(d=>mk('path',{d,fill},g));return g}
+/* animation */
+const SEEN=new WeakMap();let SID=0;
+function pop(el,t,a,cx,cy,o={}){if(t<a){el.setAttribute('visibility','hidden');return 0}el.setAttribute('visibility','visible');
+  const k=prog(t,a,o.d||0.3),s=(o.from??0.4)+(1-(o.from??0.4))*back(k);const dy=(1-ease(k))*(o.dy||0);
+  el.setAttribute('transform',`translate(${cx} ${cy+dy}) scale(${s}) translate(${-cx} ${-cy})`);return k}
+function vis(el,on){el.setAttribute('visibility',on?'visible':'hidden')}
+function ln(el){if(!el._n){el._n=el.getTotalLength();el.style.strokeDasharray=el._n}return el._n}
+function draw(el,t,a,d){const n=ln(el);const k=prog(t,a,d);el.style.strokeDashoffset=(1-ease(k))*n;vis(el,t>=a);return k}
+function slideTo(el,t,a,d,x0,y0,x1,y1){const k=ease(prog(t,a,d));el.setAttribute('transform',`translate(${x0+(x1-x0)*k} ${y0+(y1-y0)*k})`);return k}
+/* scenes */
+const SCENES=[];function scene(from,to,make){const g=G();SCENES.push({from,to,g,upd:make(g)})}
+const SFX=[];function sfx(name,time,vol=1){SFX.push([name,+time.toFixed(3),vol])}
+/* 02 · Why this is a big thing */
+function person(p,x,y,r,o={}){const g=G(p);C(g,x,y,r,{fill:o.fill||'none',stroke:o.stroke||INK,'stroke-width':o.w||3,'stroke-dasharray':o.dash||'none'});
+  C(g,x,y-r*0.28,r*0.3,{stroke:o.stroke||INK,'stroke-width':o.w||3});PA(g,`M${x-r*0.55} ${y+r*0.62} C ${x-r*0.45} ${y+r*0.1}, ${x+r*0.45} ${y+r*0.1}, ${x+r*0.55} ${y+r*0.62}`,{stroke:o.stroke||INK,'stroke-width':o.w||3});return g}
+
+// 1. barely existed, then 3,000+ roles
+scene('l1','l4',g=>{
+  const X0=170,X1=910,Yb=900;
+  const base=PA(g,`M${X0} ${Yb} L${X1} ${Yb}`,{stroke:'#CFCFCB','stroke-width':2});
+  const flat=PA(g,`M${X0} ${Yb-10} C 300 ${Yb-12}, 420 ${Yb-18}, 520 ${Yb-30}`,{'stroke-width':6});
+  const up=PA(g,`M520 ${Yb-30} C 640 ${Yb-60}, 760 ${Yb-200}, ${X1} ${Yb-520}`,{'stroke-width':6});
+  const head=C(g,X1,Yb-520,22,{fill:SIG,'stroke-width':4});
+  const num=TX(g,X1,Yb-580,'',{size:110,weight:650,anchor:'end',ls:'-0.05em'});
+  const y0=TX(g,X0,Yb+56,'2023',{size:30,fill:MUTE}),y1=TX(g,X1,Yb+56,'2026',{size:30,fill:MUTE,anchor:'end'});
+  const tNow=wt('l2','Now'),tRoles=wt('l2','roles.'),tWhy=wt('l3','why.');
+  sfx('whoosh',L.l1.start-0.05,0.6);sfx('tick',tNow,0.6);sfx('pop',tRoles,0.9);sfx('ding',tWhy,0.6);
+  return t=>{draw(base,t,L.l1.start,0.4);draw(flat,t,L.l1.start+0.2,1.6);vis(y0,t>=L.l1.start+0.2);vis(y1,t>=tNow);
+    draw(up,t,tNow,tRoles-tNow);pop(head,t,tRoles-0.1,X1,Yb-520,{from:0.2});
+    const n=Math.round(3000*ease(prog(t,tNow,tRoles-tNow+0.2)));vis(num,t>=tNow);num.textContent=n.toLocaleString('en-US')+(t>=tRoles?'+':'');
+    if(t>=tWhy){const k=prog(t,tWhy,0.5);head.setAttribute('r',22+10*Math.sin(k*Math.PI))}}});
+
+// 2. same AI, same tools, same emails, same inbox
+scene('l4','l5',g=>{
+  const P=[[300,520],[780,520],[300,860],[780,860]];
+  const cards=P.map(([x,y],i)=>{const c=G(g);RC(c,x-200,y-140,400,280,{rx:28,fill:WHITE});
+    const chip=G(c);RC(chip,x-160,y-104,96,48,{rx:24,fill:SIG,'stroke-width':2.5});TX(chip,x-112,y-70,'AI',{size:28,weight:650,anchor:'middle'});
+    [0,1,2].forEach(k=>RC(c,x-160,y-20+k*44,[300,240,280][k],22,{rx:11,fill:'#E4E4E1',stroke:'none'}));
+    return{c,x,y}});
+  const ts=[0,1,2,3].map(i=>wt('l4','same',i));
+  sfx('whoosh',L.l4.start-0.05,0.6);ts.forEach(a=>sfx('pop',a,0.8));
+  return t=>{cards.forEach((o,i)=>pop(o.c,t,ts[i]-0.05,o.x,o.y,{from:0.5}))}});
+
+// 3. the winner knows who, and when
+scene('l5','l6',g=>{
+  const crowd=[];for(let i=0;i<12;i++){const c=i%4,r=Math.floor(i/4);crowd.push({e:person(g,255+c*190,470+r*190,62,{stroke:'#BDBDB9'}),x:255+c*190,y:470+r*190})}
+  const pick=6;const hl=person(g,crowd[pick].x,crowd[pick].y,62,{fill:SIG,w:4});
+  const clock=G(g);C(clock,540,1000,0);
+  const ck=G(g);C(ck,crowd[pick].x+70,crowd[pick].y-70,40,{fill:WHITE,'stroke-width':4});const hand=PA(ck,`M${crowd[pick].x+70} ${crowd[pick].y-70} L${crowd[pick].x+70} ${crowd[pick].y-96}`,{'stroke-width':4});
+  const tWho=wt('l5','who',1),tWhen=wt('l5','when.');
+  sfx('whoosh',L.l5.start-0.05,0.6);sfx('click',tWho,0.8);sfx('tick',tWhen,0.8);
+  return t=>{crowd.forEach((o,i)=>pop(o.e,t,L.l5.start+i*0.05,o.x,o.y,{from:0.6}));
+    pop(hl,t,tWho,crowd[pick].x,crowd[pick].y,{from:0.4});pop(ck,t,tWhen-0.05,crowd[pick].x+70,crowd[pick].y-70,{from:0.2});
+    hand.setAttribute('transform',`rotate(${Math.max(0,t-tWhen)*360} ${crowd[pick].x+70} ${crowd[pick].y-70})`)}});
+
+// 4. a system, somebody builds it
+scene('l6','l7',g=>{
+  const N=[[220,640],[420,640],[620,640],[820,640]];
+  const links=[0,1,2].map(i=>PA(g,`M${N[i][0]+50} 640 L${N[i+1][0]-50} 640`,{'stroke-width':4}));
+  const nodes=N.map(([x,y],i)=>C(g,x,y,50,{fill:i===3?SIG:WHITE,'stroke-width':4}));
+  const builder=person(g,540,880,80,{fill:SIG,w:4});
+  const br=PA(g,'M500 790 L470 820 L500 850 M580 790 L610 820 L580 850',{'stroke-width':0});
+  const tSys=wt('l6','system.'),tBuild=wt('l6','build');
+  sfx('whoosh',L.l6.start-0.05,0.6);sfx('click',tSys,0.7);sfx('pop',tBuild,0.9);
+  return t=>{nodes.forEach((n,i)=>pop(n,t,L.l6.start+i*0.15,N[i][0],640,{from:0.3}));links.forEach((l,i)=>draw(l,t,tSys-0.2+i*0.12,0.25));
+    pop(builder,t,tBuild-0.05,540,880,{from:0.3,dy:60})}});
+
+// 5. 1 GTM engineer = 3 sales hires
+scene('l7','l8',g=>{
+  const one=person(g,260,700,110,{fill:SIG,w:4});
+  const eq=G(g);PA(eq,'M440 670 L520 670 M440 730 L520 730',{'stroke-width':8});
+  const three=[[700,560],[870,700],[700,840]].map(([x,y])=>({e:person(g,x,y,80,{stroke:INK}),x,y}));
+  const t1=wt('l7','1'),tDoes=wt('l7','does'),t3=wt('l7','3');
+  sfx('whoosh',L.l7.start-0.05,0.6);sfx('pop',t1,0.9);sfx('click',tDoes,0.6);three.forEach((o,i)=>sfx('pop',t3+i*0.14,0.7));
+  return t=>{pop(one,t,t1-0.05,260,700,{from:0.3});pop(eq,t,tDoes,480,700,{from:0.4});three.forEach((o,i)=>pop(o.e,t,t3+i*0.14,o.x,o.y,{from:0.3}))}});
+
+// 6. they pay for it, around $127K
+scene('l8','l9',g=>{
+  const X0=170,X1=910,Y=760;
+  const rule=PA(g,`M${X0} ${Y} L${X1} ${Y}`,{'stroke-width':4});
+  const ticks=[0,1,2,3,4].map(i=>PA(g,`M${X0+i*185} ${Y-14} L${X0+i*185} ${Y+14}`,{'stroke-width':3,stroke:'#BDBDB9'}));
+  const mk1=G(g);const mx=X0+0.55*(X1-X0);PA(mk1,`M${mx} ${Y} L${mx} ${Y-150}`,{'stroke-width':4});C(mk1,mx,Y,22,{fill:SIG,'stroke-width':4});
+  const num=TX(g,mx,Y-180,'',{size:130,weight:650,anchor:'middle',ls:'-0.05em'});
+  const coins=[0,1,2,3,4].map(i=>C(g,mx-130+i*65,Y+150,26,{fill:i===2?SIG:WHITE,'stroke-width':3}));
+  const tPay=wt('l8','pay'),tMed=wt('l8','median'),tNum=wt('l8','$127k.');
+  sfx('whoosh',L.l8.start-0.05,0.6);coins.forEach((c,i)=>sfx('tick',tPay+i*0.1,0.5));sfx('ding',tNum,0.7);
+  return t=>{draw(rule,t,L.l8.start,0.4);ticks.forEach((k,i)=>vis(k,t>=L.l8.start+0.1*i));coins.forEach((c,i)=>pop(c,t,tPay+i*0.1,mx-130+i*65,Y+150,{from:0.2}));
+    pop(mk1,t,tMed,mx,Y,{from:0.2});vis(num,t>=tNum-0.2);num.textContent='$'+Math.round(127*ease(prog(t,tNum-0.2,0.7)))+'K'}});
+
+// 7. 95% of posts ask for AI: 19 of 20
+scene('l9','l10',g=>{
+  const docs=[];for(let i=0;i<20;i++){const c=i%5,r=Math.floor(i/5);const x=210+c*165,y=430+r*190;const d=G(g);RC(d,x-60,y-75,120,150,{rx:14,fill:WHITE});
+    [0,1,2].forEach(k=>RC(d,x-40,y-50+k*28,[80,60,70][k],12,{rx:6,fill:'#E4E4E1',stroke:'none'}));
+    const chip=G(d);RC(chip,x-40,y+22,80,36,{rx:18,fill:SIG,'stroke-width':2.5});TX(chip,x,y+48,'AI',{size:22,weight:650,anchor:'middle'});
+    docs.push({d,chip,x,y,ai:i!==13})}
+  const t95=wt('l9','95%'),tAI=wt('l9','ai.');
+  sfx('whoosh',L.l9.start-0.05,0.6);sfx('pop',t95,0.8);sfx('typing',t95+0.1,0.4);
+  return t=>{docs.forEach((o,i)=>{pop(o.d,t,L.l9.start+i*0.03,o.x,o.y,{from:0.6});
+    const a=t95+0.1+i*((tAI-t95)/20);if(o.ai)pop(o.chip,t,a,o.x,o.y+40,{from:0.2});else vis(o.chip,false)})}});
+
+// 8. not a trend, it's where sales is going
+scene('l10','l11',g=>{
+  const wave=PA(g,'M150 700 C 230 600, 310 800, 390 700',{stroke:'#BDBDB9','stroke-width':5});
+  const strike=PA(g,'M140 760 L400 640',{'stroke-width':6});
+  const road=PA(g,'M150 960 C 400 960, 620 860, 900 520',{'stroke-width':8});
+  const arrow=G(g);mk('path',{d:'M0 -34 L40 0 L0 34 Z',fill:SIG,stroke:INK,'stroke-width':4,'stroke-linejoin':'round'},arrow);
+  const tNot=wt('l10','not'),tWhere=wt('l10','where');
+  sfx('whoosh',L.l10.start-0.05,0.6);sfx('click',tNot+0.2,0.7);sfx('whoosh',tWhere,0.5);
+  return t=>{draw(wave,t,L.l10.start,0.4);draw(strike,t,tNot+0.2,0.25);
+    const k=draw(road,t,tWhere,0.8);vis(arrow,t>=tWhere);const n=ln(road),p=road.getPointAtLength(Math.max(1,n*ease(k))),q=road.getPointAtLength(Math.max(0,n*ease(k)-2));
+    arrow.setAttribute('transform',`translate(${p.x} ${p.y}) rotate(${Math.atan2(p.y-q.y,p.x-q.x)*180/Math.PI})`)}});
+
+// 9. save this
+scene('l11',null,g=>{
+  const bm=G(g);const sh='M440 480 L640 480 Q660 480 660 500 L660 860 L540 770 L420 860 L420 500 Q420 480 440 480 Z';
+  const out=PA(bm,sh,{'stroke-width':6});const fill=mk('path',{d:sh,fill:SIG,stroke:INK,'stroke-width':6,'stroke-linejoin':'round'},bm);
+  const tSave=wt('l11','Save'),tRole=wt('l11','role.');
+  sfx('click',tSave+0.1,0.9);sfx('ding',tRole,0.6);
+  return t=>{pop(bm,t,L.l11.start,540,670,{from:0.5});vis(fill,t>=tSave+0.1);if(t>=tSave+0.1){const k=back(prog(t,tSave+0.1,0.3));fill.setAttribute('transform',`translate(540 670) scale(${0.85+0.15*k}) translate(-540 -670)`)}}});
+
+/* captions */
+const capEl=$('#cap');let capId=null,capSp=[];
+function caps(t){let cur=null;for(const l of TL.lines){if(t>=l.start-0.05&&t<=l.end+0.3)cur=l.id}
+  if(cur!==capId){capEl.innerHTML='';capSp=[];if(cur){WORDS[cur].forEach((o,i)=>{const s=document.createElement('span');s.textContent=o.w+(i<WORDS[cur].length-1?' ':'');capEl.appendChild(s);capSp.push(s)})}capId=cur}
+  if(cur)WORDS[cur].forEach((o,i)=>capSp[i].classList.toggle('on',t>=o.s-0.02))}
+/* grain */
+const gc=$('#grain').getContext('2d'),gi=gc.createImageData(540,960);
+function grain(st){let s=st*9973+1;const d=gi.data;for(let i=0;i<d.length;i+=4){s=(s*16807)%2147483647;const v=s&255;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}gc.putImageData(gi,0,0)}
+function render(tr){const st=Math.floor(tr*FPS),t=st/FPS;
+  for(const S of SCENES){const a=L[S.from].start-0.06,b=S.to?L[S.to].start-0.06:DUR+9,on=tr>=a&&tr<b;S.g.style.display=on?'':'none';
+    if(on){const k=prog(t,a,0.22);S.g.setAttribute('transform',`translate(${(rnd(st)-.5)*1} ${70+(rnd(st+9)-.5)*1}) translate(540 700) scale(${1+0.03*(1-ease(k))}) translate(-540 -700)`);S.upd(t,tr)}}
+  caps(tr);grain(st);$('#prog').style.width=(tr/DUR*100)+'%'}
+/* player */
+const stage=$('#stage'),au=$('#au');
+function fit(){if(CAPTURE)return;const s=Math.min(innerWidth/1080,(innerHeight-70)/1920);stage.style.transform=`scale(${s})`;stage.parentElement.style.marginTop='-50px'}
+addEventListener('resize',fit);fit();
+function loop(){render(au.currentTime);$('#scrub i').style.width=(au.currentTime/DUR*100)+'%';requestAnimationFrame(loop)}
+if(!CAPTURE){render(1.0);
+  $('#start').onclick=()=>{au.currentTime=0;au.play();$('#start').style.display='none'};
+  $('#pp').onclick=()=>{if(au.paused){au.play();$('#pp').textContent='Pause'}else{au.pause();$('#pp').textContent='Play'}};
+  const rates=[1,1.2,2];$('#sp').onclick=()=>{const i=(rates.indexOf(au.playbackRate)+1)%3;au.playbackRate=rates[i];$('#sp').textContent=rates[i]+'x'};
+  $('#rs').onclick=()=>{au.currentTime=0;au.play();$('#pp').textContent='Pause'};
+  $('#scrub').onclick=e=>{const t=e.clientX/innerWidth*DUR;if(t<au.currentTime)au.currentTime=t};
+  au.addEventListener('ended',()=>{$('#pp').textContent='Play'});requestAnimationFrame(loop)}
+window.__seek=render;window.__dur=DUR;window.__sfx=SFX;
+</script>
+</body>
+</html>
