@@ -1,0 +1,832 @@
+<!doctype html>
+<!-- authbound direction v2 b2 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Authbound · Every signal, one pipeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F4F1; --card:#FFFFFF; --ink:#0B0C0B; --ink2:#3B3E3A; --mute:#7C807A; --line:#E0E2DC; --line2:#CDD0C8; --trace:#C8CCC2;
+  --neon:#C6FF33; --neon-deep:#8FCC00; --soft:#ECEEE8;
+  --sans:"Geist",ui-sans-serif,system-ui,sans-serif; --mono:"Geist Mono",ui-monospace,monospace;
+  --spring:cubic-bezier(.2,.9,.25,1.05); --out:cubic-bezier(.16,1,.3,1);
+  --wrap:1200px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--sans);overflow-x:hidden}
+/* the board: a faint grid of vias */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(circle at center,#D3D6CE 0 1px,transparent 1.3px);background-size:24px 24px;background-position:12px 12px;opacity:.7}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 32px;position:relative}
+.mono{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+::selection{background:var(--neon);color:var(--ink)}
+main{position:relative}
+.layer{position:relative;z-index:2}
+
+/* ---------- nav ---------- */
+.nav{position:fixed;inset:16px 0 auto;z-index:50;pointer-events:none}
+.nav-in{pointer-events:auto;max-width:var(--wrap);margin:0 auto;height:52px;display:flex;align-items:center;gap:28px;padding:0 8px 0 16px;
+  border:1px solid transparent;border-radius:14px;transition:background .4s var(--out),border-color .4s var(--out),max-width .5s var(--out)}
+.nav.is-scrolled .nav-in{background:rgba(255,255,255,.88);border-color:var(--line);max-width:980px;backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:17px;letter-spacing:-.02em}
+.mark{width:24px;height:24px;flex:none}
+.nav-links{display:flex;gap:4px;margin-left:auto}
+.nav-links a{position:relative;font-size:14px;color:var(--ink2);padding:7px 12px;border-radius:8px;transition:color .2s}
+.nav-links a::before{content:"";position:absolute;inset:0;border-radius:8px;background:var(--soft);transform:scale(.85);opacity:0;transition:transform .35s var(--spring),opacity .2s}
+.nav-links a:hover{color:var(--ink)}
+.nav-links a:hover::before{transform:scale(1);opacity:1}
+.nav-links a span{position:relative}
+
+/* ---------- buttons ---------- */
+.btn{--h:44px;position:relative;display:inline-flex;align-items:center;gap:10px;height:var(--h);padding:0 18px;border-radius:10px;border:0;cursor:pointer;
+  background:var(--ink);color:#fff;font-size:14px;font-weight:500;overflow:hidden;isolation:isolate;transition:transform .5s var(--spring),color .25s}
+.btn::before{content:"";position:absolute;inset:0;background:var(--neon);clip-path:inset(100% 0 0 0);transition:clip-path .45s var(--out);z-index:-1}
+.btn:hover{color:var(--ink)}
+.btn:hover::before{clip-path:inset(0 0 0 0)}
+.btn:active{transform:scale(.96);transition-duration:.12s}
+.btn .arr{width:14px;height:14px;transition:transform .45s var(--spring)}
+.btn:hover .arr{transform:translateX(3px)}
+.btn.sm{--h:36px;padding:0 14px;font-size:13px;border-radius:9px}
+.btn.big{--h:60px;padding:0 28px;font-size:17px;border-radius:14px}
+
+/* ---------- traces (hero) ---------- */
+#traces{position:absolute;left:0;top:0;width:100%;z-index:1;overflow:visible}
+#traces path.t{fill:none;stroke:var(--trace);stroke-width:1;transition:stroke .25s}
+#traces path.t.hot{stroke:var(--ink)}
+#traces path.p{fill:none;stroke:var(--neon-deep);stroke-width:2;stroke-linecap:square}
+#traces circle.pad{fill:var(--bg);stroke:var(--trace);stroke-width:1}
+#traces .via{fill:var(--card);stroke:var(--line2)}
+
+/* ---------- spine (rest of page) ---------- */
+#spine{position:absolute;left:0;top:0;width:100%;z-index:1;pointer-events:none;overflow:visible}
+#spine path{fill:none;stroke-width:1}
+#spine .base{stroke:var(--line2)}
+#spine .ink{stroke:var(--ink);stroke-width:1.5}
+#spine .p{stroke:var(--neon-deep);stroke-width:2;stroke-linecap:square}
+#spine .head{fill:var(--neon);stroke:var(--ink);stroke-width:1}
+
+/* ---------- hero ---------- */
+.hero{position:relative;padding:150px 0 0;text-align:center;min-height:700px}
+.hero-copy{position:relative;z-index:2;max-width:820px;margin:0 auto}
+.status{display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 10px 0 8px;border-radius:8px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink2);margin-bottom:28px;position:relative}
+.live{width:8px;height:8px;border-radius:2px;background:var(--neon-deep);animation:live 2.4s steps(1) infinite}
+@keyframes live{0%,60%{background:var(--neon-deep)}61%,100%{background:var(--ink)}}
+h1{font-size:84px;line-height:.98;letter-spacing:-.05em;font-weight:500}
+h1 .hl{position:relative;white-space:nowrap;z-index:0}
+h1 .hl::after{content:"";position:absolute;left:-6px;right:-6px;top:14%;bottom:2%;background:var(--neon);z-index:-1;transform-origin:left;transform:scaleX(0);animation:mark 1s 1s var(--out) forwards;border-radius:6px}
+@keyframes mark{to{transform:scaleX(1)}}
+.lede{margin:24px auto 0;max-width:560px;font-size:18px;line-height:1.5;color:var(--ink2)}
+.capture{margin:32px auto 0;display:flex;gap:6px;padding:5px;border-radius:13px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);max-width:460px;transition:box-shadow .3s}
+.capture:focus-within{box-shadow:inset 0 0 0 1px var(--ink),0 0 0 4px rgba(198,255,51,.55)}
+.capture input{flex:1;min-width:0;border:0;outline:0;background:transparent;padding:0 12px;font-size:15px}
+.capture input::placeholder{color:var(--mute)}
+.fine{margin-top:14px;font-size:13px;color:var(--mute)}
+.split .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em}
+.split .w>span{display:inline-block;transform:translateY(105%);filter:blur(6px);animation:rise .9s var(--out) forwards}
+@keyframes rise{to{transform:none;filter:none}}
+.enter{transform:translateY(16px);filter:blur(6px);opacity:.001;animation:enter 1s var(--out) forwards}
+@keyframes enter{to{transform:none;filter:none;opacity:1}}
+.hint{position:absolute;left:50%;transform:translateX(-50%);z-index:2;color:var(--mute);display:flex;gap:8px;align-items:center;white-space:nowrap}
+.hint kbd{font:inherit;padding:2px 6px;border-radius:5px;box-shadow:inset 0 0 0 1px var(--line2);background:var(--card);color:var(--ink2)}
+
+/* ---------- engine ---------- */
+.engine-sec{position:relative;z-index:2;padding:0 0 40px}
+.engine{position:relative;max-width:1000px;margin:0 auto;background:var(--card);border-radius:16px;box-shadow:inset 0 0 0 1px var(--line),0 30px 60px -30px rgba(20,30,10,.18);overflow:hidden}
+.engine.flash{box-shadow:inset 0 0 0 1px var(--ink),0 30px 60px -30px rgba(20,30,10,.18)}
+.eng-top{display:flex;align-items:center;gap:10px;height:44px;padding:0 16px;border-bottom:1px solid var(--line);color:var(--mute)}
+.eng-top b{color:var(--ink);font-weight:500}
+.eng-top .sp{margin-left:auto;display:flex;gap:16px}
+.eng-body{display:grid;grid-template-columns:1fr 1.3fr 1fr;min-height:400px;position:relative}
+.col{padding:14px;position:relative}
+.col+.col{border-left:1px solid var(--line)}
+.col h6{font:500 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:12px;display:flex;justify-content:space-between}
+.sig-list{display:flex;flex-direction:column;gap:6px;height:340px;overflow:hidden}
+.sig{display:grid;grid-template-columns:22px 1fr;gap:8px;padding:8px;border-radius:8px;background:var(--bg);font-size:12px;line-height:1.35;text-align:left;transition:background .4s,box-shadow .4s}
+.sig i{width:22px;height:22px;border-radius:6px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);display:grid;place-items:center;font:500 10px var(--mono);font-style:normal}
+.sig small{display:block;color:var(--mute);font-size:11px}
+.sig.is-new{animation:sigIn .7s var(--spring) both}
+@keyframes sigIn{from{transform:translateY(-110%) scale(.96);filter:blur(4px)}to{transform:none;filter:none}}
+.sig.is-picked{background:#F2FFD6;box-shadow:inset 0 0 0 1px var(--neon-deep)}
+.agent{border-radius:10px;box-shadow:inset 0 0 0 1px var(--line);padding:12px;min-height:250px;display:flex;flex-direction:column;gap:10px;transition:box-shadow .4s;text-align:left}
+.agent.is-on{box-shadow:inset 0 0 0 1px var(--ink)}
+.to{font-size:12px;color:var(--mute)}
+.to b{color:var(--ink);font-weight:500}
+.draft{font-size:13px;line-height:1.5;min-height:118px;color:var(--ink)}
+.caret{display:inline-block;width:7px;height:14px;background:var(--ink);vertical-align:-2px;margin-left:1px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.think{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mute);height:18px}
+.think .bars{display:flex;gap:2px}
+.think .bars u{width:3px;height:10px;background:var(--ink);border-radius:1px;transform-origin:bottom;animation:eq 1s ease-in-out infinite}
+.think .bars u:nth-child(2){animation-delay:.15s}.think .bars u:nth-child(3){animation-delay:.3s}
+@keyframes eq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+.agent-actions{margin-top:auto;display:flex;gap:6px}
+.chip{height:30px;padding:0 12px;border-radius:8px;font-size:12px;display:inline-flex;align-items:center;gap:6px;box-shadow:inset 0 0 0 1px var(--line2);background:var(--card);transition:transform .4s var(--spring),background .3s,box-shadow .3s}
+.chip.approve.is-press{transform:scale(.93)}
+.chip.approve.is-done{background:var(--neon);box-shadow:inset 0 0 0 1px var(--neon-deep)}
+.chip svg{width:12px;height:12px}
+.human{font-size:11px;color:var(--mute);display:flex;align-items:center;gap:6px;margin-top:10px;text-align:left}
+.human i{width:6px;height:6px;border-radius:50%;background:var(--ink);flex:none}
+.stat{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line)}
+.stat:last-of-type{border-bottom:0}
+.stat span{font-size:12px;color:var(--ink2)}
+.stat b{font:500 20px/1 var(--mono);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat b.bump{animation:bump .6s var(--spring)}
+@keyframes bump{30%{transform:translateY(-3px);color:var(--neon-deep)}}
+.event{margin-top:12px;border-radius:9px;background:var(--bg);padding:10px;font-size:12px;line-height:1.4;text-align:left;transform:translateY(8px);filter:blur(5px);opacity:0;transition:transform .6s var(--spring),filter .5s,opacity .3s}
+.event.is-in{transform:none;filter:none;opacity:1}
+.event small{display:block;color:var(--mute);font-size:11px;margin-bottom:3px}
+.event.meet{background:var(--ink);color:#fff}
+.event.meet small{color:#9EA39B}
+.wires{position:absolute;inset:0;pointer-events:none}
+.wires path{fill:none;stroke:var(--line2);stroke-width:1;stroke-dasharray:3 4}
+.packet{fill:var(--neon-deep)}
+.cursor{position:absolute;left:0;top:0;width:18px;height:18px;z-index:5;pointer-events:none;transition:transform .9s var(--out);filter:drop-shadow(0 2px 3px rgba(0,0,0,.18))}
+.cursor.click svg{transform:scale(.85);transition:transform .12s}
+
+/* ---------- sections on the spine ---------- */
+.sec{position:relative;z-index:2;padding:120px 0;text-align:center}
+.tag{display:inline-flex;align-items:center;gap:8px;height:26px;padding:0 10px;border-radius:7px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line2);color:var(--ink2);margin-bottom:22px;position:relative}
+.tag i{width:6px;height:6px;background:var(--neon-deep);border-radius:1px}
+h2{font-size:56px;line-height:1.02;letter-spacing:-.045em;font-weight:500;max-width:860px;margin:0 auto}
+h2 em{font-style:normal;color:var(--mute)}
+.sub{margin:18px auto 0;max-width:560px;color:var(--ink2);font-size:17px}
+.head-block{position:relative;background:var(--bg);display:inline-block;padding:8px 24px 10px;border-radius:16px}
+[data-r]{transform:translateY(28px);filter:blur(8px);opacity:.001;transition:transform 1s var(--out),filter .9s var(--out),opacity .5s}
+[data-r].is-in{transform:none;filter:none;opacity:1}
+
+/* proof */
+.proof{padding:72px 0 0}
+.proof-row{display:grid;grid-template-columns:repeat(2,1fr) 64px repeat(2,1fr);gap:8px;align-items:stretch}
+.pcell{background:var(--card);border-radius:12px;box-shadow:inset 0 0 0 1px var(--line);padding:20px;text-align:left}
+.pcell b{display:block;font:500 34px/1 var(--mono);letter-spacing:-.03em}
+.pcell span{display:block;margin-top:10px;font-size:13px;color:var(--ink2)}
+.proof-row .gapcol{display:grid;place-items:center}
+
+/* services, two branches */
+.branches{margin-top:72px;display:grid;grid-template-columns:1fr 1fr;gap:96px;text-align:left}
+.bcard{background:var(--card);border-radius:18px;box-shadow:inset 0 0 0 1px var(--line);padding:28px;position:relative}
+.bcard .tag{margin-bottom:16px}
+.bcard h3{font-size:30px;letter-spacing:-.03em;font-weight:500;line-height:1.1}
+.bcard > p{margin-top:12px;color:var(--ink2);font-size:15px}
+.scene{margin-top:24px;border-radius:12px;background:var(--bg);padding:14px;min-height:330px;position:relative;overflow:hidden}
+.seq{display:flex;flex-direction:column;gap:8px}
+.step{display:grid;grid-template-columns:56px 1fr auto;gap:10px;align-items:center;padding:11px 12px;border-radius:10px;background:var(--card);font-size:13px;box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow .4s,transform .6s var(--spring)}
+.step .day,.step .st{font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.step.is-on{box-shadow:inset 0 0 0 1px var(--ink);transform:translateX(6px)}
+.step.is-done .st{color:var(--ink)}
+.step.is-done .st::before{content:"";display:inline-block;width:7px;height:7px;border-radius:2px;background:var(--neon-deep);margin-right:6px}
+.inbox{margin-top:12px;border-radius:12px;background:var(--ink);color:#fff;padding:14px;font-size:14px;transform:translateY(14px);filter:blur(6px);opacity:0;transition:transform .7s var(--spring),filter .6s,opacity .3s}
+.inbox.is-in{transform:none;filter:none;opacity:1}
+.inbox small{display:block;color:#9EA39B;font-size:11px;margin-bottom:6px}
+.inbox .ok{display:inline-flex;margin-top:10px;height:24px;align-items:center;padding:0 8px;border-radius:6px;background:var(--neon);color:var(--ink);font:500 11px var(--mono);letter-spacing:.05em;text-transform:uppercase}
+.goals{display:flex;gap:2px;padding:3px;border-radius:10px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);position:relative;width:max-content}
+.goals button{position:relative;z-index:1;border:0;background:transparent;height:28px;padding:0 11px;border-radius:7px;font-size:12px;cursor:pointer;color:var(--ink2);transition:color .2s}
+.goals button[aria-pressed=true]{color:var(--ink)}
+.goals .pill{position:absolute;top:3px;bottom:3px;left:0;border-radius:7px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--ink);transition:transform .5s var(--spring),width .5s var(--spring)}
+.posts{margin-top:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.post{border-radius:10px;background:var(--card);padding:10px;display:flex;flex-direction:column;gap:8px;min-height:196px;box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow .4s}
+.post.is-best{box-shadow:inset 0 0 0 1px var(--ink)}
+.post .pl{font:500 10px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.post p{font-size:12px;line-height:1.4}
+.bar{margin-top:auto}
+.bar .lbl{display:flex;justify-content:space-between;font-size:10px;color:var(--mute);margin-bottom:6px}
+.bar .lbl b{font:500 12px var(--mono);color:var(--ink);font-variant-numeric:tabular-nums}
+.track{height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+.fill{height:100%;width:0;background:var(--ink);border-radius:3px;transition:width .9s var(--spring),background .3s}
+.post.is-best .fill{background:var(--neon-deep)}
+.engage{margin-top:8px;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--ink2);height:34px;padding:0 10px;border-radius:9px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.engage .rot{position:relative;flex:1;height:18px}
+.engage .rot span{position:absolute;inset:0;transform:translateY(100%);filter:blur(4px);opacity:0;transition:transform .6s var(--spring),filter .5s,opacity .3s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.engage .rot span.is-in{transform:none;filter:none;opacity:1}
+.engage .rot span.is-out{transform:translateY(-100%);filter:blur(4px);opacity:0}
+
+/* method, pads on the spine */
+.method{margin-top:64px;display:flex;flex-direction:column;gap:28px}
+.mrow{display:grid;grid-template-columns:1fr 72px 1fr;align-items:center;text-align:left}
+.mrow .node{justify-self:center;width:22px;height:22px;border-radius:6px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line2);display:grid;place-items:center;position:relative;transition:background .4s,box-shadow .4s}
+.mrow .node::after{content:"";width:8px;height:8px;border-radius:2px;background:var(--line2);transition:background .4s,transform .5s var(--spring)}
+.mrow.is-lit .node{box-shadow:inset 0 0 0 1px var(--ink);background:var(--card)}
+.mrow.is-lit .node::after{background:var(--neon-deep);transform:scale(1.2)}
+.mcard{position:relative;background:var(--card);border-radius:14px;box-shadow:inset 0 0 0 1px var(--line);padding:22px 24px;max-width:440px;transition:transform .6s var(--spring),box-shadow .4s}
+.mcard:hover{transform:translateY(-3px);box-shadow:inset 0 0 0 1px var(--ink)}
+.mrow .l{justify-self:end}
+.mrow .r{grid-column:3;justify-self:start}
+.mcard::before{content:"";position:absolute;top:50%;width:36px;height:1px;background:var(--line2);transition:background .4s}
+.l .mcard::before,.mcard.l::before{right:-36px}
+.mcard.r::before{left:-36px}
+.mrow.is-lit .mcard::before{background:var(--ink)}
+.mcard .n{font:500 11px var(--mono);letter-spacing:.06em;color:var(--mute)}
+.mcard h4{margin-top:6px;font-size:24px;font-weight:500;letter-spacing:-.02em}
+.mcard p{margin-top:6px;font-size:14px;color:var(--ink2)}
+
+/* compare, wired across the spine */
+.cmp{margin-top:64px;display:grid;grid-template-columns:1fr 72px 1fr;text-align:left}
+.cmp-head{padding:0 18px 14px;font-weight:500;display:flex;align-items:center;gap:10px}
+.cmp-head.them{color:var(--mute)}
+.cmp-col{display:flex;flex-direction:column;gap:8px}
+.crow{border-radius:12px;padding:16px 18px;display:grid;grid-template-columns:118px 1fr;gap:14px;font-size:15px;min-height:64px;align-items:start;transition:background .3s,box-shadow .3s}
+.crow span{font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding-top:4px}
+.them .crow{background:var(--card);box-shadow:inset 0 0 0 1px var(--line);color:var(--mute)}
+.us .crow{background:var(--ink);color:#fff}
+.us .crow span{color:#9EA39B}
+.them .crow.is-hot{box-shadow:inset 0 0 0 1px var(--ink2);color:var(--ink2)}
+.us .crow.is-hot{background:#1C1F1C}
+.links{display:flex;flex-direction:column;gap:8px;padding-top:0}
+.link{min-height:64px;position:relative}
+.link::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--line2);transition:background .3s}
+.link::after{content:"";position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-5px 0 0 -5px;border-radius:2px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line2);transition:background .3s,box-shadow .3s,transform .4s var(--spring)}
+.link.is-hot::before{background:var(--ink)}
+.link.is-hot::after{background:var(--neon);box-shadow:inset 0 0 0 1px var(--ink);transform:scale(1.3)}
+
+/* newsletter */
+.letter{margin:64px auto 0;max-width:760px;background:var(--ink);color:#fff;border-radius:20px;padding:44px;text-align:left;display:grid;grid-template-columns:1fr 1fr;gap:32px;position:relative}
+.letter h3{font-size:36px;letter-spacing:-.035em;font-weight:500;line-height:1.05}
+.letter p{margin-top:12px;color:#B5BAB2;font-size:15px}
+.issue{display:flex;flex-direction:column;gap:6px}
+.issue div{display:grid;grid-template-columns:40px 1fr;gap:10px;padding:10px 12px;border-radius:10px;background:#161816;font-size:13px;transition:transform .5s var(--spring),background .3s}
+.issue div:hover{transform:translateX(5px);background:#1E211E}
+.issue b{font:500 11px var(--mono);letter-spacing:.06em;color:var(--neon);padding-top:2px}
+.sub-form{grid-column:1/-1;display:flex;gap:6px;padding:5px;border-radius:13px;background:#161816;box-shadow:inset 0 0 0 1px #2A2D2A;transition:box-shadow .3s}
+.sub-form:focus-within{box-shadow:inset 0 0 0 1px var(--neon)}
+.sub-form input{flex:1;border:0;outline:0;background:transparent;padding:0 12px;font-size:15px;min-width:0;color:#fff}
+.sub-form .btn{background:var(--neon);color:var(--ink)}
+.sub-form .btn::before{background:#fff}
+.done-msg{display:none;align-items:center;gap:10px;height:44px;padding:0 12px;font-size:15px}
+.sub-form.is-done input,.sub-form.is-done .btn{display:none}
+.sub-form.is-done .done-msg{display:flex}
+.done-msg i{width:18px;height:18px;border-radius:5px;background:var(--neon);animation:pop .5s var(--spring)}
+@keyframes pop{from{transform:scale(.4) rotate(-20deg)}}
+
+/* final: the line ends in the button */
+.final{position:relative;z-index:2;padding:140px 0 120px;text-align:center}
+.final h2{font-size:84px;letter-spacing:-.055em;line-height:.98}
+.final h2{max-width:none}
+.final h2 .hl{background:var(--neon);padding:0 .08em;border-radius:8px;white-space:nowrap}
+.final .sub{margin-top:20px}
+.final .head-block{display:block;max-width:1000px;margin:0 auto}
+.terminal{margin:72px auto 0;display:flex;width:max-content;flex-direction:column;align-items:center;gap:14px;position:relative;background:var(--bg);padding:6px}
+.final .btn.big{box-shadow:0 0 0 6px var(--bg),0 0 0 7px var(--line2)}
+footer{position:relative;z-index:2;padding:32px 0 40px}
+.foot{display:flex;align-items:center;gap:24px;font-size:13px;color:var(--mute)}
+.foot nav{display:flex;gap:20px;margin-left:auto}
+.foot a:hover{color:var(--ink)}
+
+@media (max-width:1100px){
+  .branches{grid-template-columns:1fr;gap:48px}
+  .proof-row{grid-template-columns:1fr 1fr}.proof-row .gapcol{display:none}
+  h1,.final h2{font-size:56px}h2{font-size:40px}
+  .nav-links{display:none}.eng-body{grid-template-columns:1fr}
+  .letter{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav"><div class="nav-in">
+  <a class="brand" href="#top" aria-label="Authbound home">
+    <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#0B0C0B"/><path d="M5 7h4.5l3 4.5M5 17h4.5l3-4.5M12.5 12H19" fill="none" stroke="#C6FF33" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19" cy="12" r="1.6" fill="#fff"/></svg>
+    authbound
+  </a>
+  <nav class="nav-links">
+    <a href="#services"><span>Services</span></a>
+    <a href="#method"><span>How it works</span></a>
+    <a href="#why"><span>Why us</span></a>
+    <a href="#newsletter"><span>Solo GTME</span></a>
+  </nav>
+  <a class="btn sm" href="#book">Book a call<svg class="arr" viewBox="0 0 14 14"><path d="M2 7h9M7.5 3.5L11 7l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+</div></header>
+
+<main id="top">
+<svg id="traces" aria-hidden="true"></svg>
+<svg id="spine" aria-hidden="true"></svg>
+
+<section class="hero" id="hero">
+  <div class="hero-copy" id="heroCopy">
+    <div class="status mono enter" style="animation-delay:.1s"><span class="live"></span>Every signal, routed</div>
+    <h1 class="split" data-split>Every signal. <span class="hl">One pipeline.</span></h1>
+    <p class="lede enter" style="animation-delay:.6s">Authbound engineers your go-to-market. We catch the buying signals, write to the right people, and route every reply into a booked meeting.</p>
+    <form class="capture enter" style="animation-delay:.75s" onsubmit="event.preventDefault();this.querySelector('input').value='';this.querySelector('input').placeholder='Thanks. Alex will reply today.'">
+      <input type="email" placeholder="Your work email" aria-label="Your work email" required>
+      <button class="btn" type="submit">Book a call<svg class="arr" viewBox="0 0 14 14"><path d="M2 7h9M7.5 3.5L11 7l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </form>
+  </div>
+  <div class="hint mono" id="hint"><kbd>Click</kbd>to send a signal through</div>
+</section>
+
+<section class="engine-sec" id="engineSec"><div class="wrap">
+  <div class="engine" id="engine" aria-label="Live view of an Authbound campaign">
+    <div class="eng-top mono"><span class="live"></span><b>Q1 outbound · Fintech ICP</b><div class="sp"><span id="clock">09:41</span><span>Live</span></div></div>
+    <div class="eng-body" id="engBody">
+      <svg class="wires" id="wires"><path id="w1"/><path id="w2"/><circle class="packet" id="pk" r="3" cx="-10" cy="-10"/></svg>
+      <div class="col">
+        <h6>Signals<span id="sigCount">214</span></h6>
+        <div class="sig-list" id="sigList"></div>
+      </div>
+      <div class="col">
+        <h6>Agent<span>Human approves</span></h6>
+        <div class="agent" id="agent">
+          <div class="to" id="to">Waiting for a signal</div>
+          <div class="think" id="think"><span class="bars"><u></u><u></u><u></u></span><span id="thinkTxt">Listening</span></div>
+          <div class="draft" id="draft"></div>
+          <div class="agent-actions">
+            <span class="chip">Edit</span>
+            <span class="chip approve" id="approve"><svg viewBox="0 0 12 12"><path d="M2.5 6.2l2.2 2.2 4.8-4.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Approve</span>
+          </div>
+        </div>
+        <div class="human"><i></i>Every touch is read by a person before it goes out.</div>
+      </div>
+      <div class="col">
+        <h6>Outcomes<span>This week</span></h6>
+        <div class="stat"><span>Sent</span><b id="sSent">1,284</b></div>
+        <div class="stat"><span>Replies</span><b id="sRep">96</b></div>
+        <div class="stat"><span>Meetings</span><b id="sMeet">23</b></div>
+        <div class="event" id="ev1"><small>Reply · 4 min</small><span id="ev1t"></span></div>
+        <div class="event meet" id="ev2"><small>Meeting booked</small><span id="ev2t"></span></div>
+      </div>
+      <div class="cursor" id="cur"><svg viewBox="0 0 18 18"><path d="M2 1.5l12.5 7-5.6 1.3-2.6 5.4z" fill="#0B0C0B" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="proof layer"><div class="wrap">
+  <div class="proof-row">
+    <div class="pcell" data-r><b data-count="3">0</b><span>Years running GTM for B2B teams</span></div>
+    <div class="pcell" data-r><b>2</b><span>Engines: cold outreach and content</span></div>
+    <div class="gapcol"></div>
+    <div class="pcell" data-r><b>100%</b><span>Of AI drafts read by a person first</span></div>
+    <div class="pcell" data-r><b>1</b><span>Owner, from first list to final report</span></div>
+  </div>
+</div></section>
+
+<section class="sec" id="services"><div class="wrap">
+  <div class="head-block" data-r>
+    <div class="tag mono"><i></i>Services</div>
+    <h2>Two engines. <em>One line to your calendar.</em></h2>
+  </div>
+  <div class="branches" id="branches">
+    <div class="bcard" data-r id="bLeft">
+      <div class="tag mono"><i></i>Engine 01</div>
+      <h3>Cold outreach</h3>
+      <p>Email and LinkedIn sequences built on real buying signals, so the first line is about them, not you.</p>
+      <div class="scene" id="seqPanel">
+        <div class="seq" id="seq">
+          <div class="step"><span class="day">Day 1</span><span>Email · Opener on their new hire</span><span class="st">Queued</span></div>
+          <div class="step"><span class="day">Day 2</span><span>LinkedIn · Connect, no pitch</span><span class="st">Queued</span></div>
+          <div class="step"><span class="day">Day 4</span><span>LinkedIn DM · Short teardown</span><span class="st">Queued</span></div>
+          <div class="step"><span class="day">Day 7</span><span>Email · One question bump</span><span class="st">Queued</span></div>
+        </div>
+        <div class="inbox" id="inbox"><small>Reply from Priya, Head of RevOps</small>"Funny timing, we just lost two SDRs. Can you walk me through it next week?"<br><span class="ok">Meeting booked</span></div>
+      </div>
+    </div>
+    <div class="bcard" data-r id="bRight">
+      <div class="tag mono"><i></i>Engine 02</div>
+      <h3>Content GTM</h3>
+      <p>A content bank and clear pillars, then AI drafted comments and DMs to everyone who engages, with a person in the loop.</p>
+      <div class="scene">
+        <div class="goals" id="goals" role="group" aria-label="Goal">
+          <span class="pill" id="pill"></span>
+          <button aria-pressed="true" data-g="0">Exposure</button>
+          <button aria-pressed="false" data-g="1">Downloads</button>
+          <button aria-pressed="false" data-g="2">Meetings</button>
+        </div>
+        <div class="posts" id="posts">
+          <div class="post"><span class="pl">Teardown</span><p>How a 9 person team booked 40 meetings from one signal</p><div class="bar"><div class="lbl"><span class="m">Impressions</span><b>0</b></div><div class="track"><div class="fill"></div></div></div></div>
+          <div class="post"><span class="pl">Playbook</span><p>The 4 step sequence we run for every new ICP</p><div class="bar"><div class="lbl"><span class="m">Impressions</span><b>0</b></div><div class="track"><div class="fill"></div></div></div></div>
+          <div class="post"><span class="pl">Opinion</span><p>Why your SDRs should never write a first line again</p><div class="bar"><div class="lbl"><span class="m">Impressions</span><b>0</b></div><div class="track"><div class="fill"></div></div></div></div>
+        </div>
+        <div class="engage"><span class="mono" style="color:var(--mute)">Engaging</span><span class="rot" id="rot"></span></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec" id="method" style="padding-top:40px"><div class="wrap">
+  <div class="head-block" data-r>
+    <div class="tag mono"><i></i>How it works</div>
+    <h2>Set up once. <em>Run every week.</em></h2>
+  </div>
+  <div class="method" id="mList">
+    <div class="mrow"><div class="mcard l" data-r><div class="n">01</div><h4>Map</h4><p>Your buyers, the signals that mean they are ready, and the data to find them.</p></div><span class="node"></span><div></div></div>
+    <div class="mrow"><div></div><span class="node"></span><div class="mcard r" data-r><div class="n">02</div><h4>Build</h4><p>Lists, enrichment, domains, sequences and a content bank, wired together.</p></div></div>
+    <div class="mrow"><div class="mcard l" data-r><div class="n">03</div><h4>Run</h4><p>Send, post and engage every day, with a person approving each AI draft.</p></div><span class="node"></span><div></div></div>
+    <div class="mrow"><div></div><span class="node"></span><div class="mcard r" data-r><div class="n">04</div><h4>Read</h4><p>A clean report per channel and per post, and the next decision it points to.</p></div></div>
+  </div>
+</div></section>
+
+<section class="sec" id="why" style="padding-top:40px"><div class="wrap">
+  <div class="head-block" data-r>
+    <div class="tag mono"><i></i>Why Authbound</div>
+    <h2>An engineer, <em>not an agency.</em></h2>
+  </div>
+  <div class="cmp" data-r id="cmp">
+    <div><div class="cmp-head them">Typical agency</div>
+      <div class="cmp-col them">
+        <div class="crow"><span>Who builds it</span><p>Juniors who rotate every quarter</p></div>
+        <div class="crow"><span>AI</span><p>Fully automated, nobody reads it</p></div>
+        <div class="crow"><span>Reporting</span><p>Opens and impressions</p></div>
+        <div class="crow"><span>When you leave</span><p>The setup leaves with them</p></div>
+      </div>
+    </div>
+    <div><div class="cmp-head">&nbsp;</div><div class="links"><div class="link"></div><div class="link"></div><div class="link"></div><div class="link"></div></div></div>
+    <div><div class="cmp-head"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px"><rect width="24" height="24" rx="6" fill="#0B0C0B"/><path d="M5 7h4.5l3 4.5M5 17h4.5l3-4.5M12.5 12H19" fill="none" stroke="#C6FF33" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19" cy="12" r="1.6" fill="#fff"/></svg>Authbound</div>
+      <div class="cmp-col us">
+        <div class="crow"><span>Who builds it</span><p>The engineer you met on the first call</p></div>
+        <div class="crow"><span>AI</span><p>AI drafts, a person approves every touch</p></div>
+        <div class="crow"><span>Reporting</span><p>Conversions per sequence and per post</p></div>
+        <div class="crow"><span>When you leave</span><p>Your stack, documented and yours</p></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec" id="newsletter" style="padding-top:40px"><div class="wrap">
+  <div class="letter" data-r>
+    <div>
+      <div class="tag mono" style="background:#161816;box-shadow:inset 0 0 0 1px #2A2D2A;color:#B5BAB2"><i></i>Newsletter</div>
+      <h3>Solo GTME</h3>
+      <p>For people running go-to-market on their own. The exact setups, the numbers and the mistakes, every week.</p>
+    </div>
+    <div class="issue">
+      <div><b>#12</b>Pricing your first GTM retainer</div>
+      <div><b>#11</b>The signal stack I use for every client</div>
+      <div><b>#10</b>Human in the loop, without the bottleneck</div>
+      <div><b>#09</b>From one client to five, alone</div>
+    </div>
+    <form class="sub-form" id="subForm">
+      <input type="email" placeholder="you@company.com" aria-label="Email" required>
+      <button class="btn" type="submit">Subscribe</button>
+      <div class="done-msg"><i></i>You're in. First issue lands Monday.</div>
+    </form>
+  </div>
+</div></section>
+
+<section class="final" id="book"><div class="wrap">
+  <div class="head-block" data-r>
+    <h2>Let's bind it to<br><span class="hl">your calendar.</span></h2>
+    <p class="sub">Tell us who you sell to. We'll show you the signals, the sequence and the first 30 days.</p>
+  </div>
+  <div class="terminal" data-r>
+    <a class="btn big" id="endBtn" href="#top">Book a call<svg class="arr" viewBox="0 0 14 14"><path d="M2 7h9M7.5 3.5L11 7l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <span class="mono" style="color:var(--mute)">20 minutes · a plan either way</span>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap foot">
+  <span class="brand" style="font-size:15px;color:var(--ink)"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px"><rect width="24" height="24" rx="6" fill="#0B0C0B"/><path d="M5 7h4.5l3 4.5M5 17h4.5l3-4.5M12.5 12H19" fill="none" stroke="#C6FF33" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19" cy="12" r="1.6" fill="#fff"/></svg>authbound</span>
+  <span>© 2026 Authbound</span>
+  <nav><a href="#services">Services</a><a href="#newsletter">Solo GTME</a><a href="#book">Contact</a></nav>
+</div></footer>
+
+<script>
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const NS = 'http://www.w3.org/2000/svg';
+const mk = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.append(e); return e; };
+const main = $('main');
+const rel = el => { const m = main.getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: r.left - m.left, y: r.top - m.top, w: r.width, h: r.height, cx: r.left - m.left + r.width / 2, b: r.bottom - m.top }; };
+
+/* nav */
+const nav = $('#nav');
+addEventListener('scroll', () => nav.classList.toggle('is-scrolled', scrollY > 40), { passive: true });
+
+/* headline words rise */
+$$('[data-split]').forEach(el => {
+  let i = 0;
+  const walk = node => [...node.childNodes].forEach(n => {
+    if (n.nodeType === 3) {
+      const frag = document.createDocumentFragment();
+      n.textContent.split(/(\s+)/).forEach(t => {
+        if (!t) return;
+        if (/^\s+$/.test(t)) { frag.append(t); return; }
+        const w = document.createElement('span'); w.className = 'w';
+        const inner = document.createElement('span'); inner.textContent = t; inner.style.animationDelay = (0.2 + i++ * 0.08) + 's';
+        w.append(inner); frag.append(w);
+      });
+      n.replaceWith(frag);
+    } else walk(n);
+  });
+  walk(el);
+});
+
+/* reveal */
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  const sibs = [...e.target.parentElement.querySelectorAll(':scope > [data-r]')];
+  e.target.style.transitionDelay = (Math.max(0, sibs.indexOf(e.target)) * 80) + 'ms';
+  e.target.classList.add('is-in'); io.unobserve(e.target);
+}), { threshold: .15 });
+$$('[data-r]').forEach(el => io.observe(el));
+
+/* =========================================================
+   HERO TRACES. Lines enter from both edges, bend at 45 degrees
+   into a bus, then funnel into one point: the top of the engine.
+   ========================================================= */
+const T = { svg: $('#traces'), lines: [], N: 22 };
+function pathLen(d) { const p = mk('path', { d }); T.svg.append(p); const L = p.getTotalLength(); p.remove(); return L; }
+function buildTraces() {
+  const svg = T.svg; svg.innerHTML = ''; T.lines = [];
+  const W = main.clientWidth, cx = W / 2;
+  const copy = rel($('#heroCopy'));
+  const N = T.N, s = 7, dy = 9, inner = 10;
+  const yBase = copy.b + 122;               // where the bus starts falling
+  const yTop = yBase - 66;                 // first edge line
+  // size the hero so the bus has room to fall and funnel before the engine
+  const need = yBase + (N - 1) * s + (inner + (N - 1) * s) + 150;
+  $('#hero').style.height = need + 'px';
+  const eng = rel($('#engine'));
+  const yEnd = eng.y;                      // the bound point
+  svg.setAttribute('viewBox', `0 0 ${W} ${yEnd + 4}`);
+  svg.style.height = (yEnd + 4) + 'px';
+  const gT = mk('g', {}, svg), gP = mk('g', {}, svg);
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < N; i++) {
+      const lane = cx + side * (inner + i * s);
+      const yLane = yBase + i * s;
+      const y0 = yTop + i * dy;
+      const knee = lane + side * (yLane - y0);           // where the 45 degree drop starts
+      const off = Math.abs(lane - cx);
+      const yF = yEnd - off;                              // where it turns in toward the point
+      const x0 = side < 0 ? -4 : W + 4;
+      const d = `M${x0} ${y0} H${knee} L${lane} ${yLane} V${yF} L${cx} ${yEnd}`;
+      const t = mk('path', { d, class: 't' }, gT);
+      const L = pathLen(d);
+      T.lines.push({ side, i, d, el: t, L, y0, knee, gP });
+    }
+  }
+  // the hero hint sits just under the bus start
+  $('#hint').style.top = (copy.b + 22) + 'px';
+  // the center thread from the top of the page down to the status tag
+  mk('path', { d: `M${cx} 0 V${rel($('.status')).y}`, class: 't' }, gT);
+  T.yEnd = yEnd; T.cx = cx;
+  startAmbient();
+}
+function pulse(line, { speed = .55, seg = 34, delay = 0 } = {}) {
+  const p = mk('path', { d: line.d, class: 'p', 'stroke-dasharray': `${seg} ${line.L + seg}`, 'stroke-dashoffset': seg }, line.gP);
+  const a = p.animate([{ strokeDashoffset: seg }, { strokeDashoffset: -line.L }], { duration: line.L / speed, delay, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'backwards' });
+  a.onfinish = () => { p.remove(); arrive(); };
+  return a;
+}
+let arriveT;
+function arrive() { const e = $('#engine'); e.classList.add('flash'); clearTimeout(arriveT); arriveT = setTimeout(() => e.classList.remove('flash'), 180); }
+let ambient;
+function startAmbient() {
+  clearInterval(ambient); if (RM) return;
+  ambient = setInterval(() => {
+    if (document.hidden || scrollY > T.yEnd + 200) return;
+    const l = T.lines[(Math.random() * T.lines.length) | 0]; pulse(l);
+  }, 420);
+}
+// pointer: the nearest edge line lights and fires
+const hero = $('#hero');
+let lastHot = null, lastFire = 0;
+main.addEventListener('pointermove', e => {
+  if (!T.lines.length) return;
+  const m = main.getBoundingClientRect(), x = e.clientX - m.left, y = e.clientY - m.top;
+  const side = x < T.cx ? -1 : 1;
+  const i = Math.round((y - T.lines[0].y0) / 9);
+  let hot = null;
+  if (i >= 0 && i < T.N) { const l = T.lines.find(l => l.side === side && l.i === i); if (l && (side < 0 ? x < l.knee : x > l.knee)) hot = l; }
+  if (hot !== lastHot) {
+    lastHot && lastHot.el.classList.remove('hot');
+    if (hot) { hot.el.classList.add('hot'); if (performance.now() - lastFire > 120) { pulse(hot, { speed: .9 }); lastFire = performance.now(); } }
+    lastHot = hot;
+  }
+});
+hero.addEventListener('click', e => {
+  if (e.target.closest('form,a,button')) return;
+  T.lines.forEach(l => pulse(l, { speed: .8, delay: l.i * 28 + (l.side > 0 ? 0 : 0) }));
+  $('#hint').style.opacity = 0;
+});
+
+/* =========================================================
+   SPINE. One line from the engine to the final button.
+   It splits around the two services and rejoins.
+   It fills with ink as you scroll.
+   ========================================================= */
+const S = { svg: $('#spine'), paths: [] };
+function chamfer(pts, r = 14) {
+  // orthogonal polyline with 45 degree chamfered corners
+  let d = `M${pts[0][0]} ${pts[0][1]}`;
+  for (let k = 1; k < pts.length - 1; k++) {
+    const [ax, ay] = pts[k - 1], [bx, by] = pts[k], [cx2, cy2] = pts[k + 1];
+    const l1 = Math.hypot(bx - ax, by - ay), l2 = Math.hypot(cx2 - bx, cy2 - by), rr = Math.min(r, l1 / 2, l2 / 2);
+    const p1 = [bx - (bx - ax) / l1 * rr, by - (by - ay) / l1 * rr], p2 = [bx + (cx2 - bx) / l2 * rr, by + (cy2 - by) / l2 * rr];
+    d += ` L${p1[0]} ${p1[1]} L${p2[0]} ${p2[1]}`;
+  }
+  const z = pts[pts.length - 1]; return d + ` L${z[0]} ${z[1]}`;
+}
+function buildSpine() {
+  const svg = S.svg; svg.innerHTML = ''; S.paths = [];
+  const W = main.clientWidth, cx = W / 2, H = main.scrollHeight;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.height = H + 'px';
+  const eng = rel($('#engine')), L = rel($('#bLeft')), R = rel($('#bRight')), end = rel($('#endBtn'));
+  const jy = L.y - 56, ry = Math.max(L.b, R.b) + 56;
+  const main1 = chamfer([[cx, eng.b], [cx, jy], [L.cx, jy], [L.cx, L.y + 30], [L.cx, L.b - 30], [L.cx, ry], [cx, ry], [cx, end.y]]);
+  const right = chamfer([[cx, jy], [R.cx, jy], [R.cx, R.y + 30], [R.cx, R.b - 30], [R.cx, ry], [cx, ry]]);
+  const gB = mk('g', {}, svg), gI = mk('g', {}, svg), gP = mk('g', {}, svg);
+  for (const d of [main1, right]) {
+    mk('path', { d, class: 'base' }, gB);
+    const ink = mk('path', { d, class: 'ink' }, gI);
+    const len = ink.getTotalLength();
+    ink.setAttribute('stroke-dasharray', `${len} ${len}`); ink.setAttribute('stroke-dashoffset', len);
+    // sample points so a scroll position maps to a length along the path
+    const samples = []; for (let k = 0; k <= 400; k++) { const pt = ink.getPointAtLength(len * k / 400); samples.push(pt.y); }
+    const head = mk('rect', { class: 'head', width: 8, height: 8, rx: 2, x: -20, y: -20 }, gP);
+    S.paths.push({ d, ink, len, samples, head, gP });
+  }
+  // junction and rejoin pads
+  for (const [x, y] of [[cx, jy], [cx, ry]]) mk('rect', { x: x - 6, y: y - 6, width: 12, height: 12, rx: 3, fill: 'var(--bg)', stroke: 'var(--ink)', 'stroke-width': 1 }, gP);
+  S.method = $$('.mrow').map(r => ({ r, y: rel(r.querySelector('.node')).y + 11 }));
+  S.links = $$('.link').map((l, i) => ({ l, y: rel(l).y + 32, i }));
+  onScroll();
+}
+function onScroll() {
+  const m = main.getBoundingClientRect();
+  const yHead = innerHeight * .62 - m.top;   // the line is drawn up to this point
+  for (const p of S.paths) {
+    const s = p.samples; let k = 0; while (k < s.length - 1 && s[k + 1] <= yHead) k++;
+    const frac = k / 400, l = p.len * frac;
+    p.ink.setAttribute('stroke-dashoffset', p.len - l);
+    if (frac > 0 && frac < 1) { const pt = p.ink.getPointAtLength(l); p.head.setAttribute('x', pt.x - 4); p.head.setAttribute('y', pt.y - 4); } else { p.head.setAttribute('x', -20); }
+  }
+  (S.method || []).forEach(o => o.r.classList.toggle('is-lit', o.y < yHead));
+}
+addEventListener('scroll', onScroll, { passive: true });
+// spine pulses travel down every so often
+setInterval(() => {
+  if (RM || document.hidden || !S.paths.length) return;
+  const p = S.paths[Math.random() < .6 ? 0 : 1], seg = 40;
+  const el = mk('path', { d: p.d, class: 'p', 'stroke-dasharray': `${seg} ${p.len + seg}`, 'stroke-dashoffset': seg }, p.gP);
+  el.animate([{ strokeDashoffset: seg }, { strokeDashoffset: -p.len }], { duration: p.len / .7, easing: 'linear' }).onfinish = () => el.remove();
+}, 1600);
+
+/* compare rows wire across the spine */
+const rowsT = $$('.them .crow'), rowsU = $$('.us .crow'), links = $$('.link');
+[rowsT, rowsU, links].forEach(set => set.forEach((r, i) => {
+  r.addEventListener('pointerenter', () => [rowsT[i], rowsU[i], links[i]].forEach(x => x.classList.add('is-hot')));
+  r.addEventListener('pointerleave', () => [rowsT[i], rowsU[i], links[i]].forEach(x => x.classList.remove('is-hot')));
+}));
+// rows light in turn when the section comes in
+new IntersectionObserver(async ([e], o) => {
+  if (!e.isIntersecting) return; o.disconnect();
+  for (let i = 0; i < 4; i++) { await sleep(260); [rowsT[i], rowsU[i], links[i]].forEach(x => x.classList.add('is-hot')); await sleep(420); [rowsT[i], rowsU[i], links[i]].forEach(x => x.classList.remove('is-hot')); }
+}, { threshold: .5 }).observe($('#cmp'));
+
+function layout() { buildTraces(); buildSpine(); }
+document.fonts.ready.then(() => requestAnimationFrame(layout));
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(layout, 120); });
+new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => { buildSpine(); }, 200); }).observe(document.body);
+
+/* =========================================================
+   ENGINE. A scripted loop on its own clock, paused off screen.
+   ========================================================= */
+const accounts = [
+  { co: 'Northwind Pay', sig: 'Hiring 3 SDRs', who: 'Dana Reyes', role: 'VP Sales', ic: 'HR',
+    msg: 'Dana, saw Northwind is hiring three SDRs this month. Before they start, worth seeing how two fintech teams your size booked 30+ meetings without adding headcount?', rep: '"Thursday works. Send the invite."', meet: 'Thu 14:00 · VP Sales' },
+  { co: 'Ledgerline', sig: 'Raised Series B', who: 'Marcus Hale', role: 'Head of Growth', ic: '$B',
+    msg: 'Marcus, congrats on the Series B. Most teams spend the first 90 days after a raise rebuilding outbound. Want the 4 step setup we use so you skip that part?', rep: '"Good timing. Can we do Tuesday?"', meet: 'Tue 10:30 · Head of Growth' },
+  { co: 'Clearbank', sig: 'New CRO joined', who: 'Elena Park', role: 'CRO', ic: 'CR',
+    msg: 'Elena, welcome to Clearbank. New CROs get asked for pipeline in month one. Happy to share the signal map we would run for your ICP, no strings.', rep: '"Yes, send it over and let\'s talk."', meet: 'Wed 16:00 · CRO' },
+];
+const noise = [['Visited pricing twice', 'Fairway Health', 'WV'], ['Posted about outbound', 'Mintstack', 'LI'], ['Opened 3 emails', 'Corvo AI', 'EM'], ['Hiring RevOps lead', 'Tallyhq', 'HR'], ['Commented on teardown', 'Brightloop', 'LI'], ['Downloaded playbook', 'Oakline', 'DL']];
+const sigList = $('#sigList'), cur = $('#cur'), body = $('#engBody');
+function sigRow(txt, co, ic, ago) {
+  const d = document.createElement('div'); d.className = 'sig is-new';
+  d.innerHTML = `<i>${ic}</i><div>${txt}<small>${co} · ${ago}</small></div>`;
+  sigList.prepend(d); while (sigList.children.length > 7) sigList.lastChild.remove(); return d;
+}
+noise.slice(0, 5).forEach((n, i) => sigRow(n[0], n[1], n[2], (i + 2) + 'm').classList.remove('is-new'));
+function moveCursor(el, dx = .5, dy = .5) { const b = body.getBoundingClientRect(), r = el.getBoundingClientRect(); cur.style.transform = `translate(${r.left - b.left + r.width * dx}px, ${r.top - b.top + r.height * dy}px)`; }
+function wires() {
+  const b = body.getBoundingClientRect(), cols = body.querySelectorAll('.col');
+  const c1 = cols[0].getBoundingClientRect(), c2 = cols[1].getBoundingClientRect(), c3 = cols[2].getBoundingClientRect();
+  $('#wires').setAttribute('viewBox', `0 0 ${b.width} ${b.height}`);
+  $('#w1').setAttribute('d', `M${c1.right - b.left - 14} 74 H${c2.left - b.left + 14}`);
+  $('#w2').setAttribute('d', `M${c2.right - b.left - 14} 74 H${c3.left - b.left + 14}`);
+}
+function packet(path, dur = 700) {
+  return new Promise(res => {
+    const p = $(path), L = p.getTotalLength(), pk = $('#pk'), t0 = performance.now();
+    (function f(t) { const e = Math.min(1, (t - t0) / dur), k = 1 - Math.pow(1 - e, 3), pt = p.getPointAtLength(L * k); pk.setAttribute('cx', pt.x); pk.setAttribute('cy', pt.y); if (e < 1) requestAnimationFrame(f); else { pk.setAttribute('cx', -10); res(); } })(t0);
+  });
+}
+const fmt = n => n.toLocaleString('en-US');
+function bump(el, v) { el.textContent = fmt(v); el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+let engineVisible = false, nAcc = 0, sent = 1284, rep = 96, meet = 23;
+new IntersectionObserver(([e]) => engineVisible = e.isIntersecting, { threshold: .25 }).observe($('#engine'));
+const waitVisible = async () => { while (!engineVisible || document.hidden) await sleep(250); };
+async function engineLoop() {
+  wires(); addEventListener('resize', wires);
+  moveCursor($('#agent'), .7, .9);
+  while (true) {
+    await waitVisible();
+    const a = accounts[nAcc++ % accounts.length];
+    const n = noise[(nAcc * 2) % noise.length]; sigRow(n[0], n[1], n[2], 'now');
+    $('#sigCount').textContent = fmt(+$('#sigCount').textContent.replace(/,/g, '') + 1);
+    await sleep(900);
+    const row = sigRow(a.sig, a.co, a.ic, 'now');
+    $('#sigCount').textContent = fmt(+$('#sigCount').textContent.replace(/,/g, '') + 1);
+    await sleep(600);
+    moveCursor(row, .8, .6); await sleep(900);
+    cur.classList.add('click'); row.classList.add('is-picked'); await sleep(140); cur.classList.remove('click');
+    await packet('#w1');
+    const agent = $('#agent'), draft = $('#draft'), think = $('#think');
+    agent.classList.add('is-on'); think.style.visibility = 'visible';
+    $('#to').innerHTML = `To <b>${a.who}</b>, ${a.role} at ${a.co}`; draft.innerHTML = '';
+    for (const t of ['Reading the account', 'Checking the signal', 'Writing the opener']) { $('#thinkTxt').textContent = t; await sleep(650); }
+    think.style.visibility = 'hidden';
+    const words = a.msg.split(' ');
+    for (let i = 1; i <= words.length; i++) { await waitVisible(); draft.innerHTML = words.slice(0, i).join(' ') + '<span class="caret"></span>'; await sleep(36 + Math.random() * 40); }
+    await sleep(500);
+    const ap = $('#approve');
+    moveCursor(ap, .55, .6); await sleep(950);
+    cur.classList.add('click'); ap.classList.add('is-press'); await sleep(140);
+    cur.classList.remove('click'); ap.classList.remove('is-press'); ap.classList.add('is-done'); draft.innerHTML = a.msg;
+    await packet('#w2', 650);
+    bump($('#sSent'), ++sent); await sleep(1100);
+    bump($('#sRep'), ++rep); $('#ev1t').textContent = a.rep; $('#ev1').classList.add('is-in'); await sleep(1300);
+    bump($('#sMeet'), ++meet); $('#ev2t').textContent = a.meet; $('#ev2').classList.add('is-in');
+    moveCursor($('#agent'), .7, .95); await sleep(2600);
+    $('#ev1').classList.remove('is-in'); $('#ev2').classList.remove('is-in');
+    ap.classList.remove('is-done'); agent.classList.remove('is-on'); row.classList.remove('is-picked');
+    $('#to').textContent = 'Waiting for a signal'; draft.innerHTML = ''; think.style.visibility = 'visible'; $('#thinkTxt').textContent = 'Listening';
+    await sleep(700);
+  }
+}
+if (RM) { const a = accounts[0]; $('#to').innerHTML = `To <b>${a.who}</b>, ${a.role} at ${a.co}`; $('#draft').textContent = a.msg; $('#think').style.visibility = 'hidden'; $('#approve').classList.add('is-done'); $('#ev1t').textContent = a.rep; $('#ev2t').textContent = a.meet; $('#ev1').classList.add('is-in'); $('#ev2').classList.add('is-in'); }
+else engineLoop();
+setInterval(() => { $('#clock').textContent = new Date().toTimeString().slice(0, 5); }, 1000);
+
+/* outreach sequence */
+let seqRun = false;
+new IntersectionObserver(async ([e]) => {
+  if (!e.isIntersecting || seqRun) return; seqRun = true;
+  const steps = $$('#seq .step');
+  while (true) {
+    for (const s of steps) { s.classList.remove('is-on', 'is-done'); s.querySelector('.st').textContent = 'Queued'; }
+    $('#inbox').classList.remove('is-in'); await sleep(500);
+    for (const [i, s] of steps.entries()) {
+      s.classList.add('is-on'); s.querySelector('.st').textContent = 'Sending';
+      await sleep(i === 2 ? 1200 : 900);
+      s.classList.remove('is-on'); s.classList.add('is-done'); s.querySelector('.st').textContent = i < 2 ? 'Sent' : i === 2 ? 'Seen' : 'Replied';
+    }
+    $('#inbox').classList.add('is-in'); await sleep(5200);
+  }
+}, { threshold: .45 }).observe($('#seqPanel'));
+
+/* content GTM: the goal you pick decides how each post is judged */
+const goalsData = [{ m: 'Impressions', v: [48200, 31900, 72400] }, { m: 'Clicks', v: [1240, 2310, 680] }, { m: 'Meetings', v: [9, 4, 2] }];
+const posts = $$('#posts .post');
+function placePill(g) { const btn = $(`#goals button[data-g="${g}"]`), pill = $('#pill'); pill.style.width = btn.offsetWidth + 'px'; pill.style.transform = `translateX(${btn.offsetLeft}px)`; }
+function setGoal(g) {
+  const d = goalsData[g], max = Math.max(...d.v), best = d.v.indexOf(max);
+  $$('#goals button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g == g)); placePill(g);
+  posts.forEach((p, i) => {
+    p.classList.toggle('is-best', i === best); p.querySelector('.m').textContent = d.m;
+    const b = p.querySelector('.lbl b'), from = +b.dataset.v || 0, to = d.v[i], t0 = performance.now(); b.dataset.v = to;
+    p.querySelector('.fill').style.width = (to / max * 100) + '%';
+    (function f(t) { const e = Math.min(1, (t - t0) / 800), k = 1 - Math.pow(1 - e, 3); b.textContent = fmt(Math.round(from + (to - from) * k)); if (e < 1) requestAnimationFrame(f); })(t0);
+  });
+}
+let goalAuto = true, goalStarted = false, gi = 0;
+$$('#goals button').forEach(b => b.addEventListener('click', () => { goalAuto = false; setGoal(gi = +b.dataset.g); }));
+new IntersectionObserver(([e]) => {
+  if (!e.isIntersecting || goalStarted) return; goalStarted = true; setGoal(0);
+  setInterval(() => { if (goalAuto && !document.hidden) setGoal(gi = (gi + 1) % 3); }, 3600);
+}, { threshold: .4 }).observe($('#posts'));
+requestAnimationFrame(() => placePill(0));
+const lines = ['Comment on Sam\'s post about SDR ramp · approved', 'DM to Priya after she liked the teardown · approved', 'Reply to Jordan on the playbook thread · approved', 'DM to Alexis, downloaded the guide · approved'];
+const rot = $('#rot'); let li = 0, prev;
+function nextLine() {
+  if (prev) { prev.classList.remove('is-in'); prev.classList.add('is-out'); const p = prev; setTimeout(() => p.remove(), 700); }
+  const s = document.createElement('span'); s.textContent = lines[li++ % lines.length]; rot.append(s);
+  requestAnimationFrame(() => requestAnimationFrame(() => s.classList.add('is-in'))); prev = s;
+}
+nextLine(); setInterval(() => !document.hidden && nextLine(), 2600);
+
+/* newsletter (prototype: nothing is sent) */
+$('#subForm').addEventListener('submit', e => { e.preventDefault(); e.currentTarget.classList.add('is-done'); });
+
+/* counters */
+$$('[data-count]').forEach(el => new IntersectionObserver(([e], o) => {
+  if (!e.isIntersecting) return; o.disconnect();
+  const to = +el.dataset.count, t0 = performance.now();
+  (function f(t) { const k = Math.min(1, (t - t0) / 900); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); })(t0);
+}).observe(el));
+</script>
+</body>
+</html>
