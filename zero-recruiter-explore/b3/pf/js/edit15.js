@@ -398,7 +398,7 @@
       { k: 'hidden', label: 'Hide it from my portfolio', type: 'check' }] },
     award: { title: 'Award', fields: [
       { k: 'title', label: 'Award', type: 'text', test: req(2, 120, 'the award') },
-      { k: 'by', label: 'Given by, and when', type: 'text', placeholder: 'Algonquin College, 2025', test: req(2, 120, 'who gave it') }] },
+      { k: 'by', label: 'Given by, and when', type: 'text', placeholder: 'University of Toronto, 2025', test: req(2, 120, 'who gave it') }] },
     lang: { title: 'Language', fields: [
       { k: 'name', label: 'Language', type: 'select', opts: d => [['', 'Pick a language']].concat(LANGLIST.filter(x => x === d.name || !(R.langs || []).some(l => l[0].toLowerCase() === x.toLowerCase())).map(x => [x, x])), test: v => v ? '' : 'Pick a language' },
       { k: 'level', label: 'How well', type: 'select', opts: () => ['Native or bilingual', 'Full professional', 'Professional working', 'Limited working', 'Elementary'].map(x => [x, x]) }] },
