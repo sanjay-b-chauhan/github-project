@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What a GTM engineer does</title>
+<meta name="robots" content="noindex">
+<link rel="preload" href="../fonts/aspekta-500.woff2" as="font" type="font/woff2" crossorigin>
+<!-- Next Role series, What a GTM engineer does, build b1 -->
+<style>
+@font-face{font-family:"Aspekta";src:url(../fonts/aspekta-400.woff2) format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:"Aspekta";src:url(../fonts/aspekta-500.woff2) format("woff2");font-weight:500;font-display:block}
+@font-face{font-family:"Aspekta";src:url(../fonts/aspekta-650.woff2) format("woff2");font-weight:650;font-display:block}
+:root{--ground:#FFFFFF;--ink:#0E0E0E;--mute:#8A8985;--line:#E4E4E1;--sig:#D7FF3A}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#F4F4F3;height:100%;overflow:hidden}
+body{font-family:"Aspekta",system-ui,sans-serif;color:var(--ink);letter-spacing:-0.025em;-webkit-font-smoothing:antialiased}
+#vp{position:fixed;inset:0;display:grid;place-items:center}
+#stage{width:1080px;height:1920px;background:var(--ground);position:relative;overflow:hidden;transform-origin:center center;flex:none}
+#sv{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:visible}
+#sv text{font-family:"Aspekta",sans-serif}
+#cap{position:absolute;left:110px;right:110px;top:1290px;text-align:center;font-size:48px;line-height:1.22;font-weight:650;letter-spacing:-0.04em}
+#cap span{color:rgba(14,14,14,.2)}
+#cap span.on{color:var(--ink)}
+#tag{position:absolute;left:80px;top:130px;font-size:28px;color:var(--mute);display:flex;gap:12px;align-items:center}
+#tag i{width:18px;height:18px;border:2px solid var(--mute);border-radius:50%}
+#handle{position:absolute;right:80px;top:130px;font-size:28px;color:#B9B8B4}
+#prog{position:absolute;left:0;top:0;height:6px;background:var(--ink);width:0}
+#grain{position:absolute;inset:0;width:1080px;height:1920px;pointer-events:none;mix-blend-mode:multiply;opacity:.045}
+#ui{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:8px;z-index:5}
+#ui button{font:500 13px "Aspekta",sans-serif;color:#0E0E0E;background:#fff;border:1px solid #D6D6D3;border-radius:999px;padding:8px 14px;cursor:pointer}
+#ui button:hover{border-color:#8A8985}
+#scrub{position:fixed;left:0;right:0;bottom:0;height:4px;background:#E4E4E1;z-index:5;cursor:pointer}
+#scrub i{display:block;height:100%;background:#0E0E0E;width:0}
+#start{position:fixed;inset:0;display:grid;place-items:center;z-index:6;background:rgba(244,244,243,.35);cursor:pointer}
+#start span{font:500 15px "Aspekta",sans-serif;border:1px solid #0E0E0E;color:#0E0E0E;border-radius:999px;padding:12px 22px;background:#fff}
+#bstamp{position:fixed;right:14px;top:12px;font:12px "Aspekta",sans-serif;color:#999;z-index:5}
+.cap-mode #ui,.cap-mode #scrub,.cap-mode #start,.cap-mode #bstamp{display:none}
+</style>
+</head>
+<body>
+<div id="vp"><div id="stage">
+  <svg id="sv" viewBox="0 0 1080 1920"></svg>
+  <div id="tag"><i></i>next role · 01</div>
+  <div id="handle">@nextrole</div>
+  <div id="cap"></div>
+  <canvas id="grain" width="540" height="960"></canvas>
+  <div id="prog"></div>
+</div></div>
+<div id="start"><span>Play with sound</span></div>
+<div id="ui"><button id="pp">Pause</button><button id="sp">1x</button><button id="rs">Restart</button></div>
+<div id="scrub"><i></i></div>
+<div id="bstamp">b1</div>
+<audio id="au" src="mix.m4a" preload="auto"></audio>
+<script>
+const TL={"voice": "af_heart", "duration": 34.449, "lines": [{"id": "l1", "t": "Sales used to be a numbers game.", "cap": "Sales used to be a numbers game.", "start": 0.3, "end": 1.84}, {"id": "l2", "t": "Buy a list. Send a thousand emails. Hope two people reply.", "cap": "Buy a list. Send 1,000 emails. Hope 2 people reply.", "start": 1.99, "end": 5.452}, {"id": "l3", "t": "Then a new job showed up.", "cap": "Then a new job showed up.", "start": 5.752, "end": 7.034}, {"id": "l4", "t": "A GTM engineer doesn't send more emails. They build a machine.", "cap": "A GTM engineer doesn't send more emails. They build a machine.", "start": 7.284, "end": 11.02}, {"id": "l5", "t": "It watches the internet for buyers who are ready right now.", "cap": "It watches the internet for buyers who are ready right now.", "start": 11.22, "end": 13.888}, {"id": "l6", "t": "A company just raised money. Just posted a job. Just looked at your pricing page.", "cap": "A company just raised money. Just posted a job. Just looked at your pricing page.", "start": 13.988, "end": 18.679}, {"id": "l7", "t": "It pulls them into one list, finds the right person, and writes an email about that exact moment.", "cap": "It pulls them into one list, finds the right person, and writes an email about that exact moment.", "start": 18.879, "end": 24.224}, {"id": "l8", "t": "Then it books the meeting.", "cap": "Then it books the meeting.", "start": 24.424, "end": 25.431}, {"id": "l9", "t": "While you're asleep.", "cap": "While you're asleep.", "start": 25.531, "end": 26.295}, {"id": "l10", "t": "Half marketer. Half builder. That's the job.", "cap": "Half marketer. Half builder. That's the job.", "start": 26.645, "end": 29.06}, {"id": "l11", "t": "And right now, there aren't enough people who can do it.", "cap": "And right now, there aren't enough people who can do it.", "start": 29.26, "end": 31.603}, {"id": "l12", "t": "Follow. Next, we'll show you who's hiring.", "cap": "Follow. Next, we'll show you who's hiring.", "start": 31.803, "end": 33.849}]}, LOGO={"crunchbase": ["M21.6 0H2.4A2.41 2.41 0 0 0 0 2.4v19.2A2.41 2.41 0 0 0 2.4 24h19.2a2.41 2.41 0 0 0 2.4-2.4V2.4A2.41 2.41 0 0 0 21.6 0zM7.045 14.465A2.11 2.11 0 0 0 9.84 13.42h1.66a3.69 3.69 0 1 1 0-1.75H9.84a2.11 2.11 0 1 0-2.795 2.795zm11.345.845a3.55 3.55 0 0 1-1.06.63 3.68 3.68 0 0 1-3.39-.38v.38h-1.51V5.37h1.5v4.11a3.74 3.74 0 0 1 1.8-.63H16a3.67 3.67 0 0 1 2.39 6.46zm-.223-2.766a2.104 2.104 0 1 1-4.207 0 2.104 2.104 0 0 1 4.207 0z"], "googlecalendar": ["M18.316 5.684H24v12.632h-5.684V5.684zM5.684 24h12.632v-5.684H5.684V24zM18.316 5.684V0H1.895A1.894 1.894 0 0 0 0 1.895v16.421h5.684V5.684h12.632zm-7.207 6.25v-.065c.272-.144.5-.349.687-.617s.279-.595.279-.982c0-.379-.099-.72-.3-1.025a2.05 2.05 0 0 0-.832-.714 2.703 2.703 0 0 0-1.197-.257c-.6 0-1.094.156-1.481.467-.386.311-.65.671-.793 1.078l1.085.452c.086-.249.224-.461.413-.633.189-.172.445-.257.767-.257.33 0 .602.088.816.264a.86.86 0 0 1 .322.703c0 .33-.12.589-.36.778-.24.19-.535.284-.886.284h-.567v1.085h.633c.407 0 .748.109 1.02.327.272.218.407.499.407.843 0 .336-.129.614-.387.832s-.565.327-.924.327c-.351 0-.651-.103-.897-.311-.248-.208-.422-.502-.521-.881l-1.096.452c.178.616.505 1.082.977 1.401.472.319.984.478 1.538.477a2.84 2.84 0 0 0 1.293-.291c.382-.193.684-.458.902-.794.218-.336.327-.72.327-1.149 0-.429-.115-.797-.344-1.105a2.067 2.067 0 0 0-.881-.689zm2.093-1.931l.602.913L15 10.045v5.744h1.187V8.446h-.827l-2.158 1.557zM22.105 0h-3.289v5.184H24V1.895A1.894 1.894 0 0 0 22.105 0zm-3.289 23.5l4.684-4.684h-4.684V23.5zM0 22.105C0 23.152.848 24 1.895 24h3.289v-5.184H0v3.289z"], "gmail": ["M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"], "adobe": ["M13.966 22.624l-1.69-4.281H8.122l3.892-9.144 5.662 13.425zM8.884 1.376H0v21.248zm15.116 0h-8.884L24 22.624Z"], "hubspot": ["M18.164 7.93V5.084a2.198 2.198 0 001.267-1.978v-.067A2.2 2.2 0 0017.238.845h-.067a2.2 2.2 0 00-2.193 2.193v.067a2.196 2.196 0 001.252 1.973l.013.006v2.852a6.22 6.22 0 00-2.969 1.31l.012-.01-7.828-6.095A2.497 2.497 0 104.3 4.656l-.012.006 7.697 5.991a6.176 6.176 0 00-1.038 3.446c0 1.343.425 2.588 1.147 3.607l-.013-.02-2.342 2.343a1.968 1.968 0 00-.58-.095h-.002a2.033 2.033 0 102.033 2.033 1.978 1.978 0 00-.1-.595l.005.014 2.317-2.317a6.247 6.247 0 104.782-11.134l-.036-.005zm-.964 9.378a3.206 3.206 0 113.215-3.207v.002a3.206 3.206 0 01-3.207 3.207z"], "openai": ["M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"], "vercel": ["M24 22.525H0l12-21.05 12 21.05z"], "linkedin": ["M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"], "googlechrome": ["M12 0C8.21 0 4.831 1.757 2.632 4.501l3.953 6.848A5.454 5.454 0 0 1 12 6.545h10.691A12 12 0 0 0 12 0zM1.931 5.47A11.943 11.943 0 0 0 0 12c0 6.012 4.42 10.991 10.189 11.864l3.953-6.847a5.45 5.45 0 0 1-6.865-2.29zm13.342 2.166a5.446 5.446 0 0 1 1.45 7.09l.002.001h-.002l-5.344 9.257c.206.01.413.016.621.016 6.627 0 12-5.373 12-12 0-1.54-.29-3.011-.818-4.364zM12 16.364a4.364 4.364 0 1 1 0-8.728 4.364 4.364 0 0 1 0 8.728Z"], "slack": ["M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zM6.313 15.165a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313zM8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zM8.834 6.313a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312zM18.956 8.834a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zM17.688 8.834a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312zM15.165 18.956a2.528 2.528 0 0 1 2.523 2.522A2.528 2.528 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.522h2.52zM15.165 17.688a2.527 2.527 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z"], "notion": ["M4.459 4.208c.746.606 1.026.56 2.428.466l13.215-.793c.28 0 .047-.28-.046-.326L17.86 1.968c-.42-.326-.981-.7-2.055-.607L3.01 2.295c-.466.046-.56.28-.374.466zm.793 3.08v13.904c0 .747.373 1.027 1.214.98l14.523-.84c.841-.046.935-.56.935-1.167V6.354c0-.606-.233-.933-.748-.887l-15.177.887c-.56.047-.747.327-.747.933zm14.337.745c.093.42 0 .84-.42.888l-.7.14v10.264c-.608.327-1.168.514-1.635.514-.748 0-.935-.234-1.495-.933l-4.577-7.186v6.952L12.21 19s0 .84-1.168.84l-3.222.186c-.093-.186 0-.653.327-.746l.84-.233V9.854L7.822 9.76c-.094-.42.14-1.026.793-1.073l3.456-.233 4.764 7.279v-6.44l-1.215-.139c-.093-.514.28-.887.747-.933zM1.936 1.035l13.31-.98c1.634-.14 2.055-.047 3.082.7l4.249 2.986c.7.513.934.653.934 1.213v16.378c0 1.026-.373 1.634-1.68 1.726l-15.458.934c-.98.047-1.448-.093-1.962-.747l-3.129-4.06c-.56-.747-.793-1.306-.793-1.96V2.667c0-.839.374-1.54 1.447-1.632z"], "webflow": ["m24 4.515-7.658 14.97H9.149l3.205-6.204h-.144C9.566 16.713 5.621 18.973 0 19.485v-6.118s3.596-.213 5.71-2.435H0V4.515h6.417v5.278l.144-.001 2.622-5.277h4.854v5.244h.144l2.72-5.244H24Z"]};
+const L={};TL.lines.forEach(l=>L[l.id]=l);
+const DUR=TL.duration, FPS=12, INK='#0E0E0E', MUTE='#8A8985', LINE='#E4E4E1', SIG='#D7FF3A', WHITE='#FFFFFF';
+const CAPTURE=location.search.includes('capture');if(CAPTURE)document.body.classList.add('cap-mode');
+const $=s=>document.querySelector(s), NS='http://www.w3.org/2000/svg', SV=$('#sv');
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), ease=x=>1-Math.pow(1-clamp(x),3);
+const back=x=>{x=clamp(x);const c=1.6;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const prog=(t,a,d)=>clamp((t-a)/d), rnd=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+/* words: timing by character share of the caption text */
+const WORDS={};TL.lines.forEach(l=>{const tx=l.cap||l.t,ws=tx.split(' ');let c=0;WORDS[l.id]=ws.map(w=>{const s=l.start+(c/tx.length)*(l.end-l.start);c+=w.length+1;return{w,s}})});
+const clean=w=>w.toLowerCase().replace(/[^a-z0-9$%,]/g,'').replace(/,$/,'');
+function wt(id,word,n=0){const ws=WORDS[id].filter(o=>clean(o.w)===clean(word));if(!ws[n])throw new Error('no word '+word+' in '+id);return ws[n].s}
+/* svg primitives */
+function mk(tag,a,p){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);(p||SV).appendChild(e);return e}
+const G=(p)=>mk('g',{},p);
+const C=(p,cx,cy,r,o={})=>mk('circle',Object.assign({cx,cy,r,fill:'none',stroke:INK,'stroke-width':3},o),p);
+const RC=(p,x,y,w,h,o={})=>mk('rect',Object.assign({x,y,width:w,height:h,rx:o.rx??16,fill:'none',stroke:INK,'stroke-width':3},o),p);
+const PA=(p,d,o={})=>mk('path',Object.assign({d,fill:'none',stroke:INK,'stroke-width':3,'stroke-linecap':'round','stroke-linejoin':'round'},o),p);
+function TX(p,x,y,s,o={}){const e=mk('text',{x,y,'font-size':o.size||40,'font-weight':o.weight||500,fill:o.fill||INK,'text-anchor':o.anchor||'start','letter-spacing':o.ls||'-0.04em'},p);e.textContent=s;return e}
+function LG(p,name,cx,cy,size,fill=INK){const g=G(p);g.setAttribute('transform',`translate(${cx-size/2} ${cy-size/2}) scale(${size/24})`);LOGO[name].forEach(d=>mk('path',{d,fill},g));return g}
+/* animation */
+const SEEN=new WeakMap();let SID=0;
+function pop(el,t,a,cx,cy,o={}){if(t<a){el.setAttribute('visibility','hidden');return 0}el.setAttribute('visibility','visible');
+  const k=prog(t,a,o.d||0.3),s=(o.from??0.4)+(1-(o.from??0.4))*back(k);const dy=(1-ease(k))*(o.dy||0);
+  el.setAttribute('transform',`translate(${cx} ${cy+dy}) scale(${s}) translate(${-cx} ${-cy})`);return k}
+function vis(el,on){el.setAttribute('visibility',on?'visible':'hidden')}
+function ln(el){if(!el._n){el._n=el.getTotalLength();el.style.strokeDasharray=el._n}return el._n}
+function draw(el,t,a,d){const n=ln(el);const k=prog(t,a,d);el.style.strokeDashoffset=(1-ease(k))*n;vis(el,t>=a);return k}
+function slideTo(el,t,a,d,x0,y0,x1,y1){const k=ease(prog(t,a,d));el.setAttribute('transform',`translate(${x0+(x1-x0)*k} ${y0+(y1-y0)*k})`);return k}
+/* scenes */
+const SCENES=[];function scene(from,to,make){const g=G();SCENES.push({from,to,g,upd:make(g)})}
+const SFX=[];function sfx(name,time,vol=1){SFX.push([name,+time.toFixed(3),vol])}
+/* 01 · What a GTM engineer actually does */
+// 1. the numbers game: 1,000 dots, 2 replies
+scene('l1','l3',g=>{
+  const dots=[],cols=40,gap=21,ox=540-(cols-1)*gap/2,oy=330;
+  for(let i=0;i<1000;i++)dots.push(C(g,ox+(i%cols)*gap,oy+Math.floor(i/cols)*gap,4.2,{fill:INK,stroke:'none'}));
+  const hot=[371,706].map(i=>dots[i]);
+  const env=G(g);RC(env,440,880,200,140,{rx:14});PA(env,'M440 896 L540 960 L640 896');
+  const tSend=wt('l2','Send'),tHope=wt('l2','Hope'),tTwo=wt('l2','2');
+  sfx('whoosh',L.l1.start-0.05,0.6);sfx('tick',tSend,0.7);sfx('pop',tTwo,0.9);
+  return t=>{const n=Math.floor(1000*ease(prog(t,L.l1.start,tHope-L.l1.start)));
+    dots.forEach((d,i)=>{vis(d,i<n);d.setAttribute('fill',t>=tHope?'#D9D9D6':INK)});
+    hot.forEach(d=>{if(t>=tTwo){vis(d,true);d.setAttribute('fill',SIG);d.setAttribute('stroke',INK);d.setAttribute('stroke-width',2.5);d.setAttribute('r',4.2+8*back(prog(t,tTwo,0.3)))}else{d.setAttribute('r',4.2);d.setAttribute('stroke','none')}});
+    // envelope flies into the grid on "Send"
+    if(t<tSend||t>tHope){vis(env,false)}else{vis(env,true);const k=ease(prog(t,tSend,0.5));env.setAttribute('transform',`translate(0 ${-480*k}) translate(540 950) scale(${1-0.7*k}) translate(-540 -950)`)}}});
+
+// 2. a new job shows up
+scene('l3','l4',g=>{
+  const ring=C(g,540,620,150,{'stroke-dasharray':'6 14',stroke:MUTE});
+  const node=G(g);C(node,540,620,110,{fill:SIG});C(node,540,585,30,{fill:'none'});PA(node,'M490 680 C 500 630, 580 630, 590 680');
+  sfx('whoosh',L.l3.start-0.05,0.6);sfx('ding',wt('l3','new')-0.05,0.7);
+  return t=>{draw(ring,t,L.l3.start,0.6);pop(node,t,wt('l3','new')-0.05,540,620,{from:0.2,d:0.4})}});
+
+// 3. doesn't send more, builds a machine
+scene('l4','l5',g=>{
+  const envs=[0,1,2].map(i=>{const e=G(g);const x=300+i*170;RC(e,x,420,140,100,{rx:12});PA(e,`M${x} 432 L${x+70} 478 L${x+140} 432`);return e});
+  const strike=PA(g,'M260 470 L 820 470',{'stroke-width':6});
+  const box=RC(g,170,330,740,560,{rx:40});
+  const n1=C(g,330,610,56),n2=C(g,540,610,70,{fill:SIG}),n3=C(g,750,610,56);
+  const c1=PA(g,'M386 610 L470 610'),c2=PA(g,'M610 610 L694 610');
+  const gear=G(g);for(let i=0;i<8;i++){const a=i*Math.PI/4;PA(gear,`M${540+Math.cos(a)*50} ${610+Math.sin(a)*50} L${540+Math.cos(a)*84} ${610+Math.sin(a)*84}`,{'stroke-width':10})}
+  const tMore=wt('l4','more'),tBuild=wt('l4','build'),tMach=wt('l4','machine.');
+  sfx('whoosh',L.l4.start-0.05,0.6);sfx('click',tMore+0.2,0.8);sfx('pop',tMach,0.9);
+  return t=>{envs.forEach((e,i)=>{pop(e,t,L.l4.start+i*0.12,370+i*170,470,{from:0.5});vis(e,t<tBuild)});
+    draw(strike,t,tMore+0.15,0.3);vis(strike,t>=tMore+0.15&&t<tBuild);
+    const on=t>=tBuild;vis(box,on);if(on)draw(box,t,tBuild,0.6);
+    [n1,n3].forEach((n,i)=>pop(n,t,tBuild+0.3+i*0.15,i?750:330,610));
+    draw(c1,t,tBuild+0.5,0.3);draw(c2,t,tBuild+0.6,0.3);
+    pop(n2,t,tMach-0.1,540,610,{from:0.2});vis(gear,t>=tMach);if(t>=tMach)gear.setAttribute('transform',`rotate(${(t-tMach)*90} 540 610)`)}});
+
+// 4. radar watches the internet, blips arrive
+scene('l5','l7',g=>{
+  const cx=540,cy=640;const rings=[110,220,330].map(r=>C(g,cx,cy,r,{stroke:r===330?INK:'#CFCFCB','stroke-width':r===330?3:2}));
+  const sweep=G(g);mk('path',{d:`M${cx} ${cy} L${cx} ${cy-330} A330 330 0 0 1 ${cx+233} ${cy-233} Z`,fill:SIG,opacity:.55},sweep);PA(sweep,`M${cx} ${cy} L${cx} ${cy-330}`);
+  const core=C(g,cx,cy,22,{fill:INK,stroke:'none'});
+  const B=[['crunchbase',cx-210,cy-190,'raised'],['linkedin',cx+230,cy+60,'posted'],['googlechrome',cx-120,cy+230,'pricing']].map(([n,x,y,w])=>{const b=G(g);C(b,x,y,62,{fill:WHITE,'stroke-width':4});LG(b,n,x,y,58);return{b,x,y,a:wt('l6',w)}});
+  sfx('whoosh',L.l5.start-0.05,0.6);B.forEach(o=>sfx('pop',o.a,0.9));
+  return t=>{rings.forEach((r,i)=>draw(r,t,L.l5.start+i*0.15,0.6));pop(core,t,L.l5.start,cx,cy);
+    vis(sweep,t>=L.l5.start+0.4);sweep.setAttribute('transform',`rotate(${(t-L.l5.start)*140} ${cx} ${cy})`);
+    B.forEach(o=>pop(o.b,t,o.a-0.05,o.x,o.y,{from:0.2}))}});
+
+// 5. one list, the right person, an email about the moment
+scene('l7','l8',g=>{
+  const rows=[['crunchbase',0],['linkedin',1],['googlechrome',2]].map(([n,i])=>{const r=G(g),y=300+i*150;RC(r,110,y,860,120,{rx:22});C(r,180,y+60,38);LG(r,n,180,y+60,34);
+    const bar=RC(r,250,y+44,0,32,{rx:16,fill:'#E4E4E1',stroke:'none'});const who=G(r);C(who,620,y+60,36,{fill:SIG});C(who,620,y+50,11);PA(who,'M600 '+(y+80)+' C 606 '+(y+64)+', 634 '+(y+64)+', 640 '+(y+80));
+    const tick=PA(r,`M880 ${y+60} l18 18 l32 -36`,{'stroke-width':5});return{r,bar,who,tick,y}});
+  const mail=G(g);RC(mail,110,780,860,330,{rx:28,fill:WHITE});LG(mail,'gmail',175,840,44);
+  const lines=[0,1,2,3].map(i=>RC(mail,180,890+i*48,0,24,{rx:12,fill:i===1?SIG:'#E4E4E1',stroke:i===1?INK:'none','stroke-width':2}));
+  const tPull=wt('l7','pulls'),tFind=wt('l7','finds'),tWrite=wt('l7','writes'),tMom=wt('l7','moment.');
+  sfx('whoosh',L.l7.start-0.05,0.6);sfx('pop',tFind,0.8);sfx('typing',tWrite,0.5);sfx('click',tMom,0.8);
+  return t=>{rows.forEach((o,i)=>{pop(o.r,t,tPull+i*0.12,540,o.y+60,{from:0.8,dy:30});o.bar.setAttribute('width',260*ease(prog(t,tPull+0.2+i*0.12,0.5)));
+      pop(o.who,t,tFind+i*0.12,620,o.y+60,{from:0.2});draw(o.tick,t,tMom+i*0.1,0.25)});
+    pop(mail,t,tWrite-0.1,540,945,{from:0.85,dy:60});lines.forEach((l,i)=>l.setAttribute('width',[620,480,560,300][i]*ease(prog(t,tWrite+0.15+i*0.3,0.45))))}});
+
+// 6. books the meeting, while you sleep
+scene('l8','l10',g=>{
+  const top=G(g);LG(top,'googlecalendar',540,300,80);
+  const grid=G(g);const X0=150,Y0=460,cw=156,rh=110;
+  for(let c=0;c<5;c++)for(let r=0;r<5;r++)RC(grid,X0+c*cw,Y0+r*rh,cw-14,rh-14,{rx:12,stroke:'#E4E4E1','stroke-width':2});
+  const slots=[[0,1],[2,3],[4,0],[1,4],[3,2]].map(([c,r])=>RC(g,X0+c*cw,Y0+r*rh,cw-14,rh-14,{rx:12,fill:SIG,'stroke-width':3}));
+  const moon=G(g);PA(moon,'M880 260 A70 70 0 1 0 950 360 A55 55 0 1 1 880 260 Z',{fill:INK});
+  const zs=[0,1,2].map(i=>TX(g,820-i*42,250-i*40,'z',{size:44-i*8,fill:MUTE,weight:500}));
+  const tBook=wt('l8','books'),tSleep=L.l9.start;
+  sfx('whoosh',L.l8.start-0.05,0.6);slots.forEach((s,i)=>sfx('pop',tBook+i*0.22,0.7));sfx('ding',tSleep,0.6);
+  return t=>{pop(top,t,L.l8.start,540,300);vis(grid,true);
+    slots.forEach((s,i)=>pop(s,t,tBook+i*0.22,X0+([0,2,4,1,3][i])*cw+71,Y0+([1,3,0,4,2][i])*rh+48,{from:0.3}));
+    pop(moon,t,tSleep,915,320,{from:0.3});zs.forEach((z,i)=>vis(z,t>=tSleep+0.25+i*0.18))}});
+
+// 7. half marketer, half builder
+scene('l10','l11',g=>{
+  const L1=G(g),R1=G(g);
+  PA(L1,'M540 400 A220 220 0 0 0 540 840 Z',{fill:WHITE,'stroke-width':4});
+  // megaphone in the left half
+  PA(L1,'M400 600 L470 570 L470 670 L400 640 Z M470 570 L500 560 L500 680 L470 670',{'stroke-width':4});
+  PA(R1,'M540 400 A220 220 0 0 1 540 840 Z',{fill:SIG,'stroke-width':4});
+  // brackets in the right half
+  PA(R1,'M610 560 L580 620 L610 680 M670 560 L700 620 L670 680',{'stroke-width':6});
+  const tHalf2=wt('l10','Half',1),tJob=wt('l10','job.');
+  sfx('whoosh',L.l10.start-0.05,0.6);sfx('pop',tHalf2,0.8);sfx('ding',tJob,0.7);
+  return t=>{const a=slideTo(L1,t,L.l10.start,0.01,-200,0,-200,0);if(t>=tHalf2-0.1)slideTo(L1,t,tJob-0.25,0.3,-200,0,0,0);
+    vis(L1,true);vis(R1,t>=tHalf2-0.05);slideTo(R1,t,tJob-0.25,0.3,200,0,0,0);
+    if(t>=tJob){const k=back(prog(t,tJob,0.3));g.firstChild.setAttribute('visibility','visible')}}});
+
+// 8. not enough people
+scene('l11','l12',g=>{
+  const seats=[];for(let i=0;i<15;i++){const c=i%5,r=Math.floor(i/5);const filled=i===6||i===12;seats.push({e:C(g,250+c*145,430+r*170,52,filled?{fill:SIG}:{'stroke-dasharray':'8 10',stroke:MUTE}),x:250+c*145,y:430+r*170,f:filled})}
+  const tNot=wt('l11',"aren't");
+  sfx('whoosh',L.l11.start-0.05,0.6);sfx('pop',tNot+0.4,0.7);
+  return t=>{seats.forEach((s,i)=>{if(s.f)pop(s.e,t,tNot+0.4,s.x,s.y,{from:0.2});else pop(s.e,t,L.l11.start+i*0.06,s.x,s.y,{from:0.6})})}});
+
+// 9. follow, next: who's hiring
+scene('l12',null,g=>{
+  const btn=G(g);RC(btn,340,430,400,130,{rx:65,fill:INK,stroke:'none'});TX(btn,540,515,'Follow',{size:56,fill:WHITE,anchor:'middle',weight:650});
+  const logos=[['openai',380],['vercel',540],['adobe',700]].map(([n,x])=>{const l=G(g);C(l,x,760,64);LG(l,n,x,760,60);return{l,x}});
+  const tNext=wt('l12','Next,');
+  sfx('click',L.l12.start+0.1,0.9);logos.forEach((o,i)=>sfx('pop',tNext+0.3+i*0.15,0.7));
+  return t=>{pop(btn,t,L.l12.start,540,495,{from:0.5});logos.forEach((o,i)=>pop(o.l,t,tNext+0.3+i*0.15,o.x,760,{from:0.3}))}});
+
+/* captions */
+const capEl=$('#cap');let capId=null,capSp=[];
+function caps(t){let cur=null;for(const l of TL.lines){if(t>=l.start-0.05&&t<=l.end+0.3)cur=l.id}
+  if(cur!==capId){capEl.innerHTML='';capSp=[];if(cur){WORDS[cur].forEach((o,i)=>{const s=document.createElement('span');s.textContent=o.w+(i<WORDS[cur].length-1?' ':'');capEl.appendChild(s);capSp.push(s)})}capId=cur}
+  if(cur)WORDS[cur].forEach((o,i)=>capSp[i].classList.toggle('on',t>=o.s-0.02))}
+/* grain */
+const gc=$('#grain').getContext('2d'),gi=gc.createImageData(540,960);
+function grain(st){let s=st*9973+1;const d=gi.data;for(let i=0;i<d.length;i+=4){s=(s*16807)%2147483647;const v=s&255;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}gc.putImageData(gi,0,0)}
+function render(tr){const st=Math.floor(tr*FPS),t=st/FPS;
+  for(const S of SCENES){const a=L[S.from].start-0.06,b=S.to?L[S.to].start-0.06:DUR+9,on=tr>=a&&tr<b;S.g.style.display=on?'':'none';
+    if(on){const k=prog(t,a,0.22);S.g.setAttribute('transform',`translate(${(rnd(st)-.5)*1} ${70+(rnd(st+9)-.5)*1}) translate(540 700) scale(${1+0.03*(1-ease(k))}) translate(-540 -700)`);S.upd(t,tr)}}
+  caps(tr);grain(st);$('#prog').style.width=(tr/DUR*100)+'%'}
+/* player */
+const stage=$('#stage'),au=$('#au');
+function fit(){if(CAPTURE)return;const s=Math.min(innerWidth/1080,(innerHeight-70)/1920);stage.style.transform=`scale(${s})`;stage.parentElement.style.marginTop='-50px'}
+addEventListener('resize',fit);fit();
+function loop(){render(au.currentTime);$('#scrub i').style.width=(au.currentTime/DUR*100)+'%';requestAnimationFrame(loop)}
+if(!CAPTURE){render(1.0);
+  $('#start').onclick=()=>{au.currentTime=0;au.play();$('#start').style.display='none'};
+  $('#pp').onclick=()=>{if(au.paused){au.play();$('#pp').textContent='Pause'}else{au.pause();$('#pp').textContent='Play'}};
+  const rates=[1,1.2,2];$('#sp').onclick=()=>{const i=(rates.indexOf(au.playbackRate)+1)%3;au.playbackRate=rates[i];$('#sp').textContent=rates[i]+'x'};
+  $('#rs').onclick=()=>{au.currentTime=0;au.play();$('#pp').textContent='Pause'};
+  $('#scrub').onclick=e=>{const t=e.clientX/innerWidth*DUR;if(t<au.currentTime)au.currentTime=t};
+  au.addEventListener('ended',()=>{$('#pp').textContent='Play'});requestAnimationFrame(loop)}
+window.__seek=render;window.__dur=DUR;window.__sfx=SFX;
+</script>
+</body>
+</html>
