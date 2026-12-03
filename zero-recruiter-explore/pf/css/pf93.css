@@ -1,0 +1,42 @@
+/* pf93 (v93): our own video player, no browser controls. Clean and quiet like Loom's: one dark scrim at the foot of
+   the picture so the controls read over a white slide, the timeline split into the presentation and each question,
+   white icons at one size, plain buttons with a soft hover. The bar never hides. */
+.zp{position:relative;background:#0e0f12;outline:none}
+.zp .p9-video{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#0e0f12;cursor:pointer}
+.zp:focus-visible{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--zj-ink,#131417)}
+/* the first play: a solid round key in the middle; once playing it steps out of the way */
+.zp-big{position:absolute;left:50%;top:calc(50% - 22px);display:grid;place-items:center;width:64px;height:64px;margin:-32px 0 0 -32px;padding:0;border:0;border-radius:50%;background:#0b0b0f;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);cursor:pointer;transition:transform .12s ease-out}
+.zp-big:hover{transform:scale(1.04)}
+.zp-big:active{transform:scale(.97)}
+.zp-big svg{width:24px;height:24px;margin-left:3px}
+.zp[data-state="playing"] .zp-big,.zp.used .zp-big{display:none}
+/* the controls */
+.zp-ui{position:absolute;left:0;right:0;bottom:0;padding:36px 12px 8px;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.5) 42%,rgba(0,0,0,.78) 100%);color:#fff;font:400 12px/16px var(--zj-font,Inter,system-ui,sans-serif)}
+.zp-track{position:relative;display:flex;align-items:center;height:18px;cursor:pointer;touch-action:none}
+.zp-segs{display:flex;gap:3px;width:100%;height:4px;transition:height .12s ease-out}
+.zp-track:hover .zp-segs,.zp.drag .zp-segs{height:6px}
+.zp-seg{position:relative;display:block;min-width:4px;height:100%;border-radius:3px;overflow:hidden;background:rgba(255,255,255,.38);transition:background-color .12s}
+.zp-seg.hov{background:rgba(255,255,255,.6)}
+.zp-seg b{position:absolute;left:0;top:0;bottom:0;width:0;background:#fff}
+.zp-head{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4);transform:scale(0);transition:transform .12s ease-out;pointer-events:none}
+.zp-track:hover .zp-head,.zp.drag .zp-head{transform:scale(1)}
+/* hover a section: what it is, and the question when it is one */
+.zp-tip{position:absolute;bottom:24px;width:max-content;max-width:min(300px,90%);padding:7px 10px;border-radius:10px;background:#0b0b0f;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);transform:translateX(-50%);pointer-events:none}
+.zp-tip[hidden]{display:none}
+.zp-tip b{display:block;font-weight:500;font-variant-numeric:tabular-nums;color:#fff!important}
+.zp-tip span{display:block;margin-top:2px;color:rgba(255,255,255,.74)}
+.zp-tip span:empty{display:none}
+.zp-row{display:flex;align-items:center;gap:2px;margin-top:2px}
+.zp-b{display:grid;place-items:center;flex:none;width:32px;height:32px;padding:0;border:0;border-radius:8px;background:none;color:#fff;cursor:pointer;transition:background-color .12s}
+.zp-b:hover{background:rgba(255,255,255,.14)}
+.zp-b:active{transform:scale(.96)}
+.zp-b svg{width:16px;height:16px}
+.zp-time{flex:none;margin:0 10px 0 4px;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.76)}
+.zp-time b{font-weight:500;color:#fff!important}
+.zp-now{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:rgba(255,255,255,.76)}
+.zp-sp{flex:1}
+.zp-speed{width:auto;min-width:40px;padding:0 8px;font:500 12px/16px var(--zj-font,Inter,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+/* full screen: the picture fills, the bar stays */
+.zp:fullscreen{display:flex;align-items:center;border-radius:0;background:#000}
+.zp:fullscreen .p9-video{height:100%;aspect-ratio:auto}
+@media (max-width:700px){.zp-now{display:none}.zp-ui{padding:28px 8px 4px}.zp-big{width:56px;height:56px;margin:-28px 0 0 -28px}}
