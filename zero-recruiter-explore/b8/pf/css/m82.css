@@ -1,0 +1,58 @@
+/* m82 (v82): the phone pass, section by section on a 412 wide phone (Sanjay's Android Chrome) with touch.
+   The floating buttons never sit on the work: the design controls are a desktop tool and leave phones, the edit pencil
+   leaves while editing (the bar has Done) and whenever a popup or the panel is open. Every tap target is 36 to 44px.
+   Fields are 16px on a phone so the browser never zooms into them. Suggested covers sit three across so the plus stays
+   on their row. The Recommendations arrows leave the edit view on a phone (a swipe moves the cards). Bars and buttons
+   sit above the home indicator. */
+body:has(.rl-pm.on) .ed-fab,body:has(.rl-pm.on) .tune-gear,body:has(.rl-pm.on) .tune-panel{display:none!important}
+@media (max-width:600px){
+  .tune-gear,.tune-panel{display:none!important}
+  .ed-fab{right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:48px;height:48px;border-radius:16px;box-shadow:0 0 0 1px rgba(20,22,27,.08),0 12px 24px -12px rgba(19,20,23,.45)}
+  body.edit .ed-fab{display:none}
+  .rv .rl-stamp{display:block;margin-bottom:80px}
+  /* the bar */
+  .ed-top{height:56px;padding:0 12px 0 16px}
+  .ed-idb,.ed-done{height:36px}
+  .ed-st{font-size:12px}
+  /* the page in the edit view: bigger targets, no carousel arrows (swipe) */
+  .ed-ib{width:36px;height:36px}
+  .ed-ib svg{width:17px;height:17px}
+  .ed-pen{width:36px;height:36px}
+  body.edit #app .sz-main [data-k]:not(.sz-card){padding-right:40px}
+  .ed-hb button{height:36px}
+  body.edit .rl-car-nav{display:none}
+  /* popups */
+  .ed-in,.ed-tagin{font-size:16px;line-height:22px}
+  .ed-in{min-height:44px}
+  select.ed-in{min-height:44px}
+  .ed-tags{min-height:44px}
+  .ed-tag{height:30px}
+  .ed-chk label{min-height:36px;font-size:14px}
+  .ed-chk input{width:20px;height:20px}
+  .ed-lk,.ed-addlk,.ed-cta{min-height:36px}
+  .ed-foot{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+  .ed-foot .zj-key,.ed-foot .zj-ghost{height:40px!important;padding:0 16px!important;font-size:14px}
+  .ed-x{width:40px;height:40px}
+  .ed-csugs{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ed-sug{height:34px}
+  .ed-llx,.ed-file button,.ed-lrow button{width:36px;height:36px}
+  .ed-menu button{padding:12px}
+  /* the panel */
+  .ed-fxh{min-height:56px}
+  .ed-pt{height:34px}
+}
+/* small text links keep their look but get a finger-sized tap area (no layout change) */
+@media (pointer:coarse){
+  .rl-readmore,.rl-more,.rl-foldl,.rl-rqm,.rl-recm,.rv-allb,.pf-links a{position:relative}
+  .rl-readmore::after,.rl-more::after,.rl-foldl::after,.rl-rqm::after,.rl-recm::after,.rv-allb::after,.pf-links a::after{content:"";position:absolute;inset:-12px -8px}
+  .ed-fxc{width:36px;height:36px}
+}
+@media (pointer:coarse){.pf-links a::after{inset:-12px -4px}}
+/* a project link: its name on one line, the address under it, the remove button beside the address */
+@media (max-width:600px){
+  .ed-lrow{grid-template-columns:minmax(0,1fr) 36px;grid-template-areas:"t t" "u x";gap:6px 6px}
+  .ed-lrow>[data-lk$=":t"]{grid-area:t}
+  .ed-lrow>[data-lk$=":u"]{grid-area:u}
+  .ed-lrow>button{grid-area:x}
+  .ed-lrow+.ed-lrow{margin-top:8px}
+}
