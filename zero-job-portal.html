@@ -5286,21 +5286,11 @@ html.zr-round .f10-ic{border-radius:999px}
 .jf-v{display:inline-block;color:var(--ink);animation:jf-roll .44s cubic-bezier(.22,1,.36,1) both}
 .jf-row.out .jf-p{animation:jf-sink .2s cubic-bezier(.4,0,1,1) both;animation-delay:calc((4 - var(--i)) * 18ms)}
 
-.jf-ct{color:var(--ink3);font-size:14px;line-height:20px;white-space:nowrap}
-.jf-ct b,.jf-pp .eg-pf b{display:inline-block;font-weight:400;color:var(--ink);font-variant-numeric:tabular-nums;animation:jf-roll .44s cubic-bezier(.22,1,.36,1) both}
-.jf-src{display:inline-flex;align-items:center;gap:6px;height:34px;color:var(--ink2);font-size:14px;line-height:20px;white-space:nowrap}
-.jf-os{display:inline-flex;width:20px;height:20px;flex-shrink:0}
-.jf-src.pend .jf-st{visibility:hidden}
-.jf-src:not(.pend) .jf-st{animation:jf-rise .42s cubic-bezier(.22,1,.36,1) both}
-.orb.jfo{--s:20px}
-.orb.jfo .orb-e path{stroke-width:13px}
-.jf-rs svg{width:14px;height:14px}
+.jf-pp .eg-pf b{display:inline-block;font-weight:400;color:var(--ink);font-variant-numeric:tabular-nums;animation:jf-roll .44s cubic-bezier(.22,1,.36,1) both}
+.jf-cl{display:inline-flex;align-items:center;height:34px;padding:0 10px;border-radius:10px;color:var(--ink2);font-size:14px;line-height:20px;white-space:nowrap;transition:background-color .2s,color .2s;animation:jf-rise .42s cubic-bezier(.22,1,.36,1) both}
+.jf-cl:hover{background:var(--well);color:var(--ink)}
+.jf-cl:active{transform:scale(.97)}
 .jf-x{width:34px;padding:0}
-
-/* Zero's orb travels to each filter it fills */
-.jf-orb{position:absolute;left:0;top:0;z-index:2;width:20px;height:20px;transform:translate(var(--x),var(--y));transition:transform .5s cubic-bezier(.34,1.25,.64,1);pointer-events:none}
-.jf-orb>.orb{animation:jf-orbin .42s cubic-bezier(.34,1.56,.64,1) .3s both}
-.jf-orb.tap>.orb{animation:jf-tap .4s cubic-bezier(.34,1.56,.64,1)}
 
 /* the dropdown */
 .jf-pop{position:fixed;z-index:400;top:0;left:0}
@@ -5339,12 +5329,9 @@ html.zr-round .f10-ic{border-radius:999px}
 @keyframes jf-pin{from{transform:translateY(-6px) scale(.96);filter:blur(4px);opacity:0}}
 @keyframes jf-pout{to{transform:translateY(-4px) scale(.97);filter:blur(3px);opacity:0}}
 @keyframes jf-ck{from{transform:scale(.2)}}
-@keyframes jf-orbin{from{scale:0}}
-@keyframes jf-tap{40%{scale:.82}}
 
 @media (prefers-reduced-motion: reduce){
- .jf-row,.jf-p,.jf-v,.jf-ct b,.jf-pc,.eg-fc,.jf-src .jf-st,.jf-orb>.orb,.jf-pop .jf-pp,.jm-r,.eg-fb.on svg path{animation:none!important}
- .jf-orb{transition:none}
+ .jf-row,.jf-p,.jf-v,.jf-cl,.jf-pc,.eg-fc,.jf-pop .jf-pp,.jm-r,.eg-fb.on svg path{animation:none!important}
 }
 
 </style>
@@ -13039,7 +13026,9 @@ AFTER.push(()=>{const d=document.getElementById('zcDay'),p=document.getElementBy
 /* ═══ v84 (3 Dec): Filter is its own word, beside search. It opens a row under the toolbar with five dropdowns:
    Location, Job function, Experience level, Job type, Work model. Zero fills them from what you told it on For you,
    its orb travels to each one and presses it, and you change any of them after. Rows slide to their new places.
-   The fit label becomes a match percentage. ═══ */
+   The fit label becomes a match percentage.
+   v85 (3 Dec): nothing filters by itself. Every role shows until you pick a filter. The row holds only the five
+   dropdowns, Clear all (once a filter is set) and the x. The sort button is gone; the column heads sort. ═══ */
 
 /* ── what each role is, read from its posting ── */
 const jfRM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -13069,55 +13058,36 @@ const jfS=()=>{const F=S.jf=S.jf||{};JF.forEach(g=>{if(!Array.isArray(F[g.k]))F[
 const jfOrd=(k,L)=>JF.find(g=>g.k===k).o.map(o=>o[0]).filter(x=>L.includes(x));
 const jfFilled=F=>JF.filter(g=>(F[g.k]||[]).length).map(g=>g.k);
 
-/* ── what you told Zero on For you becomes the filters ── */
-const JF_ROLE={'GTM Engineer':'gtm','RevOps':'ro','Sales Development':'sd','Solutions Engineer':'se','Data and Analytics':'da'};
-const JF_PLACE=[[/remote/i,['rem']],[/new york|nyc/i,['ny']],[/austin/i,['aus']],[/dallas/i,['dal']],[/houston/i,['hou']],[/texas/i,['aus','dal','hou']],[/toronto/i,['to']],[/san francisco|\bsf\b/i,['sf']]];
-function jfAns(){const K=S.know,P=S.prefs||{},o={loc:[],fn:[],lv:[],jt:[],wm:[]};let roles=[],places=[];
- if(K&&K.done&&(K.done.role||K.done.place||K.done.sum)){if(K.done.role||K.done.sum)roles=kSel('role');if(K.done.place||K.done.sum)places=kSel('place')}
- else if(S.lvl!==0){roles=String(P.role||'').split(/\s*,\s*|\s+or\s+|\s+and\s+/);places=String(P.where||'').split(/\s*,\s*(?:or\s+)?|\s+or\s+/)}
- roles.forEach(t=>{t=String(t).trim();const k=JF_ROLE[t]||JF_ROLE[Object.keys(KFAM).find(x=>KFAM[x].test(t))];if(k&&!o.fn.includes(k))o.fn.push(k)});
- places.forEach(p=>{const m=JF_PLACE.find(x=>x[0].test(p));if(m)m[1].forEach(x=>{if(!o.loc.includes(x))o.loc.push(x)})});
- if(o.loc.length===1&&o.loc[0]==='rem'){o.loc=[];o.wm=['rem']}
- JF.forEach(g=>{o[g.k]=jfOrd(g.k,o[g.k])});return o}
-const jfFrom=()=>{const F=jfS();return jfFilled(F).length>0&&JSON.stringify(JF.map(g=>F[g.k]))===JSON.stringify(JF.map(g=>jfAns()[g.k]))};
-function jfInit(){const a=jfAns(),sig=JSON.stringify(a);if(S.jf&&(S.jfEd||S.jfSig===sig))return;
- S.jf=a;S.jfSig=sig;S.jfEd=false;if(jfFilled(a).length){S.jfo2=true;S.jfp=null;S.jfOx=null;S.jfPlay=jfRM()?null:{n:0,t:0,p:-1}}}
+/* filters start empty: every role shows until you pick one */
+function jfInit(){jfS()}
 
-/* while Zero fills them in, only the ones it has reached apply. Two beats a filter: the orb arrives, then it presses */
-const jfEff=()=>{const F=jfS(),P=S.jfPlay;if(!P)return F;const on=jfFilled(F).slice(0,Math.ceil(P.n/2)),o={};JF.forEach(g=>{o[g.k]=on.includes(g.k)?F[g.k]:[]});return o};
+const jfEff=()=>jfS();
 const jfN=()=>{const E=jfEff();return JF.filter(g=>E[g.k].length).length};
 function jfSync(){const F=S.flt=Object.assign({loc:[],fit:[],mode:[],pay:[]},S.flt||{}),E=jfEff();JF.forEach(g=>{F['j'+g.k]=E[g.k].slice()})}
 const jfVal=(g,v)=>{const l=g.o.filter(o=>v.includes(o[0])).map(o=>o[1]);return!l.length?'':l.length===1?l[0]:l.length===2&&(l[0]+l[1]).length<=22?`${l[0]}, ${l[1]}`:`${l[0]} +${l.length-1}`};
 
-/* ── the toolbar: tabs, then search, Filter and sort ── */
-jToolbar=function(seg){const s=S.es||{k:'fit',d:-1},open=S.jsrch||S.q,n=jfN(),fo=!!S.jfo2;
- const sort=`<span class="eg-sw"><button type="button" class="eg-ib ${S.jso?'on':''}" data-a="jso" aria-label="Sort" aria-expanded="${!!S.jso}" title="Sort">${ic('arrow-up-down')}</button>${S.jso?`<div class="eg-pop" role="menu"><p class="eg-ph">Sort by</p>${JSORT.map(([k,t])=>`<button type="button" class="eg-po ${s.k===k?'on':''}" data-a="jsk" data-id="${k}" role="menuitemradio" aria-checked="${s.k===k}"><span class="eg-rd"></span>${t}</button>`).join('')}<span class="eg-hr"></span>${[-1,1].map(d=>`<button type="button" class="eg-po d ${s.d===d?'on':''}" data-a="jsd" data-id="${d}">${ic(d<0?'arrow-down':'arrow-up')}${jDir(s.k,d)}</button>`).join('')}</div>`:''}</span>`;
+/* ── the toolbar: tabs, then search and Filter. The column heads sort, so there is no sort button ── */
+jToolbar=function(seg){const open=S.jsrch||S.q,n=jfN(),fo=!!S.jfo2;
  const srch=open?`<label class="search eg-q" for="jq">${ic('search')}<span class="hide">Search roles</span><input id="jq" placeholder="Search roles or companies" value="${esc(S.q||'')}" autocomplete="off"><button type="button" class="eg-qx" data-a="jsrchx" aria-label="Close search">${ic('x')}</button></label>`
   :`<button type="button" class="eg-ib" data-a="jsrch" aria-label="Search" title="Search">${ic('search')}</button>`;
  const fb=`<button type="button" class="eg-ib eg-fb ${fo?'on':''}" data-a="jfil" aria-expanded="${fo}" aria-controls="jfRow">${ic('list-filter')}<span class="eg-fw2">Filter</span>${n?`<span class="eg-fc" data-id="${n}">${n}</span>`:''}</button>`;
- return`<div class="eg-tb">${seg}<span class="grow"></span>${srch}${fb}${sort}</div>${fo?jfRow():''}`};
+ return`<div class="eg-tb">${seg}<span class="grow"></span>${srch}${fb}</div>${fo?jfRow():''}`};
 
 /* ── the row under it ── */
-function jfRow(){const F=jfS(),E=jfEff(),P=S.jfPlay,fil=jfFilled(F),n=jIds.length;
- const pills=JF.map((g,i)=>{const v=E[g.k],vt=jfVal(g,v),on=S.jfp===g.k;return`<button type="button" class="jf-p ${v.length?'set':''} ${on?'on':''}" data-a="jfp" data-id="${g.k}" style="--i:${i}" aria-haspopup="dialog" aria-expanded="${on}"><span class="jf-k">${g.t}</span>${v.length?`<span class="jf-v" data-id="${esc(vt)}">${esc(vt)}</span>`:''}${ic('chevron-down')}</button>`}).join('');
- const src=P?`<span class="jf-src pend"><span class="jf-os"></span><span class="jf-st">From your answers</span></span>`
-  :jfFrom()?`<span class="jf-src" title="Zero set these from what you told it on For you"><span class="jf-os">${orb('jfo')}</span><span class="jf-st">From your answers</span></span>`
-  :jfFilled(jfAns()).length?`<button type="button" class="x sm jf-rs" data-a="jfreset" title="Set them back to what you told Zero">${ic('rotate-ccw')}Use your answers</button>`
-  :fil.length?`<button type="button" class="x sm jf-cl" data-a="jfclear">Clear all</button>`:'';
+function jfRow(){const F=jfS(),fil=jfFilled(F);
+ const pills=JF.map((g,i)=>{const v=F[g.k],vt=jfVal(g,v),on=S.jfp===g.k;return`<button type="button" class="jf-p ${v.length?'set':''} ${on?'on':''}" data-a="jfp" data-id="${g.k}" style="--i:${i}" aria-haspopup="dialog" aria-expanded="${on}"><span class="jf-k">${g.t}</span>${v.length?`<span class="jf-v" data-id="${esc(vt)}">${esc(vt)}</span>`:''}${ic('chevron-down')}</button>`}).join('');
  return`<div class="jf-row ${S.jfClosing?'out':''}" id="jfRow" role="region" aria-label="Filters"><div class="jf-in"><div class="jf-bar">
   <div class="jf-ps">${pills}</div>
-  <div class="jf-rt">${src}<span class="jf-ct" aria-live="polite"><b data-id="${n}">${n}</b> role${n===1?'':'s'}</span><button type="button" class="eg-ib jf-x" data-a="jfil" aria-label="Close filters" title="Close filters">${ic('x')}</button></div>
-  ${P?`<span class="jf-orb ${P.n%2?'tap':''}" id="jfOrb" style="--x:${S.jfOx||0}px;--y:${S.jfOy||0}px" aria-hidden="true">${orb('jfo')}</span>`:''}</div></div></div>`}
+  <div class="jf-rt">${fil.length?`<button type="button" class="jf-cl" data-a="jfclear">Clear all</button>`:''}<button type="button" class="eg-ib jf-x" data-a="jfil" aria-label="Close filters" title="Close filters">${ic('x')}</button></div></div></div></div>`}
 
 /* ── actions ── */
 A.jfil=()=>{if(S.jfo2){jfClose();return false}S.jfo2=true;S.jfp=null;S.jso=false};
 function jfClose(){if(S.jfClosing)return;const row=document.getElementById('jfRow');S.jfp=null;jfPopDraw();
  if(!row||jfRM()){S.jfo2=false;render();return}S.jfClosing=1;row.classList.add('out');setTimeout(()=>{S.jfClosing=0;S.jfo2=false;render()},230)}
 A.jfp=id=>{S.jfp=S.jfp===id?null:id;S.jso=false};
-A.jft=(id,a)=>{const k=a.dataset.k,F=jfS(),L=F[k].slice(),i=L.indexOf(id);if(i>=0)L.splice(i,1);else L.push(id);F[k]=jfOrd(k,L);S.jfEd=true};
-A.jfany=k=>{jfS()[k]=[];S.jfEd=true};
-A.jfclear=()=>{const F=jfS();JF.forEach(g=>{F[g.k]=[]});S.jfEd=true;S.jfp=null};
-A.jfreset=()=>{S.jf=jfAns();S.jfSig=JSON.stringify(S.jf);S.jfEd=false};
+A.jft=(id,a)=>{const k=a.dataset.k,F=jfS(),L=F[k].slice(),i=L.indexOf(id);if(i>=0)L.splice(i,1);else L.push(id);F[k]=jfOrd(k,L)};
+A.jfany=k=>{jfS()[k]=[]};
+A.jfclear=()=>{const F=jfS();JF.forEach(g=>{F[g.k]=[]});S.jfp=null};
 {const f=A.fclear;A.fclear=()=>{f();A.jfclear()}}
 
 /* ── the dropdown floats above the page, so the card never clips it ── */
@@ -13127,7 +13097,7 @@ function jfPopHTML(k){const g=JF.find(x=>x.k===k),F=jfEff(),base=DATA.roles.filt
   <div class="eg-pf"><button type="button" class="x sm" data-a="jfany" data-id="${k}" ${F[k].length?'':'disabled'}>Clear</button><span class="grow"></span><span class="m"><b data-id="${n}">${n}</b> role${n===1?'':'s'}</span></div></div>`}
 function jfPopAt(){const el=document.getElementById('jfPop'),p=el&&document.querySelector(`.jf-p[data-id="${el.dataset.k}"]`);if(!p)return;const b=p.getBoundingClientRect(),w=244;
  el.style.left=`${Math.round(Math.max(12,Math.min(b.left,innerWidth-w-12)))}px`;el.style.top=`${Math.round(b.bottom+8)}px`}
-function jfPopDraw(){let el=document.getElementById('jfPop');const k=S.mode==='student'&&S.page.student==='jobs'&&S.jfo2&&!S.jfClosing&&!S.jfPlay?S.jfp:null,pill=k&&document.querySelector(`.jf-p[data-id="${k}"]`);
+function jfPopDraw(){let el=document.getElementById('jfPop');const k=S.mode==='student'&&S.page.student==='jobs'&&S.jfo2&&!S.jfClosing?S.jfp:null,pill=k&&document.querySelector(`.jf-p[data-id="${k}"]`);
  if(!pill){if(el&&!el.classList.contains('out')){if(jfRM())return el.remove();el.classList.remove('in');el.classList.add('out');const g=el;setTimeout(()=>g.remove(),150)}return}
  if(el&&el.classList.contains('out')){el.remove();el=null}
  if(!el){el=document.createElement('div');el.id='jfPop';el.className='jf-pop';document.body.appendChild(el)}
@@ -13135,22 +13105,9 @@ function jfPopDraw(){let el=document.getElementById('jfPop');const k=S.mode==='s
  icons();jfPopAt()}
 document.addEventListener('click',e=>{if(!S.jfp)return;const t=e.target;if(t.closest&&t.closest('#jfPop,.jf-p'))return;S.jfp=null;render()});
 document.addEventListener('scroll',()=>{if(S.jfp)jfPopAt()},true);
-addEventListener('resize',()=>{if(S.jfp)jfPopAt();if(S.jfPlay)jfOrbAt()});
+addEventListener('resize',()=>{if(S.jfp)jfPopAt()});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape'||S.mode!=='student'||S.page.student!=='jobs')return;
  if(S.jfp){S.jfp=null;render();return}const t=e.target;if(S.jfo2&&!S.jcur&&!S.rv&&!S.fb&&!(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))jfClose()});
-
-/* ── Zero's orb: it travels to each filter it fills and presses it, then settles beside From your answers ── */
-function jfOrbAt(){const P=S.jfPlay,o=document.getElementById('jfOrb'),bar=o&&o.parentElement;if(!P||!bar)return;const fil=jfFilled(jfS()),F=fil.length,Z=20;
- const t=P.n<2*F?bar.querySelector(`.jf-p[data-id="${fil[Math.floor(P.n/2)]}"]`):bar.querySelector('.jf-src .jf-os');if(!t)return;
- let x,y;if(P.n<2*F){x=t.offsetLeft+t.offsetWidth-Z+4;y=t.offsetTop+t.offsetHeight-9}else{const q=t.offsetParent===bar?t:null,b=t.getBoundingClientRect(),a=bar.getBoundingClientRect();x=q?t.offsetLeft:Math.round(b.left-a.left);y=q?t.offsetTop:Math.round(b.top-a.top)}
- if(P.n%2&&P.p!==P.n&&!jfRM()){P.p=P.n;t.animate([{transform:'scale(1)'},{transform:'scale(.95)',offset:.35},{transform:'scale(1)'}],{duration:440,easing:'cubic-bezier(.34,1.56,.64,1)'})}
- if(x===S.jfOx&&y===S.jfOy)return;const first=S.jfOx==null;S.jfOx=x;S.jfOy=y;
- if(first)o.style.transition='none';o.style.setProperty('--x',x+'px');o.style.setProperty('--y',y+'px');if(first){void o.offsetWidth;o.style.transition=''}}
-AFTER.push(()=>{const P=S.jfPlay;if(!P)return;if(S.mode!=='student'||S.page.student!=='jobs'||!S.jfo2){clearTimeout(P.t);S.jfPlay=null;S.jfOx=null;return}
- jfOrbAt();if(P.t)return;const F=jfFilled(jfS()).length;
- P.t=setTimeout(()=>{if(S.jfPlay!==P)return;P.t=0;P.n++;if(P.n>2*F){S.jfPlay=null;S.jfOx=null}render()},P.n===0?760:P.n===2*F?520:P.n%2?420:460)});
-/* any press while it plays finishes it at once */
-document.addEventListener('pointerdown',()=>{const P=S.jfPlay;if(!P)return;clearTimeout(P.t);S.jfPlay=null;S.jfOx=null;queueMicrotask(render)},true);
 
 /* ── rows slide to where they now sit; rows that leave dissolve sideways; new ones rise ── */
 const jfFlipSig=()=>JSON.stringify([jfEff(),S.ef,S.es||0]);
@@ -13189,7 +13146,7 @@ function jmSwap(h,r0){return String(h).replace(JM_RX,(m,off)=>{let r=r0;if(!r){c
 {const f=PAGES.student.home;PAGES.student.home=function(){return jmSwap(f.apply(this,arguments))}}
 
 /* the build number lives in the settings panel, beside Prototype, so every screenshot of it names its build */
-{const f=zcfgHTML;zcfgHTML=function(){return f.apply(this,arguments).replace('<p class="zc-k">Prototype</p>','<p class="zc-k">Prototype <span class="m">· v84</span></p>')}}
+{const f=zcfgHTML;zcfgHTML=function(){return f.apply(this,arguments).replace('<p class="zc-k">Prototype</p>','<p class="zc-k">Prototype <span class="m">· v85</span></p>')}}
 
 if(typeof rcSeed==='function')rcSeed();render(true);
 
