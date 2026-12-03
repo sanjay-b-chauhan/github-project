@@ -1,0 +1,52 @@
+/* pop11 (v61): the popup with its highlights on the player and the deliverables under the video.
+   Loaded after pop10. */
+
+/* ---------- highlights live on the player: a dot on the track; hover it for the frame and the line ---------- */
+.p9-mark{position:absolute;top:50%;z-index:2;display:grid;place-items:center;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:none}
+.p9-mark::before{content:"";width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(14,15,18,.86);transition:transform .15s}
+.p9-mark.on::before{background:#7fe0b4}
+.p9-pop{position:absolute;bottom:calc(100% + 12px);left:50%;width:236px;padding:6px 6px 10px;border-radius:14px;background:#fff;color:var(--ink);text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.08),0 18px 40px -16px rgba(0,0,0,.5);
+  visibility:hidden;transform:translateX(-50%) translateY(6px) scale(.96);transform-origin:50% 100%;transition:transform .2s cubic-bezier(.16,1,.3,1),visibility 0s .2s;pointer-events:none}
+.p9-l .p9-pop{left:-6px;transform:translateY(6px) scale(.96);transform-origin:12px 100%}
+.p9-r .p9-pop{left:auto;right:-6px;transform:translateY(6px) scale(.96);transform-origin:calc(100% - 12px) 100%}
+.p9-pop .p9-ht{width:100%;box-shadow:none;border-radius:9px}
+.p9-pop .p9-hx{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;padding:8px 6px 0;font-size:12.5px;line-height:17px;color:var(--ink)}
+@media (hover:hover){
+  .p9-mark:hover::before{transform:scale(1.3)}
+  .p9-mark:hover .p9-pop,.p9-mark:focus-visible .p9-pop{visibility:visible;transform:translateX(-50%);transition:transform .2s cubic-bezier(.16,1,.3,1),visibility 0s}
+  .p9-l:hover .p9-pop,.p9-l:focus-visible .p9-pop,.p9-r:hover .p9-pop,.p9-r:focus-visible .p9-pop{transform:none}
+}
+
+/* ---------- deliverables under the video: bigger file cards ---------- */
+.p9-screen{position:relative}
+.p9-dl h4{font:400 12px/16px var(--sans);letter-spacing:-.006em;color:var(--ink-3)}
+.p9-dls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.p9-dfile{display:grid;grid-template-columns:44px minmax(0,1fr) 32px;align-items:center;gap:12px;min-width:0;padding:10px 12px 10px 10px;border-radius:16px;background:#fff;text-align:left;box-shadow:0 0 0 1px var(--rule);transition:box-shadow .15s,transform .15s}
+.p9-dfile:active{transform:scale(.985)}
+.p9-dfi{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#f3f4f6;color:var(--ink-2)}
+.p9-dfi svg{width:20px;height:20px}
+/* each kind of file in its own quiet colour, so a PDF reads as a PDF at a glance */
+.p9-k-pdf{color:#d0453f}.p9-k-csv{color:#23905f}.p9-k-json{color:#b7791f}.p9-k-py,.p9-k-sql{color:#3a6fd6}.p9-k-md{color:var(--ink-2)}
+.p9-dfile span{min-width:0}
+.p9-dfile b{display:block;overflow:hidden;font-weight:600;font-size:13.5px;line-height:19px;color:var(--ink);text-overflow:ellipsis;white-space:nowrap}
+.p9-dfile em{display:block;font-style:normal;font-size:12px;line-height:16px;color:var(--ink-3)}
+.p9-deye{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#fff;color:var(--ink);box-shadow:0 0 0 1px var(--rule),0 4px 10px -6px rgba(0,0,0,.25);transition:transform .2s cubic-bezier(.16,1,.3,1)}
+.p9-deye svg{width:16px;height:16px}
+.p9-dfile.on{box-shadow:0 0 0 1.5px var(--ink)}
+@media (hover:hover){
+  .p9-dfile:hover{box-shadow:0 0 0 1px rgba(20,22,27,.3)}
+  .p9-dfile .p9-deye{visibility:hidden;transform:scale(.5)}
+  .p9-dfile:hover .p9-deye,.p9-dfile:focus-visible .p9-deye,.p9-dfile.on .p9-deye{visibility:visible;transform:none}
+  .p9-dfile.on:hover{box-shadow:0 0 0 1.5px var(--ink)}
+}
+
+/* the opened file sits where the video was, same size; the cards stay below */
+.p9-screen .p9-ql{height:100%;padding:12px;box-sizing:border-box;border-radius:14px;background:#fff;box-shadow:0 0 0 1px var(--rule),0 24px 48px -30px rgba(0,0,0,.35)}
+.p9-screen .p9-back{box-shadow:0 0 0 1px var(--rule)}
+
+@media (max-width:700px){.p9-dls{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.p9-pop,.p9-deye{transition:none}}
+/* the strip (and its popovers) sits above the big play key */
+.p9-bar{position:relative;z-index:5}
+/* the opened file wears its kind's colour too */
+.p9-doc.p9-k-pdf{color:#d0453f}.p9-doc.p9-k-csv{color:#23905f}.p9-doc.p9-k-json{color:#b7791f}.p9-doc.p9-k-py,.p9-doc.p9-k-sql{color:#3a6fd6}

@@ -1,0 +1,16 @@
+/* pf95 (v95): while an import runs, its to-do shows a loading ring where the checkbox was; the part of the page it
+   is filling gets a soft wash and what just arrived rises in, so you see exactly what is being added. */
+.gs-ck.gs-load{position:relative;display:block;flex:none;border:0;background:none;box-shadow:none;cursor:default}
+.gs-ck.gs-load::before{content:"";position:absolute;inset:2px;border-radius:50%;border:2px solid var(--zj-line,#e7e7eb);border-top-color:var(--zj-ink,#131417);animation:gs-spin .8s linear infinite}
+@keyframes gs-spin{to{transform:rotate(360deg)}}
+/* a landed step's detail goes to the part it filled */
+.gs-steps .gs-goto{display:block;padding:0;border:0;background:none;font:inherit;color:var(--zj-ink3,#6a6f7a);text-align:left;cursor:pointer;text-decoration:none}
+.gs-steps .gs-goto:hover{color:var(--zj-ink,#131417)}
+/* the part being filled: a soft wash around it while it lands */
+.sz-main .sz-sec,#hero{transition:background-color .4s ease-out,box-shadow .4s ease-out}
+.sz-main .sz-sec.st-fill{background:#f7f8fa;box-shadow:0 0 0 12px #f7f8fa;border-radius:12px}
+#hero.st-fill{background:#f7f8fa}
+/* what just arrived rises into place, one after another */
+.st-new{animation:st-rise .42s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--sti,0) * 70ms)}
+@keyframes st-rise{from{transform:translateY(10px)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.gs-ck.gs-load::before{animation-duration:2.4s}.st-new{animation:none}}
