@@ -1,0 +1,50 @@
+/* max21 (v68): the student's own view in the max6 language. Sanjay: "the background on the Max 6 ... a little bit of
+   gray and some premium gradients in the blacks, like charcoal"; "remove this right-hand side recruiter reader ...
+   the student will only see her portfolio"; "I don't want this kind of bug where the card is floating". Type sizes,
+   weights, line heights, tracking and spacing are written by js/tune.js from the page's style list (defaults in
+   max21.html) so they can be changed live; this file holds the parts that are not type. */
+
+/* ---------- the top: max6's charcoal, its grain and soft light (the finish colours come from the page) ---------- */
+.sz-bg,.sz-bg.iri{background:linear-gradient(112deg,transparent 30%,rgba(var(--lm),.15) 44%,rgba(var(--lm),.05) 52%,transparent 64%),linear-gradient(208deg,var(--lc) 0%,transparent 44%),linear-gradient(24deg,var(--ld) 0%,transparent 58%),linear-gradient(162deg,var(--lb) 0%,var(--la) 74%)}
+.sz-bg::before{content:"";opacity:.16;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.sz-bg::after{opacity:1;mix-blend-mode:normal;background:linear-gradient(180deg,rgba(0,0,0,.22) 0,rgba(0,0,0,0) 26%,rgba(0,0,0,0) 68%,rgba(0,0,0,.3) 100%),linear-gradient(90deg,rgba(0,0,0,.2) 0,rgba(0,0,0,0) 18%,rgba(0,0,0,0) 82%,rgba(0,0,0,.2) 100%)}
+/* the featured card goes back to max6's quiet glass slab on the charcoal */
+.sz-feat{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16)}
+
+/* ---------- the student's view: no recruiter panel, no island; one centred column ---------- */
+.sz-side,.sz-isle{display:none!important}
+body{--isle:0px!important;--isle-top:0px!important;--tabs-top:0px!important}
+@media (min-width:1001px){.sz-page{max-width:var(--s-col,920px)}.sz-main{max-width:none}}
+@media (max-width:1000px){.sz-page{padding-top:28px}}
+
+/* ---------- her links beside the level, the same pill ---------- */
+.rl-hlink{text-decoration:none;color:inherit}
+.rl-hlink img,.rl-hlink svg{width:15px;height:15px;flex:none}
+.rl-hlink img[src*="linkedin"],.rl-hlink img[src*="github"]{filter:invert(1)}
+@media (hover:hover){.rl-hlink:hover{background:rgba(255,255,255,.2)}}
+/* one row: the pills sit at 32, the brand links are round */
+.sz-tags{gap:6px}
+.sz-tags .sz-lvl{height:32px}
+.sz-tags .rl-hlink{padding:0 12px 0 10px;gap:7px}
+.sz-tags .rl-hicon{width:32px;padding:0;justify-content:center}
+
+/* ---------- type that is not size: sentence case titles in ink, the clamp follows the bio's line height ---------- */
+.sz-main .sz-h h2{text-transform:none;color:var(--ink)}
+.sz-main .sz-n{display:none}
+.rl-bio.clamp:not(.open){max-height:calc(var(--t-bio-lh,22px) * 3)!important;-webkit-mask-image:linear-gradient(180deg,#000 50%,transparent);mask-image:linear-gradient(180deg,#000 50%,transparent)}
+.sz-t h3{-webkit-line-clamp:2}
+
+/* ---------- no floating cards: a project's picture is the picture, flat, at 16:9 ---------- */
+.sz-main .rl-thumb{padding:0;background:none}
+.sz-main .rl-thumb::after{display:none}
+.sz-main .rl-shot,.sz-main .rl-meet{box-shadow:0 0 0 1px rgba(20,22,27,.08);border-radius:var(--s-radius,12px)}
+.sz-main .sz-thumb{border-radius:var(--s-radius,12px)}
+
+/* ---------- chips the max6 way: a soft grey fill, no outline ---------- */
+.sz-main .sz-chip,.sz-main .sz-pill{border:0;background:#f1f2f4;color:var(--ink)}
+.sz-main .sz-chips{max-height:var(--s-chipH,30px)}
+@media (hover:hover){.sz-main .sz-card:hover .sz-chip{background:#ebecef}}
+
+/* the first section sits under the tabs, not under a line: no extra air on top */
+.sz-main .sz-sec:first-of-type{padding-top:0!important}
+@media (max-width:480px){.sz-tags .sz-lvl{font-size:13px}.sz-tags .rl-hlink{padding:0 11px 0 9px;gap:6px}.sz-tags .rl-hicon{padding:0}}
