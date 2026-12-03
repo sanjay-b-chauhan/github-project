@@ -1,0 +1,88 @@
+/* rev73 (v73): the founders' review on max24's own page. No portal, no editing. The dark top: face, name, place, bio,
+   links as plain words; the level on its own and a small video on the right; the video grows to the top's full width
+   and plays in place. The sheet: one project list with a Built on Zero badge, no rating, no arrow, tools as plain words
+   at 12 in the text colour; Tools; Achievements; GPA in the details; two lines then See more. Type comes from the
+   design controls (js/tune-max24b.js); colours are the --c-* tokens of the Zero Jobs design system. */
+body.rv{--c-ink:#131417;--c-ink2:#4e525c;--c-ink3:#6a6f7a;--c-rule:#e7e7eb;--c-hair:#e7e7eb;--c-page:#fafcff;--c-surface:#f3f4f7;--c-card:#ffffff;--c-ok:#12733f}
+body.rv .sz-main,body.rv .pz-modal{--ink:var(--c-ink);--ink-2:var(--c-ink2);--ink-3:var(--c-ink3);--rule:var(--c-rule)}
+body.rv .sz-sheet,html body.rv{background-color:var(--c-page)}
+body.rv .sz-main .sz-tabs{background-color:var(--c-page)}
+
+/* ---------- the top ---------- */
+.rv .sz-hrow{display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:48px;align-items:start}
+.rv .sz-hero .rl-bio{max-width:none}
+.rv .sz-hero .rl-bio.clamp:not(.open){max-height:none!important;-webkit-mask-image:none!important;mask-image:none!important}
+.rv .sz-hero .rl-bio.clamp:not(.open) .rl-bio-in{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.rv .sz-hero .rl-bio.clamp:not(.open) p+p{margin-top:0!important}
+.rv .sz-hero .rl-readmore{color:rgba(255,255,255,.94)}
+.pf-links{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin-top:16px}
+.pf-links a{color:rgba(255,255,255,.94);text-decoration:none;transition:color .12s cubic-bezier(.2,0,0,1)}
+@media (hover:hover){.pf-links a:hover{color:rgba(255,255,255,.62)}}
+.pf-sep{width:1px;height:12px;background:rgba(255,255,255,.24)}
+.pf-hside{display:flex;flex-direction:column;align-items:stretch;gap:14px}
+.pf-lv{display:flex;align-items:center;gap:10px;height:48px;padding:0 16px 0 8px;border-radius:99px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);color:#fff}
+.pf-lv img{width:32px;height:32px}
+.pf-lv span{display:flex;flex-direction:column}
+.pf-lv b{color:#fff}
+.pf-lv em{font-style:normal;color:rgba(255,255,255,.66)}
+.pf-vt{display:flex;flex-direction:column;gap:8px;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer}
+.pf-vt-i{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;border-radius:12px;background:#000;transition:box-shadow .12s cubic-bezier(.2,0,0,1)}
+.pf-vt-i img{display:block;width:100%;height:100%;object-fit:cover}
+.pf-vt-p{position:absolute;left:50%;top:50%;display:grid;place-items:center;width:32px;height:32px;margin:-16px 0 0 -16px;border-radius:50%;background:#fff;color:#131417}
+.pf-vt-p svg{margin-left:2px}
+.pf-vt-i em{position:absolute;right:6px;bottom:6px;padding:1px 6px;border-radius:5px;background:rgba(0,0,0,.62);font-style:normal;color:#fff;font-variant-numeric:tabular-nums}
+.pf-vt-t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:rgba(255,255,255,.78)}
+@media (hover:hover){.pf-vt:hover .pf-vt-i{box-shadow:0 0 0 1.5px rgba(255,255,255,.7)}}
+.pf-vt.on .pf-vt-i{box-shadow:0 0 0 1.5px rgba(255,255,255,.9)}
+.pf-player{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.16,1,.3,1)}
+.pf-player.open{grid-template-rows:1fr}
+.pf-pin{position:relative;min-height:0;overflow:hidden}
+.pf-player video{display:block;width:100%;aspect-ratio:16/9;margin-top:28px;border-radius:16px;background:#000}
+.pf-px{position:absolute;right:12px;top:40px;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:#fff;color:#131417;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.pf-player{transition:none}}
+
+/* ---------- sections ---------- */
+.rv .sz-main .sz-h h2{text-transform:none}
+.pf-gh{margin:0 0 10px}
+.pf-gh~.pf-gh{margin-top:22px}
+
+/* ---------- projects: the picture box, no arrow, no rating, tools as plain words ---------- */
+.rv .sz-main .rl-thumb{background:var(--c-surface);box-shadow:inset 0 0 0 1px var(--c-hair)}
+@media (hover:hover){.rv .sz-main .sz-card:hover{background:var(--c-card)!important}}
+.rv .sz-t,.rv .sz-t h3,.rv .sz-ct{overflow:visible}
+.rv .sz-t h3{display:block;-webkit-line-clamp:unset}
+.pf-zb{position:relative;display:inline-flex;margin-left:6px;vertical-align:-2px;outline:0}
+.rv .pf-zb svg{color:var(--c-ok)!important;opacity:1!important}
+.pf-tip{position:absolute;left:50%;bottom:calc(100% + 8px);z-index:5;padding:5px 9px;border-radius:8px;background:#fff;box-shadow:0 0 0 1px rgba(19,20,23,.08),0 2px 4px rgba(19,20,23,.05),0 28px 56px -18px rgba(19,20,23,.42);white-space:nowrap;visibility:hidden;transform:translate(-50%,4px);transition:transform .14s ease-out,visibility 0s .14s;pointer-events:none}
+.pf-zb:hover .pf-tip,.pf-zb:focus-visible .pf-tip{visibility:visible;transform:translate(-50%,0);transition:transform .14s ease-out}
+.rv .rl-foot{padding-top:10px}
+.rv .sz-main .sz-chips{row-gap:6px;max-height:20px}
+.rv .sz-main .sz-chip,.rv .sz-main .sz-pill{gap:6px;height:auto!important;padding:0!important;border:0!important;border-radius:0;background:none!important;box-shadow:none!important}
+.rv .sz-main .sz-chip img,.rv .sz-main .sz-pill img,.rv .sz-main .sz-chip .lg,.rv .sz-main .sz-pill .lg{width:14px;height:14px}
+.rv .sz-main .sz-tools{row-gap:10px}
+
+/* ---------- points: bullets, two lines and an ellipsis, then See more ---------- */
+.rv .rl-ev{margin-top:6px;padding-left:0;list-style:none}
+.rv .rl-ev li{position:relative;padding-left:14px}
+.rv .rl-ev li::before{content:"";position:absolute;left:3px;top:calc(var(--t-body-lh,18px) / 2 - 1.5px);width:3px;height:3px;border-radius:50%;background:currentColor}
+.rv .pf-cl:not(.open){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+
+/* ---------- See more is a plain word: no pill, no chevron ---------- */
+.rv .sz-main .rl-more,.rv .sz-main .rl-foldl,.rv .rl-recm,.rv .rl-rqm,.rv #more-p{display:inline-flex;align-items:center;height:auto;margin-top:8px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;cursor:pointer;transition:color .12s cubic-bezier(.2,0,0,1)}
+.rv .rl-more svg,.rv .rl-foldl svg,.rv #more-p svg{display:none}
+@media (hover:hover){.rv .sz-main .rl-more:hover,.rv .sz-main .rl-foldl:hover,.rv .rl-recm:hover,.rv .rl-rqm:hover,.rv #more-p:hover{color:var(--c-ink3)!important}}
+.rv .rl-more[hidden],.rv .rl-readmore[hidden]{display:none}
+
+/* ---------- achievements: logos without a bubble ---------- */
+.rv .sz-cred .sz-tile,.rv .rl-medal{border:0!important;background:none!important;box-shadow:none!important}
+.rv .sz-cred .sz-tile img{border-radius:6px}
+
+/* ---------- the popup: Tools as plain words too ---------- */
+.rv .pz-scrim .p9-chip,body.rv .p9-chip{height:auto;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+body.rv .p9-chips{gap:8px 16px}
+
+/* ---------- phone ---------- */
+@media (max-width:1000px){.rv .sz-hrow{grid-template-columns:minmax(0,1fr);gap:22px}.pf-hside{flex-direction:column}}
+/* the first section sits under the tabs, not under a divider */
+.rv .sz-main .sz-sec.tune-first{margin-top:28px!important;padding-top:0!important}
+.pf-lv{align-self:flex-start}

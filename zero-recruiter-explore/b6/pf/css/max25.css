@@ -1,0 +1,143 @@
+/* max25 (v72): the portfolio inside the portal, on the Zero Jobs design system. The founders' review: no featured
+   presentation; the level on its own; links as plain words; one project list with a small Built on Zero badge; no
+   rating, no arrow; tools without a pill, 12 and the same colour as the text; Tools, Achievements (certificates and
+   awards together); the GPA in the details line; two lines then See more; To-dos as their own section beside the
+   portfolio; every reading line 12. Type comes from the design controls (js/tune-max25.js); colours are the --c-* tokens. */
+body.pf{--c-ink:#131417;--c-ink2:#4e525c;--c-ink3:#6a6f7a;--c-rule:#e7e7eb;--c-hair:#e7e7eb;--c-canvas:#f3f3f5;--c-sheet:#fff;--c-surface:#f6f6f8;--c-card:#f6f6f8;--c-ok:#12733f;
+  --ink:var(--c-ink);--ink-2:var(--c-ink2);--ink-3:var(--c-ink3);--rule:var(--c-rule);--ln:var(--c-hair);--ln-2:var(--c-hair);margin:0;background:var(--c-canvas)!important;color:var(--c-ink2)}
+html{background:var(--c-canvas,#f3f3f5)!important}
+.pf-app{background:var(--c-canvas)}
+.pf-app .zj-sheet{background:var(--c-sheet)}
+.pf-app .zj-top button,.pf-app .zj-tabs button{cursor:default}
+
+/* ---------- two columns: the portfolio and the To-dos ---------- */
+.pf-grid{display:grid;grid-template-columns:minmax(0,var(--s-col,760px)) var(--s-side,340px);gap:40px;justify-content:center;max-width:1200px;margin:0 auto;padding:16px 0 0}
+.pf-grid.pf-solo{grid-template-columns:minmax(0,var(--s-col,760px))}
+.pf .sz-main{max-width:none!important;min-width:0;padding:0;margin:0}
+.pf-side{position:sticky;top:8px;align-self:start}
+.pf-side .zj-sh{padding:0 4px}
+.pf-tic{color:var(--c-ink2)}
+.pf-tin{display:flex;gap:6px;padding:0 4px}
+.pf-tin .zj-input{flex:1;min-width:0}
+.pf-tdone{margin:0;padding:0 4px}
+@media (max-width:1100px){.pf-grid{grid-template-columns:minmax(0,1fr);max-width:760px;gap:28px}.pf-side{position:static;order:-1}}
+
+/* ---------- the profile: a short dark band, the white card over it ---------- */
+.pf-head{position:relative;overflow:hidden;border-radius:var(--zj-r-card);background:var(--c-sheet);box-shadow:inset 0 0 0 1px var(--c-hair)}
+.pf-band{height:var(--s-band,112px);background:linear-gradient(112deg,transparent 30%,rgba(var(--lm,226,228,234),.12) 44%,transparent 64%),linear-gradient(208deg,var(--lc) 0%,transparent 44%),linear-gradient(24deg,var(--ld) 0%,transparent 58%),linear-gradient(162deg,var(--lb) 0%,var(--la) 74%)}
+.pf-hb{padding:0 24px 24px}
+.pf-row1{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-top:-44px}
+.pf-av{display:block;flex:none;width:96px;height:96px;overflow:hidden;border-radius:50%;background:var(--zj-well2);box-shadow:0 0 0 4px var(--c-sheet)}
+.pf-av img{display:block;width:100%;height:100%;object-fit:cover}
+.pf-lv{display:flex;align-items:center;gap:10px;height:44px;padding:0 16px 0 6px;border-radius:var(--zj-r-pill);background:var(--zj-well)}
+.pf-lv img{width:32px;height:32px}
+.pf-lv span{display:flex;flex-direction:column}
+.pf-lv em{font-style:normal}
+.pf-row2{display:grid;grid-template-columns:minmax(0,1fr) 208px;gap:28px;align-items:start;margin-top:14px}
+.pf-row2:not(:has(.pf-vt)){grid-template-columns:minmax(0,1fr)}
+.pf-name{margin:0}
+.pf-loc{display:flex;align-items:center;gap:5px;margin:4px 0 0}
+.pf-loc svg{color:var(--c-ink3)}
+.pf-head .rl-bio{max-width:none;margin-top:12px}
+.pf-head .rl-bio.clamp:not(.open){max-height:calc(var(--t-bio-lh,18px) * 3)!important}
+.pf-links{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin-top:14px}
+.pf-links a{text-decoration:none;transition:color .12s var(--zj-e)}
+@media (hover:hover){.pf-links a:hover{color:var(--c-ink3)!important}}
+.pf-sep{width:1px;height:12px;background:var(--c-rule)}
+.pf-addl{display:inline-flex;align-items:center;gap:6px;color:var(--c-ink2);transition:color .12s var(--zj-e)}
+.pf-addl:hover{color:var(--c-ink)}
+.pf-addb{margin-top:12px}
+/* the little video: a still, a play, the length; it grows to the column's width and plays in place */
+.pf-vt{display:flex;flex-direction:column;gap:8px;width:100%;text-align:left}
+.pf-vt-i{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;border-radius:12px;background:#0d0e10;box-shadow:0 0 0 1px var(--c-hair);transition:box-shadow .12s var(--zj-e)}
+.pf-vt-i img{display:block;width:100%;height:100%;object-fit:cover}
+.pf-vt-p{position:absolute;left:50%;top:50%;display:grid;place-items:center;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#fff;color:var(--c-ink)}
+.pf-vt-p svg{margin-left:2px}
+.pf-vt-i em{position:absolute;right:6px;bottom:6px;padding:1px 6px;border-radius:5px;background:rgba(0,0,0,.62);font:400 12px/16px var(--zj-font);font-style:normal;color:#fff;font-variant-numeric:tabular-nums}
+.pf-vt-t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+@media (hover:hover){.pf-vt:hover .pf-vt-i{box-shadow:0 0 0 1.5px var(--c-ink)}}
+.pf-vt.on .pf-vt-i{box-shadow:0 0 0 1.5px var(--c-ink)}
+.pf-vt-none .pf-vt-i{background:var(--c-surface)}
+.pf-vt-none .pf-vt-p{background:var(--c-sheet);color:var(--c-ink3);box-shadow:0 0 0 1px var(--c-hair)}
+.pf-player{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s var(--zj-out)}
+.pf-player.open{grid-template-rows:1fr}
+.pf-pin{position:relative;min-height:0;overflow:hidden}
+.pf-player video{display:block;width:100%;aspect-ratio:16/9;margin-top:20px;border-radius:14px;background:#000}
+.pf-px{position:absolute;right:10px;top:30px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--c-sheet);color:var(--c-ink);box-shadow:var(--zj-sh-float)}
+@media (prefers-reduced-motion:reduce){.pf-player{transition:none}}
+
+/* ---------- section tabs: the portal's filter row, sticky under the top bar ---------- */
+.pf .sz-main .sz-tabs{position:sticky;top:0;z-index:20;display:flex;gap:2px;height:auto;margin:20px 0 0;padding:8px 0;background:var(--c-sheet);border:0;-webkit-backdrop-filter:none;backdrop-filter:none;overflow-x:auto;scrollbar-width:none}
+.pf .sz-main .sz-tabs::-webkit-scrollbar{display:none}
+.pf .sz-tabs button{flex:none;height:32px;padding:0 12px;border-radius:var(--zj-r-ctl);background:none;color:var(--c-ink3);white-space:nowrap;cursor:pointer;transition:background-color .12s var(--zj-e),color .12s var(--zj-e)}
+.pf .sz-tabs button:hover{color:var(--c-ink)}
+.pf .sz-tabs button[aria-current="true"]{background:var(--zj-well2);color:var(--c-ink)}
+.pf .sz-ind{display:none!important}
+
+/* ---------- sections: a hairline between them, owner controls on the right of the title ---------- */
+.pf .sz-main .sz-sec{border-top:1px solid var(--c-rule)}
+.pf .sz-main .sz-h{display:flex;align-items:center;gap:8px;min-height:32px}
+.pf .sz-main .sz-h h2{text-transform:none}
+.pf-acts{display:flex;gap:2px;margin-left:auto}
+.pf-ib{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;color:var(--c-ink3);transition:background-color .12s var(--zj-e),color .12s var(--zj-e)}
+.pf-ib:hover{background:var(--zj-well);color:var(--c-ink)}
+.pf-gh{margin:0 0 10px}
+.pf-gh~.pf-gh{margin-top:22px}
+.pf-add{display:flex;align-items:center;gap:8px;width:100%;height:56px;padding:0 16px;border-radius:var(--zj-r-row);background:var(--c-surface);box-shadow:inset 0 0 0 1px var(--zj-line2);color:var(--c-ink2);text-align:left;transition:background-color .12s var(--zj-e)}
+.pf-add:hover{background:var(--zj-line)}
+.pf-pempty p{margin:10px 0 0}
+
+/* ---------- projects: the picture box, no arrow, no rating, tools as plain words ---------- */
+.pf .sz-main .rl-thumb{padding:var(--s-boxPad,8px);background:var(--c-surface);border-radius:var(--s-box,16px);box-shadow:inset 0 0 0 1px var(--c-hair)}
+.pf .sz-main .rl-shot,.pf .sz-main .rl-meet{border-radius:max(4px,calc(var(--s-box,16px) - var(--s-boxPad,8px)));box-shadow:0 0 0 1px var(--c-hair)}
+@media (hover:hover){.pf .sz-main .sz-card:hover{background:var(--c-card)!important;box-shadow:none!important}}
+.pf .sz-t h3{display:block;-webkit-line-clamp:unset}
+.pf-zb{position:relative;display:inline-flex;margin-left:6px;vertical-align:-2px;color:var(--c-ok);outline:0}
+.pf-tip{position:absolute;left:50%;bottom:calc(100% + 8px);z-index:5;padding:5px 9px;border-radius:8px;background:var(--c-sheet);box-shadow:var(--zj-sh-pop);white-space:nowrap;visibility:hidden;transform:translate(-50%,4px);transition:transform .14s ease-out,visibility 0s .14s;pointer-events:none}
+.pf-zb:hover .pf-tip,.pf-zb:focus-visible .pf-tip{visibility:visible;transform:translate(-50%,0);transition:transform .14s ease-out}
+.pf .rl-foot{padding-top:10px}
+.pf .sz-main .sz-chips{row-gap:6px;max-height:20px}
+.pf .sz-main .sz-chip,.pf .sz-main .sz-pill{gap:6px;height:auto!important;padding:0!important;border:0!important;border-radius:0;background:none!important;box-shadow:none!important}
+.pf .sz-main .sz-chip img,.pf .sz-main .sz-pill img,.pf .sz-main .sz-chip .lg,.pf .sz-main .sz-pill .lg{width:14px;height:14px}
+.pf .sz-main .sz-tools{row-gap:10px}
+
+/* ---------- the points: two lines and an ellipsis, then See more ---------- */
+.pf .pf-cl:not(.open){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.pf .rl-ev li{margin-top:0}
+
+/* ---------- See more is a plain word: no pill, no chevron ---------- */
+.pf .rl-more,.pf .rl-foldl,.pf .rl-recm,.pf .rl-rqm,.pf .rl-readmore,.pf #more-p{display:inline-flex;align-items:center;height:auto;margin-top:8px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;cursor:pointer;transition:color .12s var(--zj-e)}
+.pf .rl-more svg,.pf .rl-foldl svg,.pf #more-p svg{display:none}
+@media (hover:hover){.pf .rl-more:hover,.pf .rl-foldl:hover,.pf .rl-recm:hover,.pf .rl-rqm:hover,.pf .rl-readmore:hover,.pf #more-p:hover{color:var(--c-ink3)!important}}
+.pf .rl-more[hidden],.pf .rl-readmore[hidden]{display:none}
+
+/* ---------- achievements: logos without a bubble ---------- */
+.pf .sz-cred .sz-tile{background:none!important;box-shadow:none!important}
+.pf .sz-cred .sz-tile img{border-radius:6px}
+.pf .rl-medal{background:none!important;box-shadow:none!important}
+
+/* ---------- phone ---------- */
+@media (max-width:700px){
+  .pf-hb{padding:0 16px 18px}
+  .pf-row1{margin-top:-38px}
+  .pf-av{width:80px;height:80px}
+  .pf-lv{height:40px;padding-right:14px}
+  .pf-row2{grid-template-columns:minmax(0,1fr);gap:18px}
+  .pf .sz-main .sz-tabs{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}
+}
+
+/* fixes after the first look */
+.pf .pf-zb svg{color:var(--c-ok)!important;opacity:1!important}
+.pf .sz-cred .sz-tile{border:0!important}
+.pf .sz-main .sz-sec.tune-first{margin-top:20px!important;padding-top:0!important}
+.pf .rl-ev{margin-top:6px;padding-left:0}
+.pf .rl-ev li{position:relative;padding-left:14px}
+.pf .rl-ev li::before{content:"";position:absolute;left:3px;top:calc(var(--t-body-lh,18px) / 2 - 1.5px);width:3px;height:3px;border-radius:50%;background:currentColor}
+/* the bio: three lines and an ellipsis, no half line */
+.pf-head .rl-bio.clamp:not(.open){max-height:none!important;-webkit-mask-image:none!important;mask-image:none!important}
+.pf-head .rl-bio.clamp:not(.open) .rl-bio-in{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.pf-head .rl-bio.clamp:not(.open) p+p{margin-top:0!important}
+.pf .sz-t,.pf .sz-t h3,.pf .sz-ct{overflow:visible}
+/* the popup's tools: plain words like the page */
+.pf-pop .p9-chip,.pz-scrim .p9-chip{height:auto;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+.pz-scrim .p9-chips{gap:8px 16px}
