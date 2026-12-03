@@ -1,0 +1,204 @@
+/* pf84 (v84, max26): the portfolio back inside the job portal, which the founders liked (max25), carrying everything
+   since: the shell flows with the page (the kit's own shell scrolls inside a box, which would break the sticky tabs and
+   the edit view), the profile is a white card under a banner that is the level badge's extension, the section tabs are
+   solid with a grey line and a bold current tab, tools at 12 with small marks, one recommendation at a time with the
+   next peeking in, and Getting started beside the portfolio. */
+body.rv.pf{--c-page:#fff}
+.pf-app{height:auto;min-height:100dvh;overflow:visible}
+.pf-app .zj-sheet{height:auto;overflow:visible}
+.pf-app .zj-body{overflow:visible;padding:8px 32px 96px}
+.pf-top{position:sticky;top:0;z-index:30;background:var(--zj-sheet,#fff);border-radius:var(--zj-r-sheet,28px) var(--zj-r-sheet,28px) 0 0}
+body.edit .pf-top{display:none}
+.pf-grid{grid-template-columns:minmax(0,var(--s-col,780px)) 340px;gap:48px}
+.pf-grid.pf-solo{grid-template-columns:minmax(0,var(--s-col,780px))}
+.pf-side{top:76px}
+body.edit .pf-side{top:72px}
+
+/* ---------- the profile card ---------- */
+.pf-head{overflow:visible}
+.pf-band{position:relative;height:148px;overflow:hidden;border-radius:var(--zj-r-card,20px) var(--zj-r-card,20px) 0 0;background:linear-gradient(90deg,color-mix(in srgb,var(--bc) 22%,#fff) 0%,color-mix(in srgb,var(--bc) 70%,var(--bb)) 32%,var(--bb) 64%,var(--ba) 100%)}
+/* a fine grain keeps the fade from banding */
+.pf-band::after{content:"";position:absolute;inset:0;opacity:.14;mix-blend-mode:overlay;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* the rank: the badge big on the darkest part, its number beside it */
+.pf-rank{position:absolute;right:28px;top:50%;z-index:1;display:flex;align-items:center;gap:14px;transform:translateY(-50%)}
+.pf-rank img{display:block;width:104px;height:104px;filter:drop-shadow(0 10px 16px rgba(0,0,0,.45))}
+.pf-rank span{display:flex;flex-direction:column;align-items:flex-start;order:-1;color:#fff}
+.pf-rank em{font-style:normal;font-size:12px;line-height:16px;color:rgba(255,255,255,.72)}
+.pf-rank b{font-weight:500;font-size:40px;line-height:44px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.pf-hb{padding:0 28px 28px}
+.pf-row1{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-top:-58px}
+.pf-head .av{border-radius:50%;background:#fff;box-shadow:0 0 0 4px #fff}
+.pf-head .av-play{box-shadow:0 0 0 3px #fff}
+.pf-oacts{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.pf-oacts .zj-sec,.pf-oacts .zj-key{gap:6px}
+.pf-row2{grid-template-columns:minmax(0,1fr) 232px;gap:32px;margin-top:16px}
+.pf-tag{margin:4px 0 0}
+.pf-tag[hidden]{display:none}
+.pf-head .pf-loc{margin-top:6px}
+.pf-head .pf-links{margin-top:16px}
+.pf-head .pf-links a{color:var(--c-ink)!important}
+@media (hover:hover){.pf-head .pf-links a:hover{color:var(--c-ink2)!important}}
+.pf-head .pf-links .rv-lm{filter:none!important;opacity:1!important}
+.pf-head .pf-links svg{color:var(--c-ink2)!important}
+.pf-head .pf-sep{background:var(--c-rule)!important}
+.pf-head .rl-readmore{color:var(--c-ink2)!important}
+@media (hover:hover){.pf-head .rl-readmore:hover{color:var(--c-ink)!important}}
+.pf-vt-l{color:var(--c-ink3)}
+.pf-vt-t{color:var(--c-ink)}
+.pf-feat{gap:6px}
+/* in the edit view the profile has its own Edit profile, so the edit view's copy stays out of the way */
+.pf-head .ed-hb{display:none!important}
+.ed-share{position:fixed;z-index:1700;padding:16px;border-radius:16px;background:#fff;box-shadow:var(--zj-sh-pop,0 0 0 1px rgba(19,20,23,.08),0 28px 56px -18px rgba(19,20,23,.42));color:var(--zj-ink2,#4e525c);font:400 12px/18px var(--zj-font,Inter,system-ui,sans-serif);letter-spacing:-.006em;transform-origin:top right;animation:ed-drop .18s var(--zj-e,ease)}
+.ed-share[hidden]{display:none}
+.ed-shh{display:flex;align-items:center;justify-content:space-between;margin:-4px -6px 6px 0}
+.ed-shh b{font-weight:500;font-size:14px;line-height:20px;color:var(--zj-ink,#131417)}
+.ed-shp{margin:0 0 14px}
+.ed-shl{display:flex;align-items:center;margin-top:6px;border-radius:10px;box-shadow:inset 0 0 0 1px rgba(19,20,23,.16)}
+.ed-shl:focus-within{box-shadow:inset 0 0 0 2px #131417}
+.ed-shl.bad{box-shadow:inset 0 0 0 1.5px #c4271b}
+.ed-shl span{flex:none;padding-left:12px;color:var(--zj-ink3,#6a6f7a);white-space:nowrap}
+.ed-shl .ed-in{flex:1;min-width:0;padding-left:0;box-shadow:none!important;background:none}
+.ed-share .ed-err{margin-top:6px}
+.ed-sha{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.ed-sha .zj-sec{gap:6px;text-decoration:none}
+
+/* ---------- the section tabs: solid, a grey line, the current one bold ---------- */
+.pf .sz-main .sz-tabs{top:60px!important;margin:24px 0 0;padding:0;gap:4px;background:#fff!important;box-shadow:inset 0 -1px 0 var(--c-rule)}
+body.edit.pf .sz-main .sz-tabs{top:56px!important}
+.pf .sz-tabs button{height:44px;padding:0 12px;border-radius:0;background:none!important;color:var(--c-ink2)}
+.pf .sz-tabs button[aria-current="true"]{background:none!important;color:var(--c-ink);font-weight:500!important}
+
+/* ---------- tools: 12, the same as every chip, with small marks ---------- */
+.rv .sz-main .rv-tl .sz-pill img,.rv .sz-main .rv-tl .sz-pill .lg{width:14px!important;height:14px!important}
+.rv .sz-main .rv-tl .sz-pill{gap:8px;line-height:18px}
+.rv .sz-main .sz-tools.rv-tl{--tlg:14px}
+.rv .sz-main .sz-tools.rv-tl:not(.open){max-height:calc(36px + var(--tlg))}
+
+/* ---------- recommendations: one at a time, the next one peeking in ---------- */
+.rv .rl-car-vp{grid-auto-columns:calc(80% - 7px)!important;gap:14px}
+.rv .rl-car .rl-rq{padding:20px 22px}
+.rv .rl-rq blockquote{-webkit-line-clamp:5}
+
+/* ---------- Getting started ---------- */
+.gs{padding:20px;border-radius:var(--zj-r-card,20px);background:#fff;box-shadow:inset 0 0 0 1px var(--c-hair,#e7e7eb);color:var(--zj-ink2,#4e525c);font:400 12px/18px var(--zj-font,Inter,system-ui,sans-serif);letter-spacing:-.006em}
+.gs-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.gs-h h2{margin:0;font-weight:500;font-size:14px;line-height:20px;color:var(--zj-ink,#131417)}
+.gs-h span{color:var(--zj-ink3,#6a6f7a);font-variant-numeric:tabular-nums}
+.gs-bar{height:4px;margin:12px 0 8px;overflow:hidden;border-radius:2px;background:var(--zj-well2,#ededf0)}
+.gs-bar i{display:block;height:100%;border-radius:2px;background:var(--zj-ink,#131417);transition:width .4s var(--zj-out,ease)}
+.gs-l{margin:0;padding:0;list-style:none}
+.gs-i{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;padding:12px 8px;margin:0 -8px;border-radius:12px;transition:background-color .12s var(--zj-e,ease)}
+.gs-i+.gs-i{box-shadow:inset 0 1px 0 var(--zj-line,#e7e7eb)}
+@media (hover:hover){.gs-i:not(.done):hover{background:var(--zj-well,#f6f6f8);box-shadow:none}.gs-i:not(.done):hover+.gs-i{box-shadow:none}}
+.gs-i.sel{background:color-mix(in srgb,var(--c) 7%,#fff);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 40%,#fff)!important}
+.gs-ck{display:grid;place-items:center;width:18px;height:18px;margin-top:1px;padding:0;border:0;border-radius:6px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--zj-line2,#d4d5da);color:#fff;cursor:pointer;transition:box-shadow .12s var(--zj-e,ease),background-color .12s var(--zj-e,ease)}
+@media (hover:hover){.gs-ck:hover{box-shadow:inset 0 0 0 1.5px var(--zj-ink,#131417)}}
+.gs-ck:focus-visible{outline:2px solid var(--zj-ink,#131417);outline-offset:2px}
+.gs-ck[aria-checked="true"]{background:var(--zj-ink,#131417);box-shadow:none}
+.gs-b{min-width:0}
+.gs-t{display:block;width:100%;padding:0;border:0;background:none;color:var(--zj-ink,#131417);font:inherit;text-align:left;cursor:pointer}
+.gs-t:focus-visible{outline:2px solid var(--zj-ink,#131417);outline-offset:2px;border-radius:4px}
+.gs-i.done .gs-t{color:var(--zj-ink3,#6a6f7a);cursor:default}
+.gs-a{display:flex;align-items:center;gap:4px;margin-top:8px}
+.gs-a .zj-sec{height:28px;padding:0 10px;font-size:12px}
+.gs-skip{height:28px;padding:0 10px;border:0;border-radius:8px;background:none;color:var(--zj-ink3,#6a6f7a);font:inherit;cursor:pointer;transition:color .12s var(--zj-e,ease)}
+@media (hover:hover){.gs-skip:hover{color:var(--zj-ink,#131417)}}
+.gs-more{margin:8px 0 0 -10px;height:30px;padding:0 10px;border:0;border-radius:8px;background:none;color:var(--zj-ink3,#6a6f7a);font:inherit;cursor:pointer}
+@media (hover:hover){.gs-more:hover{color:var(--zj-ink,#131417)}}
+.gs-i.skipped .gs-t{color:var(--zj-ink3,#6a6f7a)}
+.gs-none{display:flex;align-items:center;gap:8px;margin:12px 0 0}
+.gs-none svg{color:var(--zj-good,#12733f)}
+
+/* ---------- the public view: the portfolio alone ---------- */
+.pf-ptop{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.pf-pon{color:var(--zj-ink2,#4e525c)}
+.pf-ptop .zj-sec{text-decoration:none}
+body.pub .tune-gear,body.pub .tune-panel{display:none!important}
+
+/* ---------- smaller screens ---------- */
+@media (max-width:1100px){.pf-grid{grid-template-columns:minmax(0,1fr)!important;max-width:780px;gap:28px}.pf-side{position:static;order:-1}}
+@media (max-width:900px){.pf-top .zj-tabs{display:none}.pf-top{grid-template-columns:auto 1fr auto}}
+@media (max-width:700px){
+  .pf-app .zj-stage{padding:0}
+  .pf-app .zj-sheet{border-radius:0;box-shadow:none}
+  .pf-top{border-radius:0;padding:0 16px}
+  .pf-app .zj-body{padding:8px 16px 96px}
+  .pf-band{height:120px}
+  .pf-rank{right:16px}
+  .pf-rank img{width:76px;height:76px}
+  .pf-rank b{font-size:32px;line-height:36px}
+  .pf-hb{padding:0 16px 20px}
+  .pf-row1{margin-top:-48px;flex-wrap:wrap}
+  .pf-oacts{margin-left:auto}
+  .pf-row2{grid-template-columns:minmax(0,1fr)!important;gap:20px}
+  .rv .rl-car-vp{grid-auto-columns:calc(88% - 7px)!important}
+  .pf .sz-main .sz-tabs{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}
+}
+/* the number sits on the darkest part, right of the badge, in the badge's own light */
+.pf-band{background:linear-gradient(90deg,color-mix(in srgb,var(--bc) 22%,#fff) 0%,color-mix(in srgb,var(--bc) 70%,var(--bb)) 30%,var(--bb) 56%,var(--ba) 80%,var(--ba) 100%)}
+.pf-rank span{order:0}
+.pf-rank b{color:#fff}
+/* Skills stays hidden, also in the edit view */
+body.edit .sz-main>.sz-sec.ed-skip{display:none!important}
+/* Edit profile's preview: a small copy of the card */
+.ed-pvc{overflow:hidden;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1px var(--zj-line,#e7e7eb)}
+.ed-pvband{position:relative;display:flex;align-items:center;justify-content:flex-end;gap:8px;height:64px;padding:0 14px;background:linear-gradient(90deg,color-mix(in srgb,var(--bc) 22%,#fff) 0%,color-mix(in srgb,var(--bc) 70%,var(--bb)) 30%,var(--bb) 56%,var(--ba) 80%,var(--ba) 100%)}
+.ed-pvband img{width:44px;height:44px}
+.ed-pvband b{color:#fff!important;font-weight:500;font-size:20px;line-height:24px}
+.ed-pvcb{display:flex;flex-direction:column;gap:2px;padding:0 16px 16px}
+.ed-pva2{display:block;width:56px;height:56px;margin:-28px 0 8px;overflow:hidden;border-radius:50%;background:var(--zj-well2,#ededf0);box-shadow:0 0 0 3px #fff}
+.ed-pva2 img{display:block;width:100%;height:100%;object-fit:cover}
+.ed-pvn{font-weight:500!important;font-size:14px;line-height:20px;color:var(--zj-ink,#131417)!important}
+.ed-pvt{font-size:12px;line-height:18px;color:var(--zj-ink,#131417)}
+.ed-pvl2{font-size:12px;line-height:16px;color:var(--zj-ink3,#6a6f7a)}
+.ed-pvcb p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin:8px 0 0;font-size:12px;line-height:18px;color:var(--zj-ink2,#4e525c)}
+.ed-pvcb .pf-links{margin-top:10px;font-size:12px}
+.ed-pvcb .pf-links a{color:var(--zj-ink,#131417)!important}
+.ed-pvcb .pf-links .rv-lm{filter:none!important}
+.ed-pvf{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:12px;line-height:16px;color:var(--zj-ink,#131417)}
+.ed-pvf img{flex:none;width:56px;height:32px;object-fit:cover;object-position:top;border-radius:6px;box-shadow:0 0 0 1px var(--zj-line,#e7e7eb)}
+.ed-pvf span{display:flex;flex-direction:column;min-width:0}
+.ed-pvf em{font-style:normal;color:var(--zj-ink3,#6a6f7a)}
+.ed-pva2{position:relative;z-index:1}
+/* a picture made of a number (the examples): white on its dark tile */
+.pf .sz-main .rl-num:not(.rl-zero) b,.pf .sz-main .rl-num:not(.rl-zero) span{color:#fff!important}
+/* phones and tablets: the list sits above the portfolio, so it shows three and the rest on request */
+.gs-all{display:none}
+@media (max-width:1100px){
+  .gs:not(.all) .gs-l>.gs-i:nth-child(n+4){display:none}
+  .gs:not(.all) .gs-more{display:none}
+  .gs-all{display:inline-flex;margin:8px 0 0 -10px;height:30px;padding:0 10px;border:0;border-radius:8px;background:none;color:var(--zj-ink2,#4e525c);font:inherit;cursor:pointer}
+  .gs-l:has(.gs-i:nth-child(4))~.gs-all{display:inline-flex}
+}
+.pf .sz-main .rl-num:not(.rl-zero) span{color:rgba(255,255,255,.72)!important}
+/* the banner, shorter */
+.pf-band{height:112px}
+.pf-rank{gap:12px;right:24px}
+.pf-rank img{width:80px;height:80px}
+.pf-rank b{font-size:32px;line-height:36px}
+.pf-row1{margin-top:-56px}
+.ed-pvband{height:52px}
+@media (max-width:700px){.pf-band{height:96px}.pf-rank img{width:64px;height:64px}.pf-rank b{font-size:28px;line-height:32px}.pf-row1{margin-top:-46px}}
+/* the cover: what the card shows, and one way to use your own image */
+.ed-cov2{display:grid;grid-template-columns:128px minmax(0,1fr);gap:16px;align-items:center}
+.ed-cov2i{position:relative;display:grid;place-items:center;aspect-ratio:16/9;overflow:hidden;border-radius:10px;background:var(--zj-well,#f6f6f8);color:var(--zj-ink4,#a6a9b2)}
+.ed-cov2i::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(19,20,23,.12);pointer-events:none}
+.ed-cov2i img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+.ed-cov2t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ed-cov2t b{font-weight:500;color:var(--zj-ink,#131417)}
+.ed-cov2t span{color:var(--zj-ink3,#6a6f7a)}
+.ed-cov2t .ed-acts{margin-top:8px;gap:8px}
+.ed-cov2t .zj-sec{gap:6px}
+/* the featured project: a plain list to pick from */
+.ed-fl{display:flex;flex-direction:column;margin-top:4px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--zj-line,#e7e7eb);overflow:hidden}
+.ed-flr{display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:44px;padding:0 14px;border:0;background:#fff;color:var(--zj-ink,#131417);font:inherit;text-align:left;cursor:pointer;transition:background-color .12s var(--zj-e,ease)}
+.ed-flr+.ed-flr{box-shadow:inset 0 1px 0 var(--zj-line,#e7e7eb)}
+@media (hover:hover){.ed-flr:hover{background:var(--zj-well,#f6f6f8)}}
+.ed-flr:focus-visible{outline:2px solid var(--zj-ink,#131417);outline-offset:-2px}
+.ed-flr span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ed-flr em{font-style:normal;color:var(--zj-ink3,#6a6f7a);white-space:nowrap}
+.ed-rad{width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--zj-line2,#d4d5da);transition:box-shadow .12s var(--zj-e,ease)}
+.ed-flr[aria-checked="true"] .ed-rad{box-shadow:inset 0 0 0 5px var(--zj-ink,#131417)}
+.ed-flr[aria-checked="true"] span{font-weight:500}
+.ed-flnone span{color:var(--zj-ink2,#4e525c)}
+@media (max-width:600px){.ed-cov2{grid-template-columns:96px minmax(0,1fr)}.ed-flr em{display:none}}
