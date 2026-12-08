@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>For the Zero team</title>
+<!-- build b2 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Geist:wght@400;500&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root { --s: 1; --felt: #183d2c; --paper: #fbfbf8; --ink: #1f1d1a; --shadow: rgba(4, 22, 14, .42); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--felt); }
+  html.shut { overflow: hidden; }
+  body { font-family: Geist, system-ui, sans-serif; color: var(--ink); overflow-x: hidden; }
+  #felt, #air, #light { position: fixed; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+  #felt { z-index: 0; }
+  #air { z-index: 3; }
+  #light { z-index: 4; mix-blend-mode: multiply; }
+  #track { position: relative; width: 1px; pointer-events: none; }
+  #world { position: fixed; left: 0; top: 0; width: 100%; z-index: 1; will-change: transform; pointer-events: none; }
+  #world > * { pointer-events: auto; }
+
+  .paper { background-color: var(--paper);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+  /* notes: a sheet of paper, written on in felt pen a line at a time */
+  .note { position: absolute; left: 50%; width: min(calc(600px * var(--s)), 84vw); padding: calc(44px * var(--s)) calc(48px * var(--s)) calc(48px * var(--s));
+    border-radius: 3px; rotate: var(--r, 0deg); translate: -50% -50%; transform-origin: 50% 50%;
+    box-shadow: 0 1px 1px var(--shadow), 0 2px 4px rgba(4, 22, 14, .25), 0 22px 44px -10px var(--shadow); }
+  .note p { font: 400 calc(37px * var(--s))/1.18 'Nanum Pen Script', cursive; color: #22201c; letter-spacing: .005em; }
+  .note p + p { margin-top: 4px; }
+  .note p.gap { margin-top: 22px; }
+  .note p.big { font-size: calc(56px * var(--s)); line-height: 1.05; }
+  .note p.sig { font-size: calc(46px * var(--s)); margin-top: 26px; }
+  .note .ln { display: inline-block; clip-path: inset(-20% 100% -20% -2%); }
+  .note .ln.on { clip-path: inset(-20% -2% -20% -2%); transition: clip-path var(--t, 1s) linear; }
+
+  /* the envelope: back, the pocket in front, and a flap that opens on its top hinge */
+  .env { position: absolute; left: 50%; width: min(calc(680px * var(--s)), 90vw); aspect-ratio: 1.62; translate: -50% -50%; rotate: var(--r, -1.5deg);
+    perspective: 1600px; z-index: 0; }
+  .env .back { position: absolute; inset: 0; border-radius: 4px; background-color: #ecebe5;
+    box-shadow: 0 1px 1px var(--shadow), 0 3px 6px rgba(4, 22, 14, .25), 0 30px 60px -14px var(--shadow); }
+  .env .front { position: absolute; inset: 0; border-radius: 0 0 4px 4px; z-index: 3;
+    clip-path: polygon(0 18%, 50% 58%, 100% 18%, 100% 100%, 0 100%); }
+  .env .front::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,.035)); }
+  .env .flap { position: absolute; left: 0; right: 0; top: 0; height: 62%; z-index: 4; transform-origin: 50% 0; transform-style: preserve-3d;
+    clip-path: polygon(0 0, 100% 0, 50% 100%); transition: transform .75s cubic-bezier(.3, .6, .2, 1); }
+  .env .flap::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.02), rgba(0,0,0,.07)); }
+  .env.open .flap { transform: rotateX(178deg); }
+  .env.open .flap.behind { z-index: 1; }
+  .env .to { position: absolute; left: 12%; bottom: 16%; z-index: 5; font: 400 calc(52px * var(--s))/1 'Nanum Pen Script', cursive; color: #22201c; rotate: -2deg; }
+  .env .from { position: absolute; right: 10%; bottom: 10%; z-index: 5; font: 400 calc(30px * var(--s))/1 'Nanum Pen Script', cursive; color: #4a463f; }
+  .env .seal { position: absolute; left: 50%; top: 58%; z-index: 6; width: calc(64px * var(--s)); height: calc(64px * var(--s)); translate: -50% -50%;
+    border-radius: 50%; background: radial-gradient(circle at 36% 30%, #2f8a5d, #1c5e3e 62%, #154a31);
+    box-shadow: inset 0 1px 1px rgba(255,255,255,.35), inset 0 -2px 3px rgba(0,0,0,.25), 0 2px 3px rgba(4,22,14,.35);
+    display: grid; place-items: center; font: 400 calc(40px * var(--s))/1 'Nanum Pen Script', cursive; color: #f2f5ee; transition: scale .5s cubic-bezier(.2,1.4,.4,1); }
+  .env.open .seal { scale: 0; }
+  .env .inner { position: absolute; inset: 0; z-index: 2; }
+  .env.closed:hover { cursor: pointer; }
+
+  /* a print: paper border, drawn first in pen, then coloured. It lands like a sticker and stays where you put it */
+  .print { position: absolute; padding: 12px 12px 46px; border-radius: 2px; rotate: var(--r, 0deg); visibility: hidden; touch-action: none; cursor: grab;
+    --lift: 0; transition: translate .35s cubic-bezier(.2, 1.4, .4, 1), scale .35s cubic-bezier(.2, 1.4, .4, 1), box-shadow .35s ease;
+    box-shadow: 0 1px 1px var(--shadow), 0 3px 6px rgba(4, 22, 14, .22), 0 16px 30px -8px var(--shadow); }
+  .print.in { visibility: visible; }
+  .print canvas { display: block; width: 100%; height: auto; background: #fff; pointer-events: none; }
+  .print .cap { position: absolute; left: 14px; right: 14px; bottom: 7px; font: 400 calc(27px * var(--s))/1 'Nanum Pen Script', cursive; color: #2a2723;
+    white-space: nowrap; overflow: hidden; pointer-events: none; }
+  .print .cap span { display: inline-block; clip-path: inset(-30% 100% -30% -2%); }
+  .print .cap span.on { clip-path: inset(-30% -2% -30% -2%); transition: clip-path .9s linear; }
+  /* the corner that never quite stuck down */
+  .print .peel { position: absolute; right: 0; bottom: 0; width: 26px; height: 26px; pointer-events: none;
+    background: linear-gradient(135deg, rgba(0,0,0,0) 50%, #e4e2da 50%, #f6f5f1 78%);
+    box-shadow: -2px -2px 4px -1px rgba(4,22,14,.18); clip-path: polygon(100% 0, 100% 100%, 0 100%); transition: width .3s ease, height .3s ease; }
+  .print .peel::before { content: ''; position: absolute; inset: 0; background: var(--felt); clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+  .print .peel::after { content: ''; position: absolute; inset: 0; background: linear-gradient(315deg, #f7f6f2 0%, #dddbd2 100%); clip-path: polygon(0 100%, 100% 0, 0 0); }
+  @media (hover: hover) {
+    .print.in:hover { translate: 0 -4px; scale: 1.025; box-shadow: 0 2px 2px var(--shadow), 0 8px 14px rgba(4, 22, 14, .2), 0 30px 46px -10px var(--shadow); }
+    .print.in:hover .peel { width: 34px; height: 34px; }
+  }
+  .print.drag { cursor: grabbing; transition: none; scale: 1.05; z-index: 9; box-shadow: 0 4px 4px rgba(4,22,14,.25), 0 18px 26px rgba(4, 22, 14, .22), 0 46px 70px -12px var(--shadow) !important; }
+  .tape { position: absolute; width: 96px; height: 30px; left: 50%; top: -14px; translate: -50% 0; rotate: var(--tr, -3deg); pointer-events: none;
+    background: rgba(236, 233, 224, .84); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
+
+  /* the last drawing: you colour it back in */
+  #colour { position: absolute; left: 50%; translate: -50% 0; width: min(calc(980px * var(--s)), 90vw); }
+  #colour .print { position: relative; visibility: visible; padding: 14px 14px 58px; cursor: default; }
+  #colour .print:hover { translate: none; scale: none; }
+  #colour .print .peel { display: none; }
+  #colour canvas { cursor: none; touch-action: none; pointer-events: auto; }
+  #colour .cap { bottom: 12px; font-size: calc(32px * var(--s)); }
+  #brush { position: fixed; left: 0; top: 0; z-index: 6; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%;
+    border: 1.5px solid #1f1d1a; pointer-events: none; scale: 0; transition: scale .25s cubic-bezier(.2, 1.4, .4, 1); }
+  #brush.on { scale: 1; }
+  .keys { position: absolute; right: 14px; bottom: 12px; display: flex; gap: 8px; }
+  .keys button { height: 34px; padding: 0 14px; border: 1px solid #1f1d1a; border-radius: 999px; background: var(--paper); color: #1f1d1a;
+    font: 500 13px/1 Geist, system-ui, sans-serif; cursor: pointer; transition: background .2s ease, transform .2s cubic-bezier(.2, 1.4, .4, 1); }
+  .keys button:hover { background: #efeee9; transform: translateY(-1px); }
+  .keys button:active { transform: translateY(0) scale(.97); }
+  .keys button.solid { background: #1f1d1a; color: var(--paper); }
+  .keys button.solid:hover { background: #33302b; }
+
+  #stamp { position: fixed; right: 14px; top: 12px; z-index: 7; font: 500 11px/1 'Geist Mono', monospace; text-transform: uppercase; letter-spacing: .06em;
+    color: rgba(240, 245, 240, .7); border: 1px solid rgba(240, 245, 240, .28); border-radius: 999px; padding: 6px 10px; }
+  #nudge { position: fixed; left: 50%; bottom: 18px; z-index: 7; translate: -50% 0; font: 400 30px/1 'Nanum Pen Script', cursive; color: rgba(244, 246, 240, .88);
+    transition: translate .6s cubic-bezier(.2, 1, .3, 1); pointer-events: none; }
+  #nudge.off { translate: -50% 70px; }
+
+  @media (max-width: 820px) {
+    .note { padding: 30px 26px 32px; }
+    .note p { font-size: 30px; }
+    .note p.big { font-size: 42px; }
+    .env .to { font-size: 38px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .note .ln, .print .cap span { clip-path: none !important; }
+  }
+</style>
+</head>
+<body>
+<canvas id="felt" aria-hidden="true"></canvas>
+<div id="track"></div>
+<div id="world"></div>
+<canvas id="air" aria-hidden="true"></canvas>
+<canvas id="light" aria-hidden="true"></canvas>
+<div id="brush"></div>
+<div id="nudge">open it</div>
+<div id="stamp">b2</div>
+
+<script>
+/* ------------------------------------------------------------------
+   Content. Scene 0 sits inside the envelope. Prints land around each note.
+   x and y are fractions of the screen inside the scene.
+------------------------------------------------------------------- */
+const SCENES = [
+  { note: [['Hey team,'], ['When I joined Zero,', 'gap'], ['I thought I was here'], ['to design screens.']], r: -1.2,
+    prints: [ { img: 'sanjay', cap: 'me', x: .70, y: .14, w: .17, r: 5, tape: true },
+              { img: 'whyzero', cap: 'Why Zero. FWA of the Month.', x: .06, y: .56, w: .24, r: -4 } ] },
+  { note: [['Then it was the onboarding.'], ['The world map.'], ['Levels and the coach.'], ['The workspace, 36 builds of it.', 'gap'], ['The website, 229 versions of it.']], r: .8,
+    prints: [ { img: 'world', cap: 'Zero World', x: .68, y: .6, w: .27, r: 3 } ] },
+  { note: [['Somewhere in there', 'big'], ['it stopped being', 'big'], ['a job.', 'big']], r: -.6,
+    prints: [ { img: 'navid', cap: 'Navid', x: .07, y: .12, w: .17, r: -5, tape: true } ] },
+  { note: [['Navid, thank you for handing'], ['a designer the whole product.']], r: 1.1,
+    prints: [ { img: 'poster', cap: 'the visionary', x: .72, y: .18, w: .17, r: 4 } ] },
+  { note: [['To everyone who opened'], ['one more build and said "almost":'], ['you made me better than I was', 'gap'], ['when I walked in.']], r: -.9, prints: [] },
+];
+const FINALE = { img: 'world', cap: 'Colour it back in' };
+const LAST = { note: [["I'll miss this team more than the work."], ["And I'll miss the work a lot."], ['Sanjay', 'sig']], r: .5 };
+
+/* ------------------------------------------------------------------ */
+const $ = (s, el = document) => el.querySelector(s);
+const world = $('#world'), track = $('#track'), nudge = $('#nudge');
+let VW = innerWidth, VH = innerHeight, DPR = Math.min(2, devicePixelRatio || 1), SC = 1;
+let cur = scrollY, tgt = scrollY;
+const items = [];
+const T = () => performance.now() / 1000;
+
+function makeNote(sc, top, parent = world) {
+  const n = document.createElement('div');
+  n.className = 'note paper'; n.style.setProperty('--r', sc.r + 'deg'); n.style.top = top + 'px';
+  for (const [text, cls] of sc.note) {
+    const p = document.createElement('p'); if (cls) p.className = cls;
+    const s = document.createElement('span'); s.className = 'ln'; s.textContent = text;
+    s.style.setProperty('--t', Math.max(.45, text.length * .045) + 's');
+    p.appendChild(s); n.appendChild(p);
+  }
+  parent.appendChild(n); return n;
+}
+function writeLines(n) {
+  let delay = 0;
+  for (const l of n.querySelectorAll('.ln')) {
+    const t = parseFloat(l.style.getPropertyValue('--t'));
+    setTimeout(() => l.classList.add('on'), delay * 1000); delay += t + .12;
+  }
+  return delay;
+}
+
+/* ---------- the envelope ---------- */
+function makeEnvelope(top, to, from, sealed = true) {
+  const e = document.createElement('div');
+  e.className = 'env ' + (sealed ? 'closed' : 'open'); e.style.top = top + 'px';
+  e.innerHTML = `<div class="back paper"></div><div class="inner"></div><div class="front paper"></div><div class="flap paper"></div>
+    <div class="to">${to}</div><div class="from">${from}</div><div class="seal">s</div>`;
+  world.appendChild(e); return e;
+}
+
+let opened = false, firstNote, env;
+function openEnvelope() {
+  if (opened) return; opened = true;
+  nudge.classList.add('off');
+  env.classList.remove('closed'); env.classList.add('open');
+  setTimeout(() => $('.flap', env).classList.add('behind'), 380);
+  const eh = env.offsetHeight;
+  // the note was tucked inside; it rises out of the pocket, then the envelope slides off the table
+  setTimeout(() => {
+    firstNote.animate([{ translate: `-50% calc(-50% + ${eh * .16}px)` }, { translate: `-50% calc(-50% - ${eh * .62}px)` }],
+      { duration: 820, easing: 'cubic-bezier(.3, .7, .25, 1)', fill: 'forwards' });
+  }, 520);
+  setTimeout(() => {
+    firstNote.style.zIndex = 2; firstNote.style.top = VH * .5 + 'px'; firstNote.style.width = ''; world.appendChild(firstNote);
+    env.animate([{ translate: '-50% -50%', rotate: '-1.5deg' }, { translate: `-50% calc(-50% + ${VH * .95}px)`, rotate: '7deg' }],
+      { duration: 900, easing: 'cubic-bezier(.55, 0, .7, .4)', fill: 'forwards' });
+    firstNote.animate([{ translate: `-50% calc(-50% - ${eh * .62}px)` }, { translate: '-50% -50%' }],
+      { duration: 1100, easing: 'cubic-bezier(.2, .9, .25, 1.02)', fill: 'forwards' });
+    setTimeout(() => bump(VW / 2, VH * .5 + cur, 1.2), 900);
+  }, 1450);
+  setTimeout(() => { env.remove(); document.documentElement.classList.remove('shut'); writeLines(firstNote); fire(0); }, 2600);
+  setTimeout(() => { nudge.textContent = 'scroll, slowly'; nudge.classList.remove('off'); }, 5200);
+}
+
+/* ---------- prints ---------- */
+const cache = {};
+function loadAsset(name) {
+  if (cache[name]) return cache[name];
+  const img = src => new Promise(r => { const i = new Image(); i.decoding = 'async'; i.onload = () => r(i); i.src = src; });
+  return cache[name] = Promise.all([img(`m/${name}.jpg`), img(`m/${name}-ink.png`), fetch(`m/${name}.json`).then(r => r.json())])
+    .then(([photo, ink, data]) => ({ photo, ink, data }));
+}
+function makePrint(p, sceneTop, scene) {
+  const el = document.createElement('div');
+  el.className = 'print paper'; el.style.setProperty('--r', p.r + 'deg');
+  const wpx = Math.max(170, Math.min(420 * SC, VW * p.w));
+  el.style.width = wpx + 'px'; el.style.left = (VW * p.x) + 'px'; el.style.top = (sceneTop + VH * p.y) + 'px';
+  const c = document.createElement('canvas'); el.appendChild(c);
+  const cap = document.createElement('div'); cap.className = 'cap'; cap.innerHTML = `<span>${p.cap}</span>`; el.appendChild(cap);
+  if (p.tape) { const t = document.createElement('div'); t.className = 'tape'; t.style.setProperty('--tr', (p.r > 0 ? -6 : 5) + 'deg'); el.appendChild(t); }
+  else { const pe = document.createElement('div'); pe.className = 'peel'; el.appendChild(pe); }
+  world.appendChild(el);
+  loadAsset(p.img).then(a => { const ar = a.data.h / a.data.w; const cw = wpx - 24; c.width = Math.round(cw * DPR); c.height = Math.round(cw * ar * DPR); c.style.height = cw * ar + 'px';
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); });
+  draggable(el);
+  items.push({ y: sceneTop + VH * p.y - VH * .2, scene, fn: () => toss(el, p, c, cap) });
+}
+function toss(el, p, c, cap) {
+  el.classList.add('in');
+  const fromLeft = p.x < .5;
+  const dx = (fromLeft ? -1 : 1) * (VW * .55), spin = (fromLeft ? -1 : 1) * (18 + Math.random() * 10);
+  // thrown onto the table: it flies in high (big soft shadow), skids, then presses flat like a sticker
+  el.animate([
+    { transform: `translate(${dx}px, ${-VH * .1}px) rotate(${spin}deg) scale(1.12)`, boxShadow: '0 40px 70px -6px rgba(4,22,14,.38)' },
+    { transform: `translate(${-dx * .02}px, 3px) rotate(${-spin * .05}deg) scale(1.01)`, boxShadow: '0 4px 8px rgba(4,22,14,.3)', offset: .7 },
+    { transform: 'translate(0,0) rotate(0deg) scale(.985)', offset: .86 },
+    { transform: 'translate(0,0) rotate(0deg) scale(1)' }
+  ], { duration: 1150, easing: 'cubic-bezier(.16, .84, .3, 1)' });
+  setTimeout(() => { const r = el.getBoundingClientRect(); bump(r.left + r.width / 2, r.top + r.height / 2 + cur, 1.3); }, 800);
+  loadAsset(p.img).then(a => setTimeout(() => draw(c, a, () => cap.firstChild.classList.add('on')), 950));
+}
+function draggable(el) {
+  let sx, sy, ox, oy, lx, vx = 0, on = false;
+  el.addEventListener('pointerdown', e => {
+    if (!el.classList.contains('in')) return;
+    on = true; el.setPointerCapture(e.pointerId); el.classList.add('drag');
+    sx = e.clientX; sy = e.clientY; ox = parseFloat(el.style.left); oy = parseFloat(el.style.top); lx = e.clientX;
+  });
+  el.addEventListener('pointermove', e => {
+    if (!on) return;
+    vx = vx * .7 + (e.clientX - lx) * .3; lx = e.clientX;
+    el.style.left = ox + e.clientX - sx + 'px'; el.style.top = oy + e.clientY - sy + 'px';
+    el.style.transform = `rotate(${Math.max(-10, Math.min(10, vx * .6))}deg)`;
+  });
+  const up = () => {
+    if (!on) return; on = false; el.classList.remove('drag'); el.style.transform = '';
+    const r = el.getBoundingClientRect(); bump(r.left + r.width / 2, r.top + r.height / 2 + cur, 1);
+    el.animate([{ scale: '1.03' }, { scale: '.985' }, { scale: '1' }], { duration: 260, easing: 'ease-out' });
+  };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+}
+
+/* pen first: ink shows only where the pen has passed. Then a soft brush colours the photo in under the lines. */
+function draw(c, a, done, colour = true) {
+  const g = c.getContext('2d'), W = c.width, H = c.height, s = W / a.data.w;
+  const pen = new OffscreenCanvas(W, H), pg = pen.getContext('2d');
+  const inkL = new OffscreenCanvas(W, H), ig = inkL.getContext('2d');
+  const col = new OffscreenCanvas(W, H), cg = col.getContext('2d');
+  pg.lineCap = pg.lineJoin = 'round'; pg.strokeStyle = '#000';
+  const paths = a.data.paths;
+  let total = 0; paths.forEach(q => { for (let i = 2; i < q.length; i += 2) total += Math.hypot(q[i] - q[i - 2], q[i + 1] - q[i - 1]); });
+  const penMs = Math.min(3400, 1400 + total * .35), colMs = 1700;
+  const strokes = []; const bw = Math.max(W, H) * .16;
+  for (let y = -H * .2, k = 0; y < H * 1.25; y += bw * .55, k++) strokes.push(k % 2 ? [W * 1.05, y, -W * .05, y + H * .22] : [-W * .05, y, W * 1.05, y + H * .22]);
+  const t0 = performance.now();
+  let pi = 0, pj = 2, drawn = 0, doneN = 0;
+  function frame(now) {
+    const tp = Math.min(1, (now - t0) / penMs);
+    const target = total * (1 - Math.pow(1 - tp, 1.6));
+    pg.save(); pg.scale(s, s); pg.lineWidth = 7;
+    while (drawn < target && pi < paths.length) {
+      const q = paths[pi];
+      if (pj >= q.length) { pi++; pj = 2; continue; }
+      pg.beginPath(); pg.moveTo(q[pj - 2], q[pj - 1]); pg.lineTo(q[pj], q[pj + 1]); pg.stroke();
+      drawn += Math.hypot(q[pj] - q[pj - 2], q[pj + 1] - q[pj - 1]); pj += 2;
+    }
+    pg.restore();
+    const tc = colour ? Math.max(0, Math.min(1, (now - t0 - penMs * .82) / colMs)) : 0;
+    if (tc > 0) {
+      cg.save(); cg.lineCap = 'round'; cg.lineWidth = bw; cg.strokeStyle = '#000'; cg.filter = `blur(${bw * .12}px)`;
+      const n = strokes.length * tc;
+      while (doneN < n) {
+        const i = Math.floor(doneN), a0 = doneN - i, a1 = Math.min(1, n - i), st = strokes[i];
+        if (!st) break;
+        const [x1, y1, x2, y2] = st;
+        cg.beginPath(); cg.moveTo(x1 + (x2 - x1) * a0, y1 + (y2 - y1) * a0); cg.lineTo(x1 + (x2 - x1) * a1, y1 + (y2 - y1) * a1); cg.stroke();
+        doneN = i + a1; if (a1 < 1) break;
+      }
+      cg.restore();
+    }
+    g.globalCompositeOperation = 'source-over'; g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+    if (tc > 0) g.drawImage(composite(W, H, col, a.photo), 0, 0);
+    ig.globalCompositeOperation = 'source-over'; ig.clearRect(0, 0, W, H); ig.drawImage(pen, 0, 0);
+    ig.globalCompositeOperation = 'source-in'; ig.drawImage(a.ink, 0, 0, W, H);
+    g.globalAlpha = tc > 0 ? 1 - tc * .45 : 1; g.globalCompositeOperation = 'multiply'; g.drawImage(inkL, 0, 0);
+    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    if (tp < 1 || (colour && tc < 1)) requestAnimationFrame(frame); else done && done();
+  }
+  requestAnimationFrame(frame);
+}
+let _tmp;
+function composite(W, H, mask, photo) {
+  if (!_tmp || _tmp.width !== W || _tmp.height !== H) _tmp = new OffscreenCanvas(W, H);
+  const t = _tmp.getContext('2d'); t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, W, H); t.drawImage(mask, 0, 0);
+  t.globalCompositeOperation = 'source-in'; t.drawImage(photo, 0, 0, W, H); t.globalCompositeOperation = 'source-over'; return _tmp;
+}
+
+/* ---------- the drawing you colour back in ---------- */
+function makeFinale(top) {
+  const wrap = document.createElement('div'); wrap.id = 'colour'; wrap.style.top = top + 'px';
+  wrap.innerHTML = `<div class="print paper in" style="--r:-.6deg"><canvas></canvas><div class="cap"><span>${FINALE.cap}</span></div>
+    <div class="keys"><button type="button" data-k="again">Start over</button><button type="button" class="solid" data-k="save">Save</button></div></div>`;
+  world.appendChild(wrap);
+  const c = $('canvas', wrap), cap = $('.cap span', wrap), brush = $('#brush');
+  let A, mask, mg, last = null, ready = false;
+  const got = loadAsset(FINALE.img).then(a => {
+    A = a; const cw = wrap.clientWidth - 28, ar = a.data.h / a.data.w;
+    c.width = Math.round(cw * DPR); c.height = Math.round(cw * ar * DPR); c.style.height = cw * ar + 'px';
+    mask = new OffscreenCanvas(c.width, c.height); mg = mask.getContext('2d');
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+  });
+  items.push({ y: top - VH * .25, fn: () => got.then(() => draw(c, A, () => { ready = true; paint(); cap.classList.add('on'); }, false)) });
+  function paint() {
+    if (!A) return; const g = c.getContext('2d'), W = c.width, H = c.height;
+    g.globalCompositeOperation = 'source-over'; g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+    g.drawImage(composite(W, H, mask, A.photo), 0, 0);
+    g.globalCompositeOperation = 'multiply'; g.globalAlpha = .8; g.drawImage(A.ink, 0, 0, W, H); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  }
+  const pos = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height]; };
+  function dab(p) {
+    mg.save(); mg.lineCap = mg.lineJoin = 'round'; mg.strokeStyle = mg.fillStyle = '#000'; const w = 44 * DPR;
+    mg.filter = `blur(${w * .14}px)`; mg.lineWidth = w;
+    mg.beginPath(); if (last) { mg.moveTo(last[0], last[1]); mg.lineTo(p[0], p[1]); mg.stroke(); } else { mg.arc(p[0], p[1], w / 2, 0, 7); mg.fill(); }
+    mg.restore(); last = p; paint();
+  }
+  let down = false;
+  c.addEventListener('pointerdown', e => { if (!ready) return; down = true; c.setPointerCapture(e.pointerId); last = null; dab(pos(e)); });
+  c.addEventListener('pointermove', e => { brush.style.translate = `${e.clientX}px ${e.clientY}px`; if (down) dab(pos(e)); });
+  c.addEventListener('pointerup', () => { down = false; last = null; });
+  c.addEventListener('pointerenter', () => brush.classList.add('on'));
+  c.addEventListener('pointerleave', () => { brush.classList.remove('on'); down = false; last = null; });
+  wrap.addEventListener('click', e => {
+    const k = e.target.dataset && e.target.dataset.k; if (!k) return;
+    if (k === 'again') { mg.clearRect(0, 0, mask.width, mask.height); paint(); }
+    if (k === 'save') { const a = document.createElement('a'); a.download = 'zero-memory.png'; a.href = c.toDataURL('image/png'); a.click(); }
+  });
+}
+
+/* ---------- the ending: the last note folds into a plane and leaves; the envelope comes back, sealed ---------- */
+function makeEnding(top) {
+  const n = makeNote(LAST, top);
+  let gone = false;
+  items.push({ y: top - VH * .15, fn: () => {
+    const d = writeLines(n);
+    setTimeout(() => {
+      if (gone) return; gone = true;
+      const r = n.getBoundingClientRect();
+      // fold: in half, in half again, smaller each time; the plane takes off from where it sat
+      n.animate([
+        { transform: 'none' },
+        { transform: 'perspective(900px) rotateX(70deg) scale(.8)', offset: .45 },
+        { transform: 'perspective(900px) rotateX(70deg) rotateY(70deg) scale(.35)', offset: .8 },
+        { transform: 'perspective(900px) rotateX(80deg) rotateY(80deg) scale(.08)' }
+      ], { duration: 900, easing: 'cubic-bezier(.5, 0, .5, 1)', fill: 'forwards' });
+      setTimeout(() => {
+        n.style.visibility = 'hidden';
+        launch({ x: r.left + r.width / 2, y: r.top + r.height / 2 + cur, hero: true });
+      }, 820);
+      setTimeout(() => {
+        const e = makeEnvelope(top, 'See you around.', 'Sanjay');
+        e.animate([{ translate: `-50% calc(-50% + ${VH}px)`, rotate: '8deg' }, { translate: '-50% -50%', rotate: '-1.5deg' }],
+          { duration: 1300, easing: 'cubic-bezier(.2, .9, .25, 1)', fill: 'forwards' });
+        setTimeout(() => bump(VW / 2, top, 1.3), 1050);
+      }, 3400);
+    }, (d + 1.4) * 1000);
+  } });
+}
+
+/* ---------- layout ---------- */
+function layout() {
+  world.innerHTML = ''; items.length = 0; landed.length = 0;
+  SC = Math.max(1, Math.min(1.55, VW / 1512)); document.documentElement.style.setProperty('--s', SC);
+  SCENES.forEach((sc, i) => {
+    const top = VH * i;
+    if (i === 0) {
+      env = makeEnvelope(VH * .5, 'For the Zero team', 'from Sanjay', !opened);
+      firstNote = makeNote(sc, VH * .5, $('.inner', env));
+      firstNote.style.top = '50%'; firstNote.style.translate = `-50% calc(-50% + ${env.offsetHeight * .16}px)`;
+      firstNote.style.width = '86%';
+      env.addEventListener('click', openEnvelope);
+      if (opened) { world.appendChild(firstNote); firstNote.style.top = VH * .5 + 'px'; firstNote.style.width = ''; firstNote.style.translate = ''; env.remove();
+        firstNote.querySelectorAll('.ln').forEach(l => l.classList.add('on')); }
+    } else {
+      const n = makeNote(sc, top + VH * .5);
+      items.push({ y: top + VH * .4, fn: () => writeLines(n) });
+    }
+    sc.prints.forEach(p => makePrint(p, top, i));
+  });
+  const fTop = VH * SCENES.length + VH * .1;
+  makeFinale(fTop);
+  const lTop = fTop + ($('#colour').offsetHeight || VH * .8) + VH * .85;
+  makeEnding(lTop);
+  track.style.height = (lTop + VH * .5) + 'px';
+}
+let s0 = false;
+function fire(scene) { s0 = true; for (const it of items) if (it.scene === scene && !it.done) { it.done = true; it.fn(); } }
+
+addEventListener('scroll', () => { tgt = scrollY; if (opened && scrollY > 60) nudge.classList.add('off'); }, { passive: true });
+// the first push of a wheel, a swipe or a key opens the envelope
+addEventListener('wheel', e => { if (!opened && e.deltaY > 0) openEnvelope(); }, { passive: true });
+addEventListener('touchmove', () => { if (!opened) openEnvelope(); }, { passive: true });
+addEventListener('keydown', e => { if (!opened && [' ', 'ArrowDown', 'PageDown', 'Enter'].includes(e.key)) openEnvelope(); });
+
+/* ------------------------------------------------------------------
+   GL helpers
+------------------------------------------------------------------- */
+function glProgram(gl, fs) {
+  const vs = `#version 300 es
+  in vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }`;
+  const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(x)); return x; };
+  const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs));
+  gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); gl.useProgram(p);
+  const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const U = {}; return { p, u: k => k in U ? U[k] : U[k] = gl.getUniformLocation(p, k) };
+}
+const NOISE = `
+  float h21(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }
+  float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
+    return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
+  float fbm3(vec2 p){ float v = 0., a = .55; for(int i = 0; i < 3; i++){ v += a*n2(p); p = p*1.97 + 31.7; a *= .45; } return v; }`;
+
+/* ---------- the felt: rucks under the cursor and under whatever lands on it ---------- */
+const TRAIL = 16; const trail = new Float32Array(TRAIL * 4); let tHead = 0;
+function bump(x, y, str) { trail.set([x, y, T(), str], tHead * 4); tHead = (tHead + 1) % TRAIL; }
+const fcv = $('#felt'), fgl = fcv.getContext('webgl2', { antialias: false });
+let FP;
+if (fgl) FP = glProgram(fgl, `#version 300 es
+  precision highp float;
+  uniform vec2 res; uniform float dpr, time, scroll; uniform vec4 tr[${TRAIL}];
+  out vec4 o;
+  ${NOISE}
+  float height(vec2 w){
+    float h = (fbm3(w*.0016 + vec2(time*.010, -time*.007)) - .5) * 20.;
+    for(int i = 0; i < ${TRAIL}; i++){
+      vec4 t = tr[i]; if(t.w <= 0.) continue;
+      float age = time - t.z; if(age < 0. || age > 3.5) continue;
+      vec2 d = w - t.xy; float r = 34. + age*46.; float dd = dot(d, d);
+      if(dd > 7.*r*r) continue;
+      float env = exp(-age*1.5) * t.w * (1. - exp(-age*14.));
+      float k = exp(-dd/(r*r));
+      h += env * (30.*k - 8.*k*k*k) * (1. + .3*cos(age*5.));
+    }
+    return h;
+  }
+  void main(){
+    vec2 px = vec2(gl_FragCoord.x, res.y*dpr - gl_FragCoord.y) / dpr;
+    vec2 w = px + vec2(0., scroll);
+    float e = 1.25;
+    float h0 = height(w), hx = height(w + vec2(e, 0.)), hy = height(w + vec2(0., e));
+    vec3 n = normalize(vec3(-(hx-h0)/e, -(hy-h0)/e, 1.));
+    float fuzz = n2(w*1.6) * .45 + n2(w*3.7 + 3.) * .35 + h21(floor(w*1.2)) * .2;
+    float nap = n2(w*vec2(.35, 2.2) + 5.);
+    float mott = fbm3(w*.006);
+    vec3 base = vec3(.105, .282, .196) * (.95 + .07*mott) * (.84 + .3*fuzz) * (.985 + .03*nap);
+    // a low sun from the top left: what faces it lights up, what turns away goes dark, flat felt sits in between
+    vec3 L = normalize(vec3(-.62, -.74, .62));
+    float dif = dot(n, L), flat0 = L.z;
+    float shade = clamp(.86 + 2.1*(dif - flat0), .35, 1.5);
+    float sheen = pow(1. - n.z, 1.6) * 1.4;
+    vec3 col = base * shade + vec3(.07, .12, .085) * sheen;
+    vec2 q = px / res; float v = smoothstep(0., .32, q.x) * smoothstep(0., .32, 1.-q.x) * smoothstep(0., .25, q.y) * smoothstep(0., .25, 1.-q.y);
+    col *= mix(.74, 1., v);
+    col += (h21(gl_FragCoord.xy + fract(time)) - .5) / 255.;
+    o = vec4(col, 1.);
+  }`);
+
+/* ---------- the light: leaf shadow from a plant by the window, falling on everything, paper included ---------- */
+const lcv = $('#light'), lgl = lcv.getContext('webgl2', { antialias: false, premultipliedAlpha: false });
+let LP;
+if (lgl) LP = glProgram(lgl, `#version 300 es
+  precision highp float;
+  uniform vec2 res; uniform float dpr, time, scroll;
+  out vec4 o;
+  ${NOISE}
+  void main(){
+    vec2 px = vec2(gl_FragCoord.x, res.y*dpr - gl_FragCoord.y) / dpr;
+    vec2 lp = (px + vec2(0., scroll*.85))*.0056 + vec2(sin(time*.42)*.05, cos(time*.31)*.04);
+    vec2 wp = lp + (vec2(n2(lp*2.1 + time*.05), n2(lp*2.1 + 7.3 - time*.04)) - .5) * .55;
+    float leaf = n2(wp*3.2) * .6 + n2(wp*7.1 + 2.) * .4;
+    float clump = smoothstep(.56, .84, fbm3(lp*.36 + 4.));
+    float sh = smoothstep(.47, .56, leaf) * clump;
+    vec3 c = mix(vec3(1.), vec3(.8, .84, .83), sh);
+    o = vec4(c, 1.);
+  }`);
+
+let GDPR = 1, FH = innerHeight;
+function sizeGL() {
+  GDPR = Math.min(1.5, devicePixelRatio || 1) * (VW * VH > 2.6e6 ? .66 : VW * VH > 1.4e6 ? .85 : 1);
+  FH = innerHeight;
+  fcv.width = Math.round(VW * GDPR); fcv.height = Math.round(FH * GDPR);
+  lcv.width = Math.round(VW * .5); lcv.height = Math.round(FH * .5);
+  acv.width = Math.round(VW * DPR); acv.height = Math.round(FH * DPR);
+}
+
+/* ------------------------------------------------------------------
+   The air: paper planes that cross the table, leaves that fall and stay.
+   Each thing has a height; its shadow sits down and to the right of it, softer the higher it flies.
+------------------------------------------------------------------- */
+const acv = $('#air'), ag = acv.getContext('2d');
+const planes = [], leaves = [], landed = [];
+let mouse = [-999, -999], nextPlane = T() + 4, nextLeaf = T() + 2.5;
+addEventListener('pointermove', e => { mouse = [e.clientX, e.clientY]; }, { passive: true });
+
+function launch(o = {}) {
+  const side = Math.random() < .5 ? -1 : 1;
+  const p = o.hero
+    ? { x: o.x, y: o.y, a: -.55, v: 150, z: 6, vz: 70, hero: true, s: 1.35 * SC, t0: T() }
+    : { x: side < 0 ? -80 : VW + 80, y: cur + VH * (.15 + Math.random() * .6), a: side < 0 ? (Math.random() - .5) * .5 : Math.PI + (Math.random() - .5) * .5,
+        v: 120 + Math.random() * 80, z: 70 + Math.random() * 70, vz: 0, s: (.8 + Math.random() * .35) * SC, t0: T() };
+  p.w = Math.random() * 6; planes.push(p);
+}
+function dropLeaf() {
+  // from the plant on the top left: leaves fall mostly on that side
+  leaves.push({ x: VW * (.05 + Math.random() * .45), y: cur - 40 + Math.random() * VH * .2, z: 220 + Math.random() * 80, rot: Math.random() * 6.28,
+    spin: (Math.random() - .5) * 2.4, sway: Math.random() * 6.28, s: (1.15 + Math.random() * .6) * SC, hue: Math.random() });
+}
+function planePath(g, s) {
+  // a dart folded from note paper, seen from above: two wings, a keel down the middle
+  g.beginPath(); g.moveTo(40 * s, 0); g.lineTo(-30 * s, -19 * s); g.lineTo(-24 * s, 0); g.lineTo(-30 * s, 19 * s); g.closePath();
+}
+function drawPlane(g, p, dt, now) {
+  // steering: a lazy weave, and away from the cursor
+  const mx = mouse[0], my = mouse[1] + cur;
+  const dx = p.x - mx, dy = p.y - my, d2 = dx * dx + dy * dy;
+  if (!p.hero && d2 < 180 * 180) { const want = Math.atan2(dy, dx); let da = want - p.a; da = Math.atan2(Math.sin(da), Math.cos(da)); p.a += da * dt * 2.6; p.vz += 60 * dt; }
+  p.a += Math.sin(now * .9 + p.w) * dt * .35;
+  if (p.hero) { p.vz += 40 * dt; p.v += 90 * dt; p.a += Math.sin(now * 2 + p.w) * dt * .4 - dt * .08; }
+  p.z = Math.max(30, Math.min(p.hero ? 460 : 190, p.z + p.vz * dt)); p.vz *= .97;
+  p.x += Math.cos(p.a) * p.v * dt; p.y += Math.sin(p.a) * p.v * dt;
+  const bank = Math.sin(now * 1.6 + p.w) * .35, sx = p.x, sy = p.y - cur, zs = 1 + p.z / 420;
+  // shadow on the felt (and on paper below it)
+  g.save(); g.translate(sx + p.z * .55, sy + p.z * .65); g.rotate(p.a); g.scale(1, Math.cos(bank));
+  g.filter = `blur(${2 + p.z * .03}px)`; g.fillStyle = `rgba(4, 20, 12, ${.32 - p.z * .0005})`; planePath(g, p.s); g.fill(); g.restore();
+  // the plane
+  g.save(); g.translate(sx, sy); g.rotate(p.a); g.scale(zs, zs * Math.cos(bank));
+  const S = p.s, lit = .5 + bank;            // wings catch the sun as it banks
+  const shadeW = (k) => { const v = Math.round(214 + 34 * Math.max(0, Math.min(1, k))); return `rgb(${v}, ${v - 1}, ${v - 7})`; };
+  g.beginPath(); g.moveTo(40 * S, 0); g.lineTo(-30 * S, -19 * S); g.lineTo(-24 * S, -2 * S); g.closePath(); g.fillStyle = shadeW(lit); g.fill();
+  g.beginPath(); g.moveTo(40 * S, 0); g.lineTo(-30 * S, 19 * S); g.lineTo(-24 * S, 2 * S); g.closePath(); g.fillStyle = shadeW(1 - lit); g.fill();
+  // the keel, folded down underneath: a thin darker strip
+  g.beginPath(); g.moveTo(38 * S, 0); g.lineTo(-24 * S, -2.4 * S); g.lineTo(-27 * S, 0); g.lineTo(-24 * S, 2.4 * S); g.closePath(); g.fillStyle = '#c9c6bb'; g.fill();
+  g.strokeStyle = 'rgba(40, 38, 32, .18)'; g.lineWidth = .6; g.beginPath(); g.moveTo(40 * S, 0); g.lineTo(-30 * S, -19 * S); g.moveTo(40 * S, 0); g.lineTo(-30 * S, 19 * S); g.stroke();
+  g.restore();
+  return sx > -200 && sx < VW + 200 && sy > -300 && sy < FH + 300;
+}
+function leafPath(g, s) {
+  g.beginPath(); g.moveTo(-14 * s, 0); g.bezierCurveTo(-6 * s, -9 * s, 8 * s, -8 * s, 15 * s, 0); g.bezierCurveTo(8 * s, 8 * s, -6 * s, 9 * s, -14 * s, 0);
+}
+function leafColour(l) { return l.hue < .35 ? `hsl(${38 + l.hue * 30}, 52%, ${40 + l.hue * 20}%)` : `hsl(${70 + l.hue * 30}, 34%, ${34 + l.hue * 12}%)`; }
+function drawLeaf(g, l, dt, now) {
+  l.z -= 34 * dt; l.sway += dt * 1.8; l.rot += l.spin * dt;
+  l.x += Math.sin(l.sway) * 38 * dt; l.y += 10 * dt;
+  const sx = l.x, sy = l.y - cur, flip = Math.cos(l.sway * 1.3);
+  g.save(); g.translate(sx + l.z * .55, sy + l.z * .65); g.rotate(l.rot); g.scale(1, Math.abs(flip) * .8 + .2);
+  g.filter = `blur(${1 + l.z * .025}px)`; g.fillStyle = 'rgba(4, 20, 12, .3)'; leafPath(g, l.s); g.fill(); g.restore();
+  g.save(); g.translate(sx, sy); g.rotate(l.rot); g.scale(1 + l.z / 600, (1 + l.z / 600) * (Math.abs(flip) * .8 + .2));
+  leafPath(g, l.s); g.fillStyle = leafColour(l); g.fill();
+  g.strokeStyle = 'rgba(20, 30, 10, .35)'; g.lineWidth = .7; g.beginPath(); g.moveTo(-13 * l.s, 0); g.lineTo(14 * l.s, 0); g.stroke(); g.restore();
+  if (l.z <= 0) { landed.push({ x: l.x, y: l.y, rot: l.rot, s: l.s, hue: l.hue, flat: Math.abs(flip) * .8 + .2 }); if (landed.length > 14) landed.shift(); bump(l.x, l.y, .35); return false; }
+  return true;
+}
+function drawLanded(g) {
+  for (const l of landed) {
+    const sy = l.y - cur; if (sy < -40 || sy > FH + 40) continue;
+    g.save(); g.translate(l.x + 1.5, sy + 2); g.rotate(l.rot); g.scale(1, l.flat); g.fillStyle = 'rgba(4,20,12,.35)'; g.filter = 'blur(1.5px)'; leafPath(g, l.s); g.fill(); g.restore();
+    g.save(); g.translate(l.x, sy); g.rotate(l.rot); g.scale(1, l.flat); leafPath(g, l.s); g.fillStyle = leafColour(l); g.fill();
+    g.strokeStyle = 'rgba(20, 30, 10, .35)'; g.lineWidth = .7; g.beginPath(); g.moveTo(-13 * l.s, 0); g.lineTo(14 * l.s, 0); g.stroke(); g.restore();
+  }
+}
+
+/* ---------- loop ---------- */
+let lastT = T();
+function tick(ms) {
+  const now = ms / 1000, dt = Math.min(.05, now - lastT); lastT = now;
+  cur += (tgt - cur) * .14; if (Math.abs(tgt - cur) < .1) cur = tgt;
+  world.style.transform = `translate3d(0, ${-cur}px, 0)`;
+  if (opened) for (const it of items) if (!it.done && (it.scene !== 0 || s0) && it.y < cur + VH * .78) { it.done = true; it.fn(); }
+  if (fgl) {
+    fgl.viewport(0, 0, fcv.width, fcv.height); fgl.useProgram(FP.p);
+    fgl.uniform2f(FP.u('res'), VW, FH); fgl.uniform1f(FP.u('dpr'), GDPR); fgl.uniform1f(FP.u('time'), now); fgl.uniform1f(FP.u('scroll'), cur);
+    fgl.uniform4fv(FP.u('tr'), trail); fgl.drawArrays(fgl.TRIANGLES, 0, 3);
+  }
+  if (lgl) {
+    lgl.viewport(0, 0, lcv.width, lcv.height); lgl.useProgram(LP.p);
+    lgl.uniform2f(LP.u('res'), VW, FH); lgl.uniform1f(LP.u('dpr'), .5); lgl.uniform1f(LP.u('time'), now); lgl.uniform1f(LP.u('scroll'), cur);
+    lgl.drawArrays(lgl.TRIANGLES, 0, 3);
+  }
+  // the air
+  ag.setTransform(DPR, 0, 0, DPR, 0, 0); ag.clearRect(0, 0, VW, FH);
+  if (opened && now > nextPlane && planes.filter(p => !p.hero).length < 2) { launch(); nextPlane = now + 7 + Math.random() * 7; }
+  if (now > nextLeaf && leaves.length < 3) { dropLeaf(); nextLeaf = now + 5 + Math.random() * 6; }
+  drawLanded(ag);
+  for (let i = leaves.length - 1; i >= 0; i--) if (!drawLeaf(ag, leaves[i], dt, now)) leaves.splice(i, 1);
+  for (let i = planes.length - 1; i >= 0; i--) if (!drawPlane(ag, planes[i], dt, now) && now - planes[i].t0 > 2) planes.splice(i, 1);
+  ag.filter = 'none';
+  requestAnimationFrame(tick);
+}
+
+let lastM = null;
+addEventListener('pointermove', e => {
+  const x = e.clientX, y = e.clientY + cur;
+  if (!lastM || Math.hypot(x - lastM[0], y - lastM[1]) > 26) {
+    const sp = lastM ? Math.min(1, Math.hypot(x - lastM[0], y - lastM[1]) / 90) : .5;
+    bump(x, y, .35 + sp * .65); lastM = [x, y];
+  }
+}, { passive: true });
+
+let rT; addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => {
+  const wChanged = Math.abs(innerWidth - VW) > 40;
+  VW = innerWidth; if (wChanged) VH = innerHeight; sizeGL();
+  if (wChanged) { DPR = Math.min(2, devicePixelRatio || 1); layout(); }
+}, 200); });
+
+document.documentElement.classList.add('shut'); scrollTo(0, 0);
+document.fonts.ready.then(() => {
+  sizeGL(); layout(); requestAnimationFrame(tick);
+  // the envelope slides onto the table to begin
+  env.animate([{ translate: `-50% calc(-50% + ${VH * .9}px)`, rotate: '9deg' }, { translate: '-50% -50%', rotate: '-1.5deg' }],
+    { duration: 1300, easing: 'cubic-bezier(.2, .9, .25, 1)' });
+  setTimeout(() => bump(VW / 2, VH * .5, 1.3), 1000);
+  nudge.classList.add('off'); setTimeout(() => nudge.classList.remove('off'), 1600);
+});
+</script>
+</body>
+</html>
