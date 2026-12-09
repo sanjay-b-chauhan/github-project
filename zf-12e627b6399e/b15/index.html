@@ -13,7 +13,7 @@
   @font-face { font-family: 'STK Bureau Serif'; src: url(../b9/m/fonts/stk-bureau-serif-medium.woff2) format('woff2'); font-weight: 500; font-style: normal; font-display: block; }
   /* b11. Ground and type borrow a principle from atulkhola.com (deep green, white rounded sans, a pen hand, real objects on top), not its look */
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  :root { --g: #ff2205; --g2: #e01c02; --or: #ff2205; --mint: #3fe8a4; --mintd: color-mix(in srgb, var(--mint) 62%, #04301c); --mute: #8a5a3c; --cap: #a87a58; --ink: #2b1a10; --hl: color-mix(in srgb, var(--mint) 50%, transparent); --paper: #f5efe6; --fx: 'STK Bureau Serif', Georgia, serif; --fh: Mansalva, cursive; --fsk: 1; --shk: 1; --texo: .6; --texbg: none;
+  :root { --g: #ff2205; --g2: #e01c02; --or: #ff2205; --mint: #3fe8a4; --mintd: color-mix(in srgb, var(--mint) 62%, #04301c); --mute: #8a5a3c; --cap: #a87a58; --ink: #2b1a10; --hl: rgba(255, 216, 46, .62); --paper: #fbf9f5; --fx: 'STK Bureau Serif', Georgia, serif; --fh: Mansalva, cursive; --fsk: 1; --shk: 1; --texo: .6; --texbg: none;
     --sh: 0 0 0 .5px rgba(74, 42, 18, .18), 1px 2px 2px rgba(74, 42, 18, .26), 4px 8px 12px -2px rgba(74, 42, 18, .22), 12px 24px 34px -10px rgba(74, 42, 18, .3), 28px 52px 76px -28px rgba(74, 42, 18, .38); }
   html { background: var(--paper); }
   html.lock { overflow: hidden; }
@@ -197,9 +197,9 @@
   #lb .ctl .bar i { display: block; width: 100%; height: 3px; border-radius: 2px; background: rgba(0, 0, 0, .12); position: relative; overflow: hidden; }
   #lb .ctl .bar b { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--g); border-radius: 2px; }
   @media (prefers-reduced-motion: reduce) { .pr .in { transition-duration: .01s; } #wall.go a { transition-duration: .01s; } }
-  .beat .t mark { color: inherit; background: linear-gradient(var(--hl), var(--hl)) no-repeat 0 66% / 0% 74%; padding: 0 .14em; margin: 0 -.08em; border-radius: .14em;
+  .beat .t mark { color: inherit; background: linear-gradient(var(--hl), var(--hl)) no-repeat 0 38% / 0% 72%; padding: 0 .16em; margin: 0 -.1em; border-radius: .3em .12em .34em .1em;
     -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-size .75s cubic-bezier(.5, 0, .3, 1) .2s, color .4s ease .25s; }
-  .beat .t.on mark { background-size: 100% 74%; color: var(--ink); }
+  .beat .t.on mark { background-size: 100% 72%; color: var(--ink); }
   /* ---------- the last thing: paint us in ---------- */
   #paint { padding: 16vh 5vw 6vh; display: flex; flex-direction: column; align-items: center; }
   #paint h2 { font: 400 calc(var(--fs) * 1.6)/1.05 var(--fx); letter-spacing: -.045em; text-align: center; }
@@ -265,7 +265,7 @@
   #paint .tools button.solid:hover { background: #3d2618; }
   .tk .stamp { color: var(--mintd) !important; }
   /* ---------- b15: texture behind the page, the Tune panel ---------- */
-  #tex { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--texbg); opacity: var(--texo); }
+  body { position: relative; } #tex { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--texbg); opacity: var(--texo); }
   .beat .t { font-size: calc(var(--fs) * var(--fsk)); }
   .beat .t.big { font-size: calc(var(--fs) * 2.3 * var(--fsk)); }
   .beat .t.sign { font-size: calc(var(--fs) * 1.1 * var(--fsk)); }
@@ -421,7 +421,7 @@
 const $ = s => document.querySelector(s);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 let VW = innerWidth, VH = innerHeight;
-const MEDIA = '../b9/m/ph/', pad = n => String(n).padStart(2, '0');
+const MEDIA0 = '../b9/m/ph/', pad = n => String(n).padStart(2, '0'), MD = n => n >= 145 ? 'm/ph/' : MEDIA0, MEDIA = MEDIA0;
 const MONTH = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 const fmtD = d => { const [y, m, dd] = d.split('-'); return `${+dd} ${MONTH[m - 1]} ${y}`; };
 // a fixed random per photo, so the layout is the same on every visit
@@ -462,11 +462,12 @@ const S = [
   { t: "I genuinely don't think I would have experienced something like this anywhere else.", ph: [108] },
   { t: "What an experience!", ph: [111, 112, 114] },
   { mark: "Dubai, again" },
-  { t: "From Vietnam to India, and eventually back to Dubai.", ph: [116, 119] },
+  { t: "From Vietnam to India, and eventually back to Dubai.", ph: [116, 119, 145] },
+  { spread: [117, 120, 121, 122, 123, 125, 126, 146, 127, 147, 148] },
   { t: "We kept pushing. Exploring, iterating, redesigning and doing whatever it took to bring Zero to life.", ph: [132, 140, 133] },
-  { t: "Somewhere along the way, I went from designing experiences ==to actually building them==.", ph: [103, 124] },
-  { t: "There was always something new to learn, and there was always someone willing to figure it out with me.", ph: [118, 130] },
-  { spread: [117, 125, 127, 120, 122, 123, 121, 126, 131, 136, 137, 138, 139, 72] },
+  { t: "Somewhere along the way, I went from designing experiences ==to actually building them==.", ph: [103, 124, 149, 150] },
+  { t: "There was always something new to learn, and there was always someone willing to figure it out with me.", ph: [118, 130, 154] },
+  { spread: [131, 151, 152, 153, 155, 156, 157, 136, 137, 138, 139, 158, 72] },
   { t: "And then there were the milestones." },
   { t: "Watching students use the first version of Zero.", num: { to: .5, dec: 1, label: "Zero 0.5, our first beta. Students used it for days, not hours." }, ph: [55, 61] },
   { spread: [56, 57, 58, 59, 60, 62] },
@@ -485,11 +486,11 @@ const S = [
   { t: "9 December 2026." },
   { t: "I started my journey at Zero wearing ==a brown shirt==, and here I am, ending it wearing ==a brown hoodie==.", ph: [3] },
   { t: "What a crazyyy ride it's been!" },
-  { t: "I still have so many dreams for Zero. I want to see it launch, see thousands and eventually millions of people using it, and see it become everything we always imagined it could be." },
+  { t: "I still have so many dreams for Zero. I want to see it launch, see thousands and eventually millions of people using it, and see it become everything we always imagined it could be.", ph: [160] },
   { t: "With me or without me, I want Zero to go ==absolutely crazy==." },
   { t: "And knowing the people behind it, I'm sure you guys are going to build something truly special." },
   { t: "Can't wait to see the next banger you guys ship!" },
-  { t: "I'm ==really, really going to miss this==." },
+  { t: "I'm ==really, really going to miss this==.", ph: [159] },
   { t: "Thank you for everything, Zero. ❤️" },
   { wall: true },
   { t: "With love,<br>Sanjay.", sign: true },
@@ -642,8 +643,8 @@ const ICON = {
   on: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.7 7.7 0 0 1 0 11"/></svg>',
   off: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>'
 };
-const src = n => { const m = META[n]; if (n === 144) return 'm/ph-144-hi.jpg'; return m.v ? `m/poster/ph-${pad(n)}.jpg` : (n === 115 ? '../b9/m/night-hi.jpg' : `${MEDIA}ph-${pad(n)}-hi.jpg`); };
-const thumb = n => n === 144 ? 'm/ph-144.jpg' : META[n].v ? `m/poster/ph-${pad(n)}.jpg` : `${MEDIA}ph-${pad(n)}.jpg`;
+const src = n => { const m = META[n]; if (n === 144) return 'm/ph-144-hi.jpg'; return m.v ? `m/poster/ph-${pad(n)}.jpg` : (n === 115 ? '../b9/m/night-hi.jpg' : `${MD(n)}ph-${pad(n)}-hi.jpg`); };
+const thumb = n => n === 144 ? 'm/ph-144.jpg' : META[n].v ? `m/poster/ph-${pad(n)}.jpg` : `${MD(n)}ph-${pad(n)}.jpg`;
 
 /* sizes, all from the screen */
 function sizes() {
@@ -667,7 +668,7 @@ function makePrint(n, k = 1, opt = {}) {
   f.style.cssText = `width:${w}px;--b:${b}px;--cap:${cap}px;--cf:${clamp(w * .026, 10, 13).toFixed(1)}px;--rule:${Math.round(clamp(w * .08, 24, 38))}px`;
   const cap1 = opt.cap || (n === 144 ? 'Dubai' : fmtD(m.d));
   f.innerHTML = `<div class="in"><div class="fr"><div class="ph" style="height:${Math.round(iw * m.ar)}px">${m.v
-      ? `<video muted loop playsinline preload="none" poster="${src(n)}" data-src="${MEDIA}ph-${pad(n)}.mp4"></video><span class="vb">${ICON.play}</span>`
+      ? `<video muted loop playsinline preload="none" poster="${src(n)}" data-src="${MD(n)}ph-${pad(n)}.mp4"></video><span class="vb">${ICON.play}</span>`
       : `<img alt="" decoding="async" loading="${opt.eager ? 'eager' : 'lazy'}" src="${src(n)}">`}</div><figcaption${opt.cap ? ' class="big"' : ''}>${cap1}</figcaption></div>
     <div class="bk"><p>${BACK[n] || ''}</p><small>${fmtD(m.d)}</small></div></div>`;
   decorate(f, n, w, Math.round(iw * m.ar) + b + cap);
@@ -909,7 +910,7 @@ function openPhoto(el) {
   const cap = fmtD(m.d), capH = 52, ar = m.ar;
   const iw = Math.min(VW * .8 - 28, (VH * .86 - 14 - capH) / ar), cw = iw + 28, ch = iw * ar + 14 + capH;
   let media;
-  if (m.v) { media = document.createElement('video'); Object.assign(media, { playsInline: true, preload: 'auto' }); media.poster = src(n); media.src = [98, 99].includes(n) ? `${MEDIA}ph-${pad(n)}.mp4` : `${MEDIA}ph-${pad(n)}-full.mp4`; }
+  if (m.v) { media = document.createElement('video'); Object.assign(media, { playsInline: true, preload: 'auto' }); media.poster = src(n); media.src = [98, 99].includes(n) ? `${MD(n)}ph-${pad(n)}.mp4` : `${MD(n)}ph-${pad(n)}-full.mp4`; }
   else { media = new Image(); media.src = src(n); }
   media.style.height = Math.round(iw * ar) + 'px';
   lbCard.innerHTML = ''; lbCard.appendChild(media); const pEl = document.createElement('p'); pEl.textContent = cap; lbCard.appendChild(pEl);
@@ -1159,6 +1160,7 @@ const TEXS = (() => {
   const noise = (id, bf, oct, m, w = 300, h = 300) => `<filter id='${id}' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='${bf}' numOctaves='${oct}' stitchTiles='stitch'/><feColorMatrix values='${m}'/></filter><rect width='${w}' height='${h}' filter='url(#${id})'/>`;
   const warm = a => `0 0 0 0 .42  0 0 0 0 .26  0 0 0 0 .12  0 0 0 ${a}`;
   return {
+    grid: { name: 'Grid paper', bg: svg(96, 96, `<g fill='none' stroke='rgb(120,84,52)'><path stroke-opacity='.07' stroke-width='.6' d='${[...Array(12).keys()].map(i => `M${i * 8 + .3} 0V96M0 ${i * 8 + .3}H96`).join('')}'/><path stroke-opacity='.11' stroke-width='.8' d='M.4 0V96M0 .4H96'/><path stroke-opacity='.5' stroke-width='1' d='M.4 -4.6V5.4M-4.6 .4H5.4M96.4 -4.6V5.4M91.4 .4H101.4M.4 91.4V101.4M-4.6 96.4H5.4M96.4 91.4V101.4M91.4 96.4H101.4'/></g>`) + ', ' + svg(300, 300, noise('f', '.8', 2, warm('.35 -.16'))) },
     paper: { name: 'Paper', bg: svg(420, 420, noise('a', '.006', 4, warm('.28 -.1'), 420, 420) + noise('b', '.75', 2, warm('.5 -.18'), 420, 420)) },
     linen: { name: 'Linen', bg: svg(300, 300, noise('a', '.9 .012', 2, warm('.75 -.3')) + noise('b', '.012 .9', 2, warm('.75 -.3'))) },
     fibre: { name: 'Fibre paper', bg: svg(360, 360, noise('a', '.007', 3, warm('.55 -.12'), 360, 360) + noise('b', '.035 .5', 2, warm('1.1 -.62'), 360, 360) + noise('c', '.5 .035', 2, warm('1.1 -.66'), 360, 360)) },
@@ -1169,10 +1171,10 @@ const TEXS = (() => {
 })();
 const FONTS = ['STK Bureau Serif', 'Fraunces', 'Instrument Serif', 'Newsreader', 'Playfair Display', 'DM Serif Display', 'Bricolage Grotesque', 'Space Grotesk', 'Geist'];
 const HANDS = ['Mansalva', 'Caveat', 'Gochi Hand', 'Reenie Beanie', 'Nanum Pen Script', 'Shadows Into Light', 'Homemade Apple', 'Gaegu'];
-const SW = { paper: ['#f5efe6', '#f7f2ea', '#f3ebdf', '#f6eee7', '#f4f1ea', '#f1e5d6', '#eadfce'], or: ['#ff2205', '#ff4d1a', '#f0420f', '#e8300a', '#ff6a3d'],
+const SW = { paper: ['#fbf9f5', '#f5efe6', '#f7f2ea', '#f3ebdf', '#f6eee7', '#f4f1ea', '#f1e5d6', '#eadfce'], or: ['#ff2205', '#ff4d1a', '#f0420f', '#e8300a', '#ff6a3d'],
   mint: ['#3fe8a4', '#22b566', '#2fd39a', '#8ee87c', '#5cd6b0'], ink: ['#2b1a10', '#1f140c', '#3d2618', '#14213d', '#0f2a1e'] };
-const TUNE_DEF = { paper: '#f5efe6', tex: 'paper', texo: .6, grain: .22, or: '#ff2205', mint: '#3fe8a4', ink: '#2b1a10', hl: true, font: 'STK Bureau Serif', hand: 'Mansalva', size: 1, shadow: 1, glide: 70, vol: 42 };
-const TUNE = Object.assign({}, TUNE_DEF, JSON.parse(localStorage.getItem('zf-tune') || '{}'));
+const TUNE_DEF = { paper: '#fbf9f5', tex: 'grid', texo: 1, grain: .22, or: '#ff2205', mint: '#3fe8a4', ink: '#2b1a10', hl: true, font: 'STK Bureau Serif', hand: 'Mansalva', size: 1, shadow: 1, glide: 70, vol: 42 };
+const TUNE = Object.assign({}, TUNE_DEF, JSON.parse(localStorage.getItem('zf-tune-b15') || '{}'));
 TUNE.lerp = .2 - TUNE.glide / 100 * .16;
 const loadedFonts = new Set(['STK Bureau Serif', 'Geist', 'Mansalva']);
 function needFont(f) { if (loadedFonts.has(f)) return Promise.resolve(); loadedFonts.add(f);
@@ -1191,7 +1193,7 @@ function applyTune(save = true) {
   needFont(T.hand).then(() => { r.setProperty('--fh', `"${T.hand}", cursive`); reflow(); });
   T.lerp = .2 - T.glide / 100 * .16; if (lenis) { lenis.options.lerp = T.lerp; lenis.options.smoothWheel = T.glide > 0; }
   music.vol = T.vol; if (music.player && music.ready && music.on && music.player.setVolume) music.player.setVolume(T.vol);
-  if (save) localStorage.setItem('zf-tune', JSON.stringify(Object.fromEntries(Object.keys(TUNE_DEF).map(k => [k, T[k]]))));
+  if (save) localStorage.setItem('zf-tune-b15', JSON.stringify(Object.fromEntries(Object.keys(TUNE_DEF).map(k => [k, T[k]]))));
 }
 function buildTune() {
   const el = $('#tune'), T = TUNE;
