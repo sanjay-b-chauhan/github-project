@@ -1,0 +1,626 @@
+<!doctype html>
+<!-- build b10 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Thank you, Zero.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Homemade+Apple&display=swap" rel="stylesheet">
+<style>
+  @font-face { font-family: 'STK Bureau Serif'; src: url(../b9/m/fonts/stk-bureau-serif-book.woff2) format('woff2'); font-weight: 400; font-style: normal; font-display: block; }
+  @font-face { font-family: 'STK Bureau Serif'; src: url(../b9/m/fonts/stk-bureau-serif-bookitalic.woff2) format('woff2'); font-weight: 400; font-style: italic; font-display: block; }
+  @font-face { font-family: 'STK Bureau Serif'; src: url(../b9/m/fonts/stk-bureau-serif-medium.woff2) format('woff2'); font-weight: 500; font-style: normal; font-display: block; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: #e9e8e4; }
+  html.lock { overflow: hidden; }
+  body { color: #141513; font: 400 16px/1.4 Geist, system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+  /* paper ground: flat, a little grain, a soft edge */
+  #grain { position: fixed; inset: 0; z-index: 20; pointer-events: none; opacity: .5; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .38 0 0 0 0 .34 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  #edge { position: fixed; inset: 0; z-index: 19; pointer-events: none; box-shadow: inset 0 0 18vw rgba(40, 36, 28, .07); }
+
+  /* ---------- prints ---------- */
+  .pr { position: relative; flex: none; perspective: 1600px; cursor: pointer; visibility: hidden; -webkit-tap-highlight-color: transparent; }
+  .pr.shown { visibility: visible; }
+  .pr .in { position: relative; transform-style: preserve-3d; transition: transform .8s cubic-bezier(.3, 1.35, .4, 1); }
+  .pr.flip .in { transform: rotateY(180deg); }
+  .pr .fr, .pr .bk { background: #fbfbf9; border-radius: 2px; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    box-shadow: 0 .5px 1px rgba(26, 22, 16, .14), 0 2px 4px rgba(26, 22, 16, .07), 0 9px 18px -5px rgba(26, 22, 16, .12), 0 26px 46px -14px rgba(26, 22, 16, .2); }
+  .pr .fr { padding: var(--b) var(--b) 0; }
+  .pr .ph { position: relative; overflow: hidden; background: #dddcd7; }
+  .pr .ph::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .05); pointer-events: none; }
+  .pr img, .pr video { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .pr figcaption { height: var(--cap); display: flex; align-items: center; padding: 0 2px; font: italic 400 var(--cf)/1 'STK Bureau Serif', serif; color: #46484a; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; }
+  .pr .bk { position: absolute; inset: 0; transform: rotateY(180deg); display: flex; flex-direction: column; justify-content: center; padding: 9% 10%;
+    background: #f7f6f2 linear-gradient(transparent 0, transparent calc(100% - 1px), rgba(30, 40, 80, .06) 100%) 0 0 / 100% var(--rule); }
+  .pr .bk p { font: 400 var(--hf, 18px)/1.9 'Homemade Apple', cursive; color: #1f2b4a; letter-spacing: -.01em; rotate: -1.2deg; }
+  .pr .bk small { position: absolute; right: 9%; bottom: 6%; font: italic 400 13px/1 'STK Bureau Serif', serif; color: #7b7f86; }
+  .pr .vb { position: absolute; right: 10px; bottom: 10px; width: 30px; height: 30px; border-radius: 9px; background: rgba(251, 251, 249, .94); display: grid; place-items: center; color: #141513; }
+  .pr .vb svg { width: 15px; height: 15px; }
+  @media (hover: hover) { .pr:not(.flip) .in:hover { transform: translateY(-5px); } }
+
+  /* ---------- hero: the pile ---------- */
+  #hero { position: relative; height: 100vh; }
+  #pile { position: absolute; inset: 0; }
+  #pile .pr { position: absolute; left: 50%; top: 47%; }
+
+  /* ---------- the story ---------- */
+  #story { position: relative; padding-bottom: 8vh; }
+  .beat { display: grid; grid-template-columns: 1fr var(--tw) 1fr; align-items: center; min-height: 34vh; padding: 4vh 0; }
+  .beat .t { grid-column: 2; text-align: center; font: 400 var(--fs)/1.3 'STK Bureau Serif', Georgia, serif; letter-spacing: -.022em; color: #141513; opacity: .17;
+    transition: opacity .55s cubic-bezier(.2, .8, .2, 1); text-wrap: balance; }
+  .beat .t.on { opacity: 1; }
+  .beat .t.sign { font-style: italic; }
+  .beat .t.big { font-size: calc(var(--fs) * 1.9); letter-spacing: -.04em; line-height: 1.05; }
+  .beat .g { display: flex; flex-direction: column; align-items: center; padding: 0 2vw; }
+  .beat .g.R { padding-top: 16vh; }
+  .beat .g .pr + .pr { margin-top: -3.5vw; }
+  .mark { text-align: center; padding: 16vh 0 2vh; font: 500 14px/1 Geist, sans-serif; color: #74766f; letter-spacing: .01em; }
+  .spread { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; padding: 8vh 5vw 10vh; }
+  .spread .pr { margin: -1.2vw -.6vw; }
+
+  /* milestone card and the ticket */
+  .card { position: relative; flex: none; visibility: hidden; }
+  .card.shown { visibility: visible; }
+  .card .face { background: #fbfbf9; border-radius: 3px; box-shadow: 0 .5px 1px rgba(26, 22, 16, .14), 0 2px 4px rgba(26, 22, 16, .07), 0 9px 18px -5px rgba(26, 22, 16, .12), 0 26px 46px -14px rgba(26, 22, 16, .2); }
+  .num .face { width: var(--nw); padding: 26px 26px 22px; }
+  .num b { display: block; font: 400 calc(var(--nw) * .3)/1 'STK Bureau Serif', serif; letter-spacing: -.05em; color: #141513; font-variant-numeric: lining-nums tabular-nums; }
+  .num span { display: block; margin-top: 16px; font: 400 15px/1.4 Geist, sans-serif; color: #55574f; }
+  .tk .face { width: var(--kw); display: flex; overflow: hidden; }
+  .tk .main { flex: 1; padding: 22px 24px 20px; }
+  .tk .stub { width: 26%; padding: 22px 16px 20px; border-left: 1.5px dashed rgba(0, 0, 0, .16); display: flex; flex-direction: column; justify-content: space-between; }
+  .tk .lab { font: 500 10.5px/1 Geist, sans-serif; letter-spacing: .06em; color: #8a8c85; text-transform: uppercase; }
+  .tk .route { display: flex; align-items: center; gap: 14px; margin: 10px 0 4px; font: 400 calc(var(--kw) * .1)/1 'STK Bureau Serif', serif; letter-spacing: -.04em; }
+  .tk .route i { flex: 1; height: 1.5px; background: #141513; position: relative; }
+  .tk .route i::after { content: ''; position: absolute; right: -1px; top: -4px; border: 4.75px solid transparent; border-left: 7px solid #141513; border-right: 0; }
+  .tk .cities { display: flex; justify-content: space-between; font: 400 13px/1 Geist, sans-serif; color: #55574f; }
+  .tk .row { display: flex; gap: 22px; margin-top: 18px; }
+  .tk .row div b { display: block; margin-top: 6px; font: 500 13px/1 Geist, sans-serif; color: #141513; }
+  .tk .bars { height: 46px; background: repeating-linear-gradient(90deg, #141513 0 2px, transparent 2px 4px, #141513 4px 5px, transparent 5px 8px, #141513 8px 11px, transparent 11px 12px); }
+
+  /* the wall at the end: everything at once */
+  #wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(74px, 6.2vw, 132px), 1fr)); gap: clamp(6px, .55vw, 12px); padding: 10vh 4vw; }
+  #wall a { display: block; aspect-ratio: 4 / 5; padding: 3px; background: #fbfbf9; box-shadow: 0 .5px 1px rgba(26, 22, 16, .14), 0 4px 10px -3px rgba(26, 22, 16, .16); cursor: zoom-in; scale: 0; rotate: var(--r); }
+  #wall a img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #wall.go a { scale: 1; transition: scale .7s cubic-bezier(.3, 1.4, .4, 1) var(--d); }
+  #end { height: 22vh; }
+
+  /* ---------- the gate ---------- */
+  #gate { position: fixed; inset: 0; z-index: 30; background: #e9e8e4; display: grid; place-items: center; transition: translate 1s cubic-bezier(.7, 0, .2, 1); }
+  #gate.up { translate: 0 -102%; }
+  #gate .w { text-align: center; }
+  #gate h1 { font: italic 400 clamp(46px, 4.8vw, 92px)/1 'STK Bureau Serif', serif; letter-spacing: -.06em; }
+  #go { margin: 34px auto 0; display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 22px; border-radius: 12px; border: 1px solid #141513; background: #141513; color: #f4f3ef;
+    font: 500 15px/1 Geist, sans-serif; cursor: pointer; transition: translate .15s ease, background .2s ease; }
+  #go:hover { background: #2a2c28; } #go:active { translate: 0 1px; }
+  #go svg { width: 17px; height: 17px; }
+  #gate p { margin-top: 14px; font: 400 13px/1 Geist, sans-serif; color: #74766f; }
+
+  /* ---------- chrome ---------- */
+  .slab { position: fixed; z-index: 25; display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 11px; border-radius: 9px;
+    background: #fbfbf9; border: 1px solid rgba(20, 21, 19, .14); color: #141513; font: 500 12.5px/1 Geist, sans-serif; }
+  #sound { left: 16px; top: 16px; cursor: pointer; translate: 0 -70px; transition: translate .6s cubic-bezier(.2, .9, .25, 1); }
+  #sound.on { translate: 0 0; }
+  #sound i { display: flex; align-items: flex-end; gap: 2px; height: 11px; }
+  #sound i b { width: 2px; height: 100%; background: #141513; border-radius: 1px; animation: eq 1s ease-in-out infinite; transform-origin: bottom; }
+  #sound i b:nth-child(2) { animation-delay: -.3s; } #sound i b:nth-child(3) { animation-delay: -.6s; }
+  #sound.mute i b { animation: none; scale: 1 .25; }
+  @keyframes eq { 0%, 100% { scale: 1 .3; } 50% { scale: 1 1; } }
+  #stamp { right: 16px; bottom: 16px; height: 26px; font-size: 11.5px; color: #74766f; }
+  #tip { left: 50%; bottom: 18px; translate: -50% 120px; transition: translate .6s cubic-bezier(.2, .9, .25, 1); height: 38px; padding: 0 14px; font-size: 13.5px; pointer-events: none; }
+  #tip.on { translate: -50% 0; }
+  #tip svg { width: 16px; height: 16px; }
+  #hint { left: 50%; bottom: 18px; translate: -50% 120px; transition: translate .6s cubic-bezier(.2, .9, .25, 1); pointer-events: none; }
+  #hint.on { translate: -50% 0; }
+  #hint .m { position: relative; width: 15px; height: 22px; border: 1.6px solid #141513; border-radius: 8px; }
+  #hint .m i { position: absolute; left: 50%; top: 4px; width: 3px; height: 6px; margin-left: -1.5px; border-radius: 2px; background: #141513; animation: wheel 1.8s cubic-bezier(.4, 0, .2, 1) infinite; }
+  @keyframes wheel { 0% { translate: 0 -2px; scale: 1 .6; } 30% { scale: 1 1; } 70%, 100% { translate: 0 8px; scale: 1 .2; } }
+  #yt { position: fixed; left: -10px; top: -10px; width: 2px; height: 2px; pointer-events: none; }
+
+  /* ---------- the overlay ---------- */
+  #lb { position: fixed; inset: 0; z-index: 28; visibility: hidden; }
+  #lb.on, #lb.closing { visibility: visible; }
+  #lb .bg { position: absolute; inset: 0; backdrop-filter: blur(0px) brightness(1); -webkit-backdrop-filter: blur(0px) brightness(1); transition: backdrop-filter .6s cubic-bezier(.2, .8, .2, 1), -webkit-backdrop-filter .6s cubic-bezier(.2, .8, .2, 1); cursor: zoom-out; }
+  #lb.on .bg { backdrop-filter: blur(22px) brightness(.6); -webkit-backdrop-filter: blur(22px) brightness(.6); }
+  #lb .card2 { position: absolute; left: 0; top: 0; padding: 14px 14px 0; background: #fbfbf9; border-radius: 3px; transform-origin: 50% 50%; cursor: zoom-out;
+    box-shadow: 0 40px 90px -20px rgba(0, 0, 0, .5), 0 12px 30px -10px rgba(0, 0, 0, .3); }
+  #lb .card2 img, #lb .card2 video { display: block; width: 100%; height: auto; background: #dddcd7; }
+  #lb .card2 p { font: italic 400 22px/1 'STK Bureau Serif', serif; color: #46484a; height: 52px; display: flex; align-items: center; padding: 0 4px; }
+  #lb .ctl { position: absolute; left: 26px; right: 26px; bottom: 64px; display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px 0 6px;
+    background: #fbfbf9; border: 1px solid rgba(20, 21, 19, .12); border-radius: 12px; color: #141513; font: 500 13px/1 Geist, sans-serif; font-variant-numeric: tabular-nums; cursor: default; }
+  #lb .ctl button { width: 32px; height: 32px; border: 0; border-radius: 8px; background: none; display: grid; place-items: center; cursor: pointer; color: inherit; }
+  #lb .ctl button:hover { background: rgba(0, 0, 0, .06); }
+  #lb .ctl button:active { scale: .94; }
+  #lb .ctl svg { width: 18px; height: 18px; display: block; }
+  #lb .ctl .bar { flex: 1; height: 24px; display: flex; align-items: center; cursor: pointer; }
+  #lb .ctl .bar i { display: block; width: 100%; height: 3px; border-radius: 2px; background: rgba(0, 0, 0, .12); position: relative; overflow: hidden; }
+  #lb .ctl .bar b { position: absolute; inset: 0 auto 0 0; width: 0; background: #141513; border-radius: 2px; }
+  @media (prefers-reduced-motion: reduce) { .pr .in { transition-duration: .01s; } #wall.go a { transition-duration: .01s; } }
+</style>
+</head>
+<body>
+<div id="gate"><div class="w">
+  <h1>Thank you, Zero.</h1>
+  <button id="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.7 7.7 0 0 1 0 11"/></svg>Open, with sound</button>
+  <p>See You Again plays while you scroll</p>
+</div></div>
+<section id="hero"><div id="pile"></div></section>
+<main id="story"></main>
+<div id="sound" class="slab" role="button" aria-label="Music on or off"><i><b></b><b></b><b></b></i>See You Again</div>
+<div id="hint" class="slab"><span class="m"><i></i></span>Scroll</div>
+<div id="tip" class="slab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5v-1a1.5 1.5 0 0 1 3 0V11m0-1a1.5 1.5 0 0 1 3 0v4.5A5.5 5.5 0 0 1 12.5 20h-1a5.5 5.5 0 0 1-4.2-1.9L4.6 15a1.5 1.5 0 0 1 2.2-2L9 15"/></svg>Click a photo to turn it over. Double-click to open it.</div>
+<div id="stamp" class="slab">b10</div>
+<div id="lb"><div class="bg"></div><div class="card2"></div></div>
+<div id="yt"></div>
+<div id="edge"></div><div id="grain"></div>
+<script>
+const $ = s => document.querySelector(s);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+let VW = innerWidth, VH = innerHeight;
+const MEDIA = '../b9/m/ph/', pad = n => String(n).padStart(2, '0');
+const MONTH = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const fmtD = d => { const [y, m, dd] = d.split('-'); return `${+dd} ${MONTH[m - 1]} ${y}`; };
+// a fixed random per photo, so the layout is the same on every visit
+const rnd = (n, k = 1) => { const x = Math.sin(n * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+
+/* ---------- the story, in Sanjay's words. Each line gets the photos that belong to it ---------- */
+const S = [
+  { t: "As I sit here on my last working day, going through all these photographs, I realise how much life has happened in the last 19 months." },
+  { t: "And to think it all started with a conversation." },
+  { mark: "Mumbai" },
+  { t: "I was in Mumbai, figuring out what to do next, when I came across a post by Atul bhai." },
+  { t: "What was supposed to be a short conversation went on for almost two hours. A few months later, I was packing my bags for Dubai.", ph: [1, 2, 6] },
+  { t: "My first international trip. My first time travelling alone. My first time living away from my family.", ticket: true },
+  { t: "I had my doubts, but my dad encouraged me to go. Whether I succeeded or failed, I would learn something." },
+  { t: "And what a decision that turned out to be.", ph: [3] },
+  { mark: "Dubai, May 2025" },
+  { t: "We started working out of DMU University, figuring out what Zero could become.", ph: [4, 9, 5, 23] },
+  { spread: [7, 8, 24, 20, 25, 26] },
+  { t: "From building the earliest version of Zero to designing the entire TKS showcase, testing with students and eventually getting our own office at the Loft.", ph: [13, 11, 28, 29] },
+  { spread: [12, 14, 16, 17, 18, 30, 31, 32] },
+  { t: "Every day, we were getting a little better at what we did. The passion, the energy and the freedom to explore were something I had never experienced before.", ph: [34, 35] },
+  { t: "And then there was life outside work.", ph: [33] },
+  { t: "Mario Kart, Diwali celebrations, birthdays, cricket, golf, padel, bowling and countless Tim Hortons visits.", ph: [69, 48, 50, 52] },
+  { spread: [36, 37, 38, 44, 45, 46, 47, 64, 67, 63] },
+  { t: "I had moved to Dubai knowing almost nobody." },
+  { t: "A few months later, I was celebrating festivals with people who had started feeling like family.", ph: [43, 39, 42, 40, 41] },
+  { mark: "March 2026" },
+  { t: "Then came March 2026." },
+  { t: "With everything happening around us because of the war, we had to leave Dubai." },
+  { t: "But working remotely from different parts of the world was never really us. We wanted everyone in the same room, discussing ideas, challenging each other and building things together.", ph: [68] },
+  { t: "The ambition was too strong to let circumstances slow us down." },
+  { t: "So, we moved to Vietnam.", ph: [76, 73] },
+  { mark: "Vietnam" },
+  { t: "We got ourselves a villa where we could all work and enjoy life together.", ph: [79, 80, 81, 96] },
+  { spread: [86, 87, 88, 95, 77, 94, 97, 98, 99, 89] },
+  { t: "Four months of building Zero, coconut coffees, mango coconut, vegan food, pickleball, exploring Vietnam and making some crazy memories along the way.", ph: [113, 74, 110, 91] },
+  { spread: [75, 82, 83, 84, 90, 92, 100, 101, 104, 106] },
+  { t: "I genuinely don't think I would have experienced something like this anywhere else.", ph: [108] },
+  { t: "What an experience!", ph: [111, 112, 114] },
+  { mark: "Dubai, again" },
+  { t: "From Vietnam to India, and eventually back to Dubai.", ph: [116, 119] },
+  { t: "We kept pushing. Exploring, iterating, redesigning and doing whatever it took to bring Zero to life.", ph: [132, 140, 133] },
+  { t: "Somewhere along the way, I went from designing experiences to actually building them.", ph: [103, 124] },
+  { t: "There was always something new to learn, and there was always someone willing to figure it out with me.", ph: [118, 130] },
+  { spread: [117, 125, 127, 120, 122, 123, 121, 126, 131, 136, 137, 138, 139, 72] },
+  { t: "And then there were the milestones." },
+  { t: "Watching students use the first version of Zero.", num: { to: .5, dec: 1, label: "Zero 0.5, our first beta. Students used it for days, not hours." }, ph: [55, 61] },
+  { spread: [56, 57, 58, 59, 60, 62] },
+  { t: "Celebrating Zero turning one.", num: { to: 1, label: "The day Zero was registered as a company." }, ph: [70, 71] },
+  { t: "Seeing our website receive international recognition.", num: { to: 40, suf: '+', label: "awards and features for Why Zero." }, ph: [109] },
+  { t: "Crossing 4,000 people on the waitlist.", num: { to: 4000, label: "joined when the new website went live. We aimed for 2,000." }, ph: [102] },
+  { t: "And finally, our first paying user.", num: { to: 199, pre: '$', label: "from our first paying user." }, ph: [134] },
+  { t: "After everything we had put into Zero, seeing someone actually pay for something we had built together was such a special feeling." },
+  { t: "And of course, we celebrated with pani puri!", ph: [135] },
+  { t: "Atul bhai, thank you for that one conversation that changed the direction of my life. For everything you've taught me, the way you've pushed me and the designer you've helped me become.", ph: [78, 10, 37] },
+  { t: "Navid bhai, I'm genuinely so, so grateful for everything you've done for me, both professionally and personally.", ph: [15, 129] },
+  { t: "The trust you've had in me, the immense creative freedom you've given me, and the way you've always encouraged me to experience life beyond work.", ph: [19, 22] },
+  { t: "I don't think I can ever thank you enough, bhai. I'll cherish all of it for a lifetime.", ph: [51] },
+  { t: "And to everyone I've had the opportunity to build, travel, learn and laugh with, I'm super grateful that our paths crossed.", ph: [141, 142, 143] },
+  { t: "You guys are crazy!", ph: [53, 54] },
+  { t: "9 December 2026." },
+  { t: "I started my journey at Zero wearing a brown shirt, and here I am, ending it wearing a brown hoodie.", ph: [3] },
+  { t: "What a crazyyy ride it's been!" },
+  { t: "I still have so many dreams for Zero. I want to see it launch, see thousands and eventually millions of people using it, and see it become everything we always imagined it could be." },
+  { t: "With me or without me, I want Zero to go absolutely crazy." },
+  { t: "And knowing the people behind it, I'm sure you guys are going to build something truly special." },
+  { t: "Can't wait to see the next banger you guys ship!" },
+  { t: "I'm really, really going to miss this." },
+  { t: "Thank you for everything, Zero. ❤️" },
+  { wall: true },
+  { t: "With love,<br>Sanjay.", sign: true },
+  { t: "To the Next Level!", big: true, ph: [107] },
+];
+
+/* ---------- what's written on the back of each photo, from Sanjay's own notes ---------- */
+const BACK = {
+  1: "The very first video I saw when I joined the team chat. Everyone wishing Atul bhai a happy birthday.",
+  2: "I'd just been hired and was still working remotely. The team in Dubai had their first lunch as the whole Zero team.",
+  3: "My first day in Dubai, in the office. Brown shirt. Meeting Atul bhai for the first time.",
+  4: "The team showing their first design presentation, just after I joined.",
+  5: "Lunch together at DMU. Chit chat and fun talks.",
+  6: "A team selfie from before I got there.",
+  7: "Our spot at DMU. We'd always take a break here.",
+  8: "Saba's birthday at DMU. Really good pictures from that day.",
+  9: "The first Zero meeting with everyone at DMU, showing the first design of Zero.",
+  10: "After working on TKS day and night, Atul bhai gave us this treat.",
+  11: "The whole team at the museum to see the TKS showcase.",
+  12: "Anshad bhai.",
+  13: "Navid bhai presenting at the TKS showcase.",
+  14: "Me, Sharad and Saba.",
+  15: "My first selfie with Navid bhai.",
+  16: "The design team with Navid bhai.",
+  17: "The early design team with Navid bhai.",
+  18: "TKS.",
+  19: "Navid bhai gave me this Think Different badge. DMU.",
+  20: "Navid bhai.",
+  22: "Navid bhai posing, very pookie, at DMU.",
+  23: "The Zero team at DMU.",
+  24: "Lunch at DMU, the whole team.",
+  25: "The company gave me this ASUS laptop. It didn't go so well. Then we got the M4 Max.",
+  26: "The AI marketing team.",
+  28: "Zero's new office, the Loft.",
+  29: "Moving into the Loft.",
+  30: "Team dinner. You guys picked a non-veg place, so I just had a mango milkshake.",
+  31: "The whole team at dinner, seeing off Eesha and Roshan.",
+  32: "Send-off dinner for Eesha and Roshan.",
+  33: "Navid bhai introduced me to Tim Hortons. I really loved it.",
+  34: "Chai and coffee at the Loft in the evening. Such a good time.",
+  35: "Me recording random stuff at the Loft. Vlog vibes.",
+  36: "My birthday with the Zero team. Giving cake to Anshad bhai.",
+  37: "My birthday. The cake was ordered by Atul bhai.",
+  38: "Anjali gave me this Galaxy chocolate. Thank you.",
+  39: "One of the craziest things we did at Zero. Diwali at the Loft, with Indian snacks, chai, everything.",
+  40: "Diwali selfie.",
+  41: "Diwali selfie, again.",
+  42: "The whole team, snacks and fun. Even my wife came.",
+  43: "The whole team, Diwali.",
+  44: "After a week of pushing harder than usual, Anshad bhai invited us all to his new house in Expo. He even ordered vegetarian food just for me.",
+  45: "Dinner at Anshad bhai's. Mafia, Uno, and catching up with his whole family.",
+  46: "Playing mafia at Anshad bhai's place. So fun.",
+  47: "The same party at Anshad bhai's. Me, zooming in.",
+  48: "The design team bowling. Me, Saba, Rashmi and Atul bhai.",
+  50: "The whole Zero team, bowling.",
+  51: "Holding \"What are you most proud of in your life?\" Behind it, Atul bhai and Navid bhai. I was proud of working with them, in Dubai.",
+  52: "Navid bhai on his birthday, smiling and cutting the cake.",
+  53: "The whole Zero team at Palm Jumeirah. A really good selfie.",
+  54: "The whole Zero team at Palm Jumeirah.",
+  55: "Zero 0.5, our first beta. Students used Zero for a couple of days, not a couple of hours. A really fun experiment.",
+  56: "Zero 0.5 with students.",
+  57: "Zero 0.5. Days, not hours.",
+  58: "Zero 0.5 with students.",
+  59: "Zero 0.5, a really fun experiment.",
+  60: "Ru, posing very cute and very weird.",
+  61: "Wrapping the 0.5 sessions. People loved how it flowed. Wrap selfie.",
+  62: "Wrap selfie, after the 0.5 sessions.",
+  63: "Me and my friend at Dubai Marina.",
+  64: "Anshad bhai's birthday. Dairy Milk Silk from my wife, who was on his team when we played Mario Kart at Diwali.",
+  67: "Making Anshad bhai eat cake on his birthday.",
+  68: "The whole team listening to Navid bhai. What's next.",
+  69: "Counter-Strike at the gaming zone.",
+  70: "The day Zero was registered as a company. Zero turned one, so we cut a cake.",
+  71: "Zero turned one.",
+  72: "Hamza without a beard. Very rare.",
+  73: "My first time in Vietnam, after all that chaos with the airlines. Pure vegan food. I'd never had it in my life.",
+  74: "Walking around and eating vegan food in Vietnam. Saheer in front of me.",
+  75: "Casual posing with Akshai.",
+  76: "Me at a beach in Vietnam. Chapter 1 was Mumbai, chapter 2 was Dubai, chapter 3 was Vietnam.",
+  77: "The redesign is working.",
+  78: "Me and Atul bhai with coconut coffee. Our favourite.",
+  79: "Navid bhai by the villa pool, on his phone, figuring out what's next for Zero.",
+  80: "Everyone walking and riding around the villa at night.",
+  81: "Me posing in the pool. Vietnam was the best memory.",
+  82: "The design team, mirror selfie.",
+  83: "Making a crazy new Vietnamese friend. An artist.",
+  84: "The design team and Saheer at a really good coffee shop.",
+  86: "Navid bhai working on something. My laptop below says Crazy Sanjay.",
+  87: "Navid bhai planning to stay in Vietnam two or three more months. We were on the right trajectory.",
+  88: "Everyone was focused and moving in the right direction, so we stayed longer and worked really hard.",
+  89: "Ivan's birthday, Anshad bhai's son. Everyone celebrating at the villa.",
+  90: "Playing pool with some travellers in Vietnam.",
+  91: "This was pineapple juice, by the way. I don't drink alcohol.",
+  92: "Anshad bhai and his wife on the bus, on our visa run.",
+  94: "Moving from one villa to another, carrying all the beds across. Fun and cute.",
+  95: "Planning what's next for Zero. A normal Zero team meeting.",
+  96: "Our new villa in Vietnam. Lavish and crazy. I'd never seen anything like it.",
+  97: "Dhruv and Zaza on an electric scooter, helping us move villas.",
+  98: "Moving villas. All the beds.",
+  99: "Moving villas, the whole experience.",
+  100: "Playing piano for the first time. My favourite song, Karz.",
+  101: "Kayaking for the first time in Vietnam.",
+  102: "The website went live and 4,000 people joined the waitlist. We aimed for 2,000. Now we're at 26,000.",
+  103: "The design team grinding on the new website and pushing it live ourselves. That's my laptop.",
+  104: "My favourite café in Vietnam, Nourish Cafe.",
+  106: "Me and my wife in a cab.",
+  107: "I'm not the Sanjay I used to be. Next level.",
+  108: "Thinking about my life, high up at Ba Na Hills.",
+  109: "Why Zero got 40+ awards and features, so Anshad bhai threw the design team a coconut coffee party. He's behind the camera.",
+  110: "Navid bhai set up a game on the court. We all played for the first time. Really, really good.",
+  111: "Saying goodbye to Vietnam at the best place, Roastery Cafe. Games, memories and goodbyes.",
+  112: "Goodbye, Vietnam. Roastery Cafe.",
+  113: "Me with a coconut chocolate shake, and the two people I'm so grateful to, Navid bhai and Anshad bhai.",
+  114: "Navid bhai and Anshad bhai. Grateful.",
+  115: "The whole team, signing off Vietnam and all the hustle we did there.",
+  116: "The new me. Back in Dubai, playing padel now.",
+  117: "Games at our new villa in Dubai. Dhruv's PS5.",
+  118: "The best coffee maker, Hamza.",
+  119: "Posing with the sun behind me.",
+  120: "Me and Saba playing pool in JVC. So fun.",
+  122: "My birthday night. Saba got the cake for me.",
+  123: "My birthday night. Thank you, Saba.",
+  124: "Dhruv with his laptop open, but watching his phone. Fun.",
+  125: "Trackmania. Me, the banger king of this game.",
+  126: "Me and Saba leaving the five-star hotel, heading back to the villa and the team.",
+  127: "MotoGP on the PS5. So much fun.",
+  129: "Me and Navid bhai on our first dinner date, lol. Real fun.",
+  130: "Me, Saba and Hamza after the pool. Mirror selfie.",
+  131: "Me, Saba, Zaza and Hamza on our walk for milk and daily stuff.",
+  132: "Hamza, Usmani and Saheer. Usmani starting a team discussion.",
+  133: "Navid bhai and Anshad bhai in discussion.",
+  134: "Zero's first paying user. $199. We celebrated with pani puri shots.",
+  135: "Pani puri shots for our first paying user.",
+  136: "Me and Hamza in the car.",
+  137: "Kite Beach for a birthday. Me, Saheer, Zaza, Saba and Hamza.",
+  138: "Kite Beach, just to have fun.",
+  139: "Birthday at Kite Beach.",
+  140: "Team meeting.",
+  141: "Celebrating Anshad bhai's birthday at his villa.",
+  142: "Anshad bhai's birthday.",
+  143: "Anshad bhai's birthday, everyone together.",
+};
+
+let META = {};
+const ICON = {
+  play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>',
+  on: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.7 7.7 0 0 1 0 11"/></svg>',
+  off: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>'
+};
+const src = n => { const m = META[n]; return m.v ? `m/poster/ph-${pad(n)}.jpg` : (n === 115 ? '../b9/m/night-hi.jpg' : `${MEDIA}ph-${pad(n)}-hi.jpg`); };
+const thumb = n => META[n].v ? `m/poster/ph-${pad(n)}.jpg` : `${MEDIA}ph-${pad(n)}.jpg`;
+
+/* sizes, all from the screen */
+function sizes() {
+  VW = innerWidth; VH = innerHeight;
+  const r = document.documentElement.style;
+  r.setProperty('--tw', Math.round(Math.min(VW * .36, 720)) + 'px');
+  r.setProperty('--fs', clamp(VW * .021, 23, 44).toFixed(1) + 'px');
+  r.setProperty('--nw', Math.round(clamp(VW * .2, 260, 430)) + 'px');
+  r.setProperty('--kw', Math.round(clamp(VW * .27, 360, 600)) + 'px');
+}
+// width of a print by its shape: portraits narrower, landscapes wider
+function printW(ar, k = 1) {
+  const base = ar > 1.15 ? .19 : ar < .9 ? .26 : .22, cap = ar > 1.15 ? 480 : ar < .9 ? 660 : 560;
+  return Math.round(Math.min(VW * base, cap, (VH * .78) / (ar + .12)) * k);
+}
+
+function makePrint(n, k = 1, opt = {}) {
+  const m = META[n]; if (!m) return null;
+  const w = opt.w || printW(m.ar, k), b = Math.round(clamp(w * .035, 8, 16)), iw = w - 2 * b, cap = Math.round(clamp(w * .1, 30, 60));
+  const f = document.createElement('figure'); f.className = 'pr'; f.dataset.n = n;
+  f.style.cssText = `width:${w}px;--b:${b}px;--cap:${cap}px;--cf:${clamp(w * .042, 13, 22).toFixed(1)}px;--rule:${Math.round(clamp(w * .07, 20, 34))}px`;
+  const cap1 = opt.cap || fmtD(m.d);
+  f.innerHTML = `<div class="in"><div class="fr"><div class="ph" style="height:${Math.round(iw * m.ar)}px">${m.v
+      ? `<video muted loop playsinline preload="none" poster="${src(n)}" data-src="${MEDIA}ph-${pad(n)}.mp4"></video><span class="vb">${ICON.play}</span>`
+      : `<img alt="" decoding="async" loading="${opt.eager ? 'eager' : 'lazy'}" src="${src(n)}">`}</div><figcaption>${cap1}</figcaption></div>
+    <div class="bk"><p>${BACK[n] || ''}</p><small>${fmtD(m.d)}</small></div></div>`;
+  f._r = (rnd(n, 2) - .5) * 7 * (opt.rk ?? 1); f._x = (rnd(n, 3) - .5) * VW * .03; f._y = 0; f._base = opt.base || '';
+  f.style.transform = finalT(f);
+  return f;
+}
+const finalT = f => `${f._base} translate(${f._x.toFixed(1)}px, ${f._y.toFixed(1)}px) rotate(${f._r.toFixed(2)}deg)`;
+
+/* toss: a print is thrown in from the side and lands on the paper, its shadow pulling in as it settles */
+const LIFT = '0 2px 4px rgba(26,22,16,.10), 0 10px 20px -4px rgba(26,22,16,.10), 0 40px 60px -10px rgba(26,22,16,.18), 0 80px 120px -30px rgba(26,22,16,.3)';
+const REST = '0 .5px 1px rgba(26,22,16,.14), 0 2px 4px rgba(26,22,16,.07), 0 9px 18px -5px rgba(26,22,16,.12), 0 26px 46px -14px rgba(26,22,16,.2)';
+function toss(el, o = {}) {
+  if (el._tossed) return; el._tossed = true;
+  const rect = el.getBoundingClientRect(), cx = rect.left + rect.width / 2;
+  const side = o.side ?? (cx < VW / 2 ? -1 : 1);
+  const dx = side * (VW * .62 + rect.width * .6), dy = -VH * (.12 + rnd(+el.dataset.n || 7, 5) * .18), dr = side * (16 + rnd(+el.dataset.n || 3, 6) * 14);
+  const from = `${el._base} translate(${(el._x + dx).toFixed(1)}px, ${(el._y + dy).toFixed(1)}px) rotate(${(el._r + dr).toFixed(2)}deg) scale(1.08)`;
+  const over = `${el._base} translate(${el._x.toFixed(1)}px, ${(el._y + 2).toFixed(1)}px) rotate(${(el._r - side * 1.1).toFixed(2)}deg) scale(.995)`;
+  el.classList.add('shown');
+  const dur = o.dur || 760;
+  el.animate([{ transform: from }, { transform: over, offset: .78 }, { transform: finalT(el) }], { duration: dur, easing: 'cubic-bezier(.2, .75, .25, 1)', delay: o.delay || 0, fill: 'backwards' });
+  const face = el.querySelector('.fr, .face');
+  if (face) face.animate([{ boxShadow: LIFT }, { boxShadow: REST }], { duration: dur, easing: 'cubic-bezier(.3, .6, .2, 1)', delay: o.delay || 0, fill: 'backwards' });
+  setTimeout(() => { el._landed = true; if (o.onland) o.onland(); }, (o.delay || 0) + dur * .8);
+}
+
+/* ---------- build the page ---------- */
+const story = $('#story'); let texts = [], wallEl = null;
+function gutter(cls) { const g = document.createElement('div'); g.className = 'g ' + cls; return g; }
+function counterCard(c) {
+  const el = document.createElement('div'); el.className = 'card num'; el.dataset.n = Math.round(c.to * 10) + 900;
+  el.innerHTML = `<div class="face"><b>${c.pre || ''}0${c.suf || ''}</b><span>${c.label}</span></div>`;
+  el._r = (rnd(c.to + 1, 2) - .5) * 5; el._x = 0; el._y = 0; el._base = ''; el.style.transform = finalT(el); el._c = c;
+  return el;
+}
+function ticketCard() {
+  const el = document.createElement('div'); el.className = 'card tk'; el.dataset.n = 777;
+  el.innerHTML = `<div class="face"><div class="main"><div class="lab">Boarding pass</div><div class="route">BOM<i></i>DXB</div><div class="cities"><span>Mumbai</span><span>Dubai</span></div>
+    <div class="row"><div><span class="lab">Passenger</span><b>Sanjay Chauhan</b></div><div><span class="lab">Ticket</span><b>One way</b></div><div><span class="lab">When</span><b>May 2025</b></div></div></div>
+    <div class="stub"><div class="lab">First flight<br>abroad</div><div class="bars"></div></div></div>`;
+  el._r = 3.2; el._x = 0; el._y = 0; el._base = ''; el.style.transform = finalT(el);
+  return el;
+}
+function countUp(el) {
+  const c = el._c, b = el.querySelector('b'), t0 = performance.now(), D = c.to >= 1000 ? 1700 : 1300;
+  const f = t => { const k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 4), v = c.to * e;
+    b.textContent = (c.pre || '') + (c.dec ? v.toFixed(c.dec) : Math.round(v).toLocaleString('en-US')) + (c.suf || '');
+    if (k < 1) requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+}
+function build() {
+  story.innerHTML = ''; texts = [];
+  S.forEach((s, i) => {
+    if (s.mark) { const d = document.createElement('div'); d.className = 'mark'; d.textContent = s.mark; story.appendChild(d); return; }
+    if (s.spread) {
+      const d = document.createElement('section'); d.className = 'spread';
+      s.spread.forEach(n => { const p = makePrint(n, .8, { rk: 1.25 }); if (p) { p._y = (rnd(n, 9) - .5) * VW * .035; p.style.transform = finalT(p); d.appendChild(p); } });
+      story.appendChild(d); return;
+    }
+    if (s.wall) { wallEl = document.createElement('section'); wallEl.id = 'wall'; story.appendChild(wallEl); return; }
+    const sec = document.createElement('section'); sec.className = 'beat';
+    const L = gutter('L'), R = gutter('R'), p = document.createElement('p');
+    p.className = 't' + (s.sign ? ' sign' : '') + (s.big ? ' big' : ''); p.innerHTML = s.t; texts.push(p);
+    const items = [];
+    if (s.ticket) items.push(ticketCard());
+    if (s.num) items.push(counterCard(s.num));
+    (s.ph || []).forEach(n => { const pr = makePrint(n); if (pr) items.push(pr); });
+    // balance the two sides; a single print goes on the side the story is moving to
+    items.forEach((it, k) => ((items.length === 1 ? (i % 2) : k % 2 === 0) ? R : L).appendChild(it));
+    if (!L.children.length && R.children.length) R.classList.remove('R');
+    sec.append(L, p, R); story.appendChild(sec);
+  });
+  // the wall: every photo, in order
+  const all = Object.keys(META).map(Number).filter(n => BACK[n] || n === 121).sort((a, b) => a - b);
+  wallEl.innerHTML = all.map((n, k) => `<a data-n="${n}" style="--r:${((rnd(n, 4) - .5) * 6).toFixed(1)}deg;--d:${(k * 9)}ms"><img alt="" loading="lazy" src="${thumb(n)}"></a>`).join('');
+  const end = document.createElement('div'); end.id = 'end'; story.appendChild(end);
+}
+
+/* ---------- the opening: photos land on a pile, one after another, and the last one is all of us ---------- */
+const RIFFLE = [2, 9, 13, 28, 43, 53, 70, 79, 109, 116, 134, 141];
+let hero = null;
+function buildPile() {
+  const pile = $('#pile'); pile.innerHTML = '';
+  RIFFLE.forEach((n, k) => { const p = makePrint(n, 1.05, { base: 'translate(-50%, -50%)', eager: k > 6 }); p._x = (rnd(n, 7) - .5) * VW * .14; p._y = (rnd(n, 8) - .5) * VH * .1; p._r = (rnd(n, 2) - .5) * 18; p.style.transform = finalT(p); pile.appendChild(p); });
+  const ar = META[115].ar, w = Math.round(Math.min(VW * .52, 980, (VH * .8 - 60) / ar));
+  hero = makePrint(115, 1, { base: 'translate(-50%, -50%)', w, cap: 'Thank you, Zero.', eager: true });
+  hero._x = 0; hero._y = 0; hero._r = -1.6; hero.style.transform = finalT(hero); hero.style.setProperty('--cf', clamp(w * .042, 20, 40).toFixed(1) + 'px');
+  pile.appendChild(hero);
+}
+function riffle() {
+  const ps = [...$('#pile').children]; let t = 0;
+  ps.forEach((p, k) => { const last = k === ps.length - 1; toss(p, { delay: t, dur: last ? 950 : 620, side: k % 2 ? 1 : -1 }); t += last ? 0 : Math.max(70, 210 - k * 18); if (k === ps.length - 2) t += 240; });
+  setTimeout(() => { document.documentElement.classList.remove('lock'); $('#hint').classList.add('on'); }, t + 900);
+}
+
+/* ---------- scroll: land what's coming, light the line in the middle ---------- */
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return; const el = e.target; io.unobserve(el);
+  toss(el, { onland: () => { if (el._c) countUp(el); if (!tip.done && el.classList.contains('pr')) showTip(); } });
+}), { rootMargin: '0px 0px 6% 0px' });
+const vio = new IntersectionObserver(es => es.forEach(e => {
+  const v = e.target; if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause();
+}), { rootMargin: '10% 0px' });
+const wio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { wallEl.classList.add('go'); wio.disconnect(); } }), { rootMargin: '0px 0px -15% 0px' });
+const tip = { done: false };
+function showTip() { tip.done = true; $('#tip').classList.add('on'); tip.t = setTimeout(() => $('#tip').classList.remove('on'), 7000); }
+function observe() {
+  document.querySelectorAll('#story .pr, #story .card').forEach(el => io.observe(el));
+  document.querySelectorAll('.pr video').forEach(v => vio.observe(v));
+  wio.observe(wallEl);
+}
+let lit = -1, ticking = false;
+function light() {
+  ticking = false; const mid = VH * .5; let best = -1, bd = VH * .42;
+  texts.forEach((p, i) => { const r = p.getBoundingClientRect(); const d = Math.abs(r.top + r.height / 2 - mid); if (d < bd) { bd = d; best = i; } });
+  if (best !== lit) { if (texts[lit]) texts[lit].classList.remove('on'); if (texts[best]) texts[best].classList.add('on'); lit = best; }
+  if (scrollY > VH * .3) $('#hint').classList.remove('on');
+}
+addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(light); } }, { passive: true });
+
+/* ---------- click turns a photo over, double-click opens it ---------- */
+function fitBack(f) {
+  if (f._fit) return; f._fit = true;
+  const bk = f.querySelector('.bk'), p = bk.querySelector('p'); let fs = clamp(f.offsetWidth * .062, 13, 26);
+  p.style.setProperty('--hf', fs + 'px');
+  while (fs > 10 && bk.scrollHeight > bk.clientHeight + 1) { fs -= 1; p.style.setProperty('--hf', fs + 'px'); }
+}
+let clickT = null;
+document.addEventListener('click', e => {
+  const f = e.target.closest('.pr'); if (!f || lbO) return;
+  const wallA = e.target.closest('#wall a'); if (wallA) return;
+  clearTimeout(clickT);
+  clickT = setTimeout(() => { fitBack(f); f.classList.toggle('flip'); clearTimeout(tip.t); $('#tip').classList.remove('on'); }, 230);
+});
+document.addEventListener('dblclick', e => {
+  clearTimeout(clickT);
+  const f = e.target.closest('.pr'); if (f && !lbO) { if (f.classList.contains('flip')) f.classList.remove('flip'); openPhoto(f); }
+});
+document.addEventListener('click', e => { const a = e.target.closest('#wall a'); if (a && !lbO) openPhoto(a); });
+
+/* ---------- the overlay: the print lifts off the paper into the middle ---------- */
+const lb = $('#lb'), lbCard = lb.querySelector('.card2'); let lbO = null;
+const EASE = 'cubic-bezier(.22, 1, .3, 1)';
+function fromRect(el, cw, ch) {
+  const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const rot = el._r || parseFloat(getComputedStyle(el).rotate) || 0, w = el.offsetWidth;
+  return `translate(${cx - cw / 2}px, ${cy - ch / 2}px) rotate(${rot}deg) scale(${w / cw})`;
+}
+function openPhoto(el) {
+  const n = +el.dataset.n, m = META[n]; if (!m) return; lbO = el;
+  const cap = fmtD(m.d), capH = 52, ar = m.ar;
+  const iw = Math.min(VW * .8 - 28, (VH * .86 - 14 - capH) / ar), cw = iw + 28, ch = iw * ar + 14 + capH;
+  let media;
+  if (m.v) { media = document.createElement('video'); Object.assign(media, { playsInline: true, preload: 'auto' }); media.poster = src(n); media.src = [98, 99].includes(n) ? `${MEDIA}ph-${pad(n)}.mp4` : `${MEDIA}ph-${pad(n)}-full.mp4`; }
+  else { media = new Image(); media.src = src(n); }
+  media.style.height = Math.round(iw * ar) + 'px';
+  lbCard.innerHTML = ''; lbCard.appendChild(media); const pEl = document.createElement('p'); pEl.textContent = cap; lbCard.appendChild(pEl);
+  if (m.v) addPlayer(media);
+  lbCard.style.width = cw + 'px';
+  lbCard.style.transition = 'none'; lbCard.style.transform = fromRect(el, cw, ch); lbCard.getBoundingClientRect();
+  el.style.visibility = 'hidden'; document.documentElement.classList.add('lock'); lb.classList.add('on');
+  lbCard.style.transition = `transform .8s ${EASE}`; lbCard.style.transform = `translate(${(VW - cw) / 2}px, ${(VH - ch) / 2}px) rotate(0deg) scale(1)`;
+  lbCard._cw = cw; lbCard._ch = ch;
+  if (m.v) { duck(true); media.play().catch(() => { media.muted = true; media.play().catch(() => {}); }); }
+}
+function closePhoto() {
+  const el = lbO; if (!el || lb.classList.contains('closing')) return;
+  lb.classList.remove('on'); lb.classList.add('closing');
+  lbCard.style.transition = `transform .62s ${EASE}`; lbCard.style.transform = fromRect(el, lbCard._cw, lbCard._ch);
+  const v = lbCard.querySelector('video'); if (v) { v.pause(); duck(false); }
+  setTimeout(() => { el.style.visibility = ''; lb.classList.remove('closing'); lbCard.innerHTML = ''; lbO = null; document.documentElement.classList.remove('lock'); }, 600);
+}
+lb.addEventListener('click', e => { if (e.target.closest('.ctl')) return; e.stopPropagation(); closePhoto(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') closePhoto(); });
+const mmss = t => { t = Math.max(0, Math.floor(t || 0)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+function addPlayer(v) {
+  const c = document.createElement('div'); c.className = 'ctl';
+  c.innerHTML = `<button class="pp" aria-label="Play or pause">${ICON.pause}</button><span class="tm">0:00 / 0:00</span><span class="bar"><i><b></b></i></span><button class="mu" aria-label="Sound">${ICON.on}</button>`;
+  lbCard.appendChild(c);
+  const pp = c.querySelector('.pp'), tm = c.querySelector('.tm'), bar = c.querySelector('.bar'), fill = c.querySelector('b'), mu = c.querySelector('.mu');
+  const sync = () => { pp.innerHTML = v.paused ? ICON.play : ICON.pause; mu.innerHTML = v.muted ? ICON.off : ICON.on;
+    tm.textContent = `${mmss(v.currentTime)} / ${mmss(v.duration)}`; fill.style.width = (v.duration ? v.currentTime / v.duration * 100 : 0) + '%'; };
+  ['timeupdate', 'play', 'pause', 'volumechange', 'loadedmetadata'].forEach(ev => v.addEventListener(ev, sync));
+  v.addEventListener('ended', () => { v.currentTime = 0; sync(); });
+  pp.onclick = () => { v.paused ? v.play() : v.pause(); };
+  mu.onclick = () => { v.muted = !v.muted; };
+  v.addEventListener('click', e => { e.stopPropagation(); v.paused ? v.play() : v.pause(); });
+  const seek = e => { const r = bar.getBoundingClientRect(); if (v.duration) v.currentTime = clamp((e.clientX - r.left) / r.width, 0, 1) * v.duration; };
+  bar.addEventListener('pointerdown', e => { seek(e); bar.setPointerCapture(e.pointerId); bar.onpointermove = seek; });
+  bar.addEventListener('pointerup', () => { bar.onpointermove = null; });
+  sync();
+}
+
+/* ---------- the song: the official video, through YouTube's own player, under the story ---------- */
+const music = { player: null, ready: false, want: false, on: true };
+window.onYouTubeIframeAPIReady = () => {
+  music.player = new YT.Player('yt', { width: 2, height: 2, videoId: 'RgKAFK5djSk', playerVars: { playsinline: 1, controls: 0, disablekb: 1, rel: 0, loop: 1, playlist: 'RgKAFK5djSk' },
+    events: { onReady: () => { music.ready = true; music.player.setVolume(0); if (music.want) startMusic(); }, onError: () => { music.dead = true; $('#sound').classList.remove('on'); } } });
+};
+{ const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s); }
+function fadeTo(v, ms = 2200) { const p = music.player; if (!p || !p.getVolume) return; const a = p.getVolume(), t0 = performance.now();
+  (function f(t) { const k = Math.min(1, (t - t0) / ms); p.setVolume(Math.round(a + (v - a) * k)); if (k < 1) requestAnimationFrame(f); else if (v === 0) p.pauseVideo(); })(t0); }
+function startMusic() { music.want = true; if (!music.ready || music.dead) return; music.player.playVideo(); fadeTo(42); $('#sound').classList.add('on'); }
+function duck(on) { if (!music.player || !music.ready || !music.on) return; fadeTo(on ? 0 : 42, on ? 500 : 1600); if (!on) music.player.playVideo(); }
+$('#sound').addEventListener('click', () => { if (!music.player) return; music.on = !music.on; $('#sound').classList.toggle('mute', !music.on); if (music.on) { music.player.playVideo(); fadeTo(42, 900); } else fadeTo(0, 700); });
+
+/* ---------- start ---------- */
+document.documentElement.classList.add('lock');
+sizes();
+Promise.all([fetch('meta.json').then(r => r.json()), document.fonts.load("400 20px 'STK Bureau Serif'"), document.fonts.load("20px 'Homemade Apple'")]).then(([m]) => {
+  META = m; build(); buildPile(); observe(); light();
+});
+$('#go').addEventListener('click', () => {
+  startMusic(); $('#gate').classList.add('up'); scrollTo(0, 0);
+  setTimeout(riffle, 380);
+});
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (Math.abs(innerWidth - VW) > 40) location.reload(); }, 300); });
+</script>
+</body>
+</html>
