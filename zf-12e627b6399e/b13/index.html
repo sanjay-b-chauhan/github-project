@@ -727,7 +727,9 @@ function observe() {
 let lit = -1, ticking = false;
 function light() {
   ticking = false; const mid = VH * .5; let best = -1, bd = VH * .42;
-  texts.forEach((p, i) => { const r = p.getBoundingClientRect(); const d = Math.abs(r.top + r.height / 2 - mid); if (d < bd) { bd = d; best = i; } });
+  let near = -1, nd = 1e9;
+  texts.forEach((p, i) => { const r = p.getBoundingClientRect(); const d = Math.abs(r.top + r.height / 2 - mid); if (d < bd) { bd = d; best = i; } if (d < nd) { nd = d; near = i; } });
+  if (texts[near]) setWhen(texts[near]._d);
   if (best !== lit) { if (texts[lit]) texts[lit].classList.remove('on'); if (texts[best]) { texts[best].classList.add('on'); setWhen(texts[best]._d); } lit = best; }
   ring.style.strokeDashoffset = (1 - clamp(scrollY / Math.max(1, document.documentElement.scrollHeight - VH), 0, 1)).toFixed(4);
   if (scrollY > VH * .3) $('#hint').classList.remove('on');
