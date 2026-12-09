@@ -329,6 +329,7 @@
   #when .tt.on { opacity: 1; scale: 1; }
   #when .sc { display: flex; align-items: center; gap: 4px; min-width: 40px; font: 500 11px/1 'Geist Mono', monospace; letter-spacing: .07em; color: var(--mute); }
   #when .sc svg { width: 13px; height: 13px; color: var(--or); }
+  #psst { pointer-events: none; }
   #me { position: fixed; z-index: 26; right: 16px; top: 16px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; background: #fff; box-shadow: 0 0 0 2.5px #fffaf3, 0 0 0 3.5px rgba(74, 42, 18, .16), 0 6px 14px -6px rgba(74, 42, 18, .45);
     translate: 0 -80px; transition: translate .6s cubic-bezier(.2, .9, .25, 1) .2s, scale .35s cubic-bezier(.3, 1.4, .5, 1); }
   #me.on { translate: 0 0; } #me:hover { scale: 1.08; } #me:active { scale: .96; }
@@ -358,6 +359,33 @@
   #menote > span { text-align: left; }
   #menote small { margin-top: 8px; margin-right: 6px; font: 500 10px/1 'Geist Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--cap); }
   html.lock #me, html.lock #when { pointer-events: none; }
+
+  /* ---------- b15: secrets you can actually find ---------- */
+  #when .sc { cursor: pointer; border: 1px solid rgba(74, 42, 18, .16); background: #fffaf3; height: 28px; padding: 0 10px 0 8px; border-radius: 9px; color: var(--ink); transition: scale .3s cubic-bezier(.3, 1.4, .5, 1); }
+  #when .sc:hover { scale: 1.06; } #when .sc:active { scale: .96; }
+  #when .sc svg { animation: twinkle 2.6s ease-in-out infinite; }
+  @keyframes twinkle { 0%, 100% { rotate: 0deg; scale: 1; } 50% { rotate: 18deg; scale: 1.18; } }
+  #secrets { position: fixed; z-index: 28; left: 50%; top: 62px; width: 330px; padding: 18px 20px 16px; background: #fffaf3; border-radius: 4px; rotate: -1deg;
+    box-shadow: 0 0 0 .5px rgba(74, 42, 18, .16), 0 2px 3px rgba(74, 42, 18, .14), 0 18px 36px -12px rgba(74, 42, 18, .35);
+    translate: -50% 0; transform-origin: 50% 0; opacity: 0; scale: .7; pointer-events: none; transition: opacity .2s, scale .45s cubic-bezier(.3, 1.35, .5, 1); }
+  #secrets.on { opacity: 1; scale: 1; pointer-events: auto; }
+  #secrets h5 { margin: 0 0 12px; font: 400 23px/1.1 var(--fh); color: var(--or); }
+  #secrets ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+  #secrets li { display: grid; grid-template-columns: 22px 1fr; align-items: start; font: 400 19px/1.15 var(--fh); color: var(--mute); }
+  #secrets li i { font-style: normal; color: rgba(74, 42, 18, .35); }
+  #secrets li.y { color: var(--ink); } #secrets li.y i { color: var(--mintd); }
+  #secrets p { margin: 14px 0 0; font: 500 10.5px/1 'Geist Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--cap); }
+  #secrets p b { color: var(--or); }
+  #psst { left: 50%; top: 62px; margin-left: 100px; flex-direction: column; align-items: flex-start; gap: 0; opacity: 0; scale: .6; transform-origin: 10% 0; transition: opacity .2s, scale .45s cubic-bezier(.3, 1.35, .5, 1); }
+  #psst.on { opacity: 1; scale: 1; }
+  #psst .ar { width: 40px; height: 32px; margin-left: 130px; transform: scaleY(-1) rotate(10deg); order: -1; }
+  .nudge { position: absolute; z-index: 17; left: 0; top: 0; display: flex; align-items: center; gap: 4px; pointer-events: none; white-space: nowrap; font: 400 21px/1.1 var(--fh); color: var(--or); opacity: 0; scale: .7; transition: opacity .25s, scale .5s cubic-bezier(.3, 1.35, .5, 1); }
+  .nudge.on { opacity: 1; scale: 1; }
+  .nudge svg { width: 46px; height: 30px; flex: none; }
+  .nudge svg path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .7s cubic-bezier(.6, 0, .3, 1) .2s; }
+  .nudge.on svg path { stroke-dashoffset: 0; }
+  .nudge.l { transform-origin: 0 50%; } .nudge.t { flex-direction: column; transform-origin: 50% 100%; }
+  html.f-stub .nudge[data-k="stub"], html.f-plane .nudge[data-k="plane"], html.f-count .nudge[data-k="count"], html.f-drag .nudge[data-k="drag"] { display: none; }
 </style>
 </head>
 <body>
@@ -374,7 +402,9 @@
 <div id="stamp" class="slab">b15</div>
 <button id="tuneb" class="slab" aria-label="Tune"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Tune</button>
 <aside id="tune" aria-label="Tune"></aside>
-<div id="when"><span class="dw"><span class="d">may 2025</span></span><div class="tr"><i class="fill"></i><div class="tk"></div><b class="pin"></b><em class="tt"></em></div><span class="sc"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6.2 6.6.7-4.9 4.5 1.4 6.6L12 17.2l-5.9 3.3 1.4-6.6-4.9-4.5 6.6-.7z"/></svg><span>0/7</span></span></div>
+<div id="when"><span class="dw"><span class="d">may 2025</span></span><div class="tr"><i class="fill"></i><div class="tk"></div><b class="pin"></b><em class="tt"></em></div><button class="sc" aria-label="Secrets"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6.2 6.6.7-4.9 4.5 1.4 6.6L12 17.2l-5.9 3.3 1.4-6.6-4.9-4.5 6.6-.7z"/></svg><span>0/7</span></button></div>
+<div id="secrets"><h5>7 secrets hidden on this page</h5><ol></ol><p>found <b>0</b> of 7</p></div>
+<div id="psst" class="note"><svg class="ar" viewBox="0 0 50 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M6 36c14 0 28-8 34-26M33 13l7-6 4 9"/></svg><span>psst. there are 7 secrets on this page.<br>click the star to see them.</span></div>
 <button id="me" aria-label="A note from Sanjay"><img src="m/me.jpg" alt="Sanjay"></button><div id="menote" class="note"><svg class="ar" viewBox="0 0 50 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M6 36c14 0 28-8 34-26M33 13l7-6 4 9"/></svg><span></span><small></small></div>
 <div id="egg" class="note"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6.2 6.6.7-4.9 4.5 1.4 6.6L12 17.2l-5.9 3.3 1.4-6.6-4.9-4.5 6.6-.7z"/></svg><b></b><span></span></div>
 <div id="flyp"><svg viewBox="0 0 24 24" fill="currentColor"><path transform="rotate(90 12 12)" d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></div>
@@ -1059,7 +1089,7 @@ function egg(k) {
   if (found.has(k)) return; found.add(k); const n = found.size, e = $('#egg');
   e.querySelector('b').textContent = `secret ${n} of ${NE}`; e.querySelector('span').textContent = EGGS[k];
   $('#tip').classList.remove('on'); $('#hint').classList.remove('on'); e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 4200);
-  const sc = $('#when .sc'); sc.lastChild.textContent = `${n}/${NE}`; sc.classList.add('on');
+  const sc = $('#when .sc'); sc.lastChild.textContent = `${n}/${NE}`; sc.classList.add('on'); document.documentElement.classList.add('f-' + k); listSecrets(); $('#psst').classList.remove('on');
   if (HAS()) gsap.fromTo(sc, { scale: 1.6 }, { scale: 1, duration: .7, ease: 'elastic.out(1, .45)' });
   const f = $('#paint .found'); if (f) f.innerHTML = n === NE ? `You found all ${NE}. Okay, you know me too well.` : `There are ${NE} little secrets on this page. You found <b>${n}</b>.`;
 }
@@ -1260,11 +1290,53 @@ function setupMe() {
   let y0 = 0; addEventListener('scroll', () => { if (n.classList.contains('on') && Math.abs(scrollY - y0) > VH * .5) hide(); if (!n.classList.contains('on')) y0 = scrollY; }, { passive: true });
 }
 
+/* ---------- b15: secrets you can actually find ---------- */
+const HOW = { drag: 'pick up any photo and throw it', zero: 'type z, e, r, o on your keyboard', plane: 'click the plane on my boarding pass', stub: 'tear the stub off my boarding pass',
+  count: 'click one of the big numbers', stamp: 'click the b15 tag, bottom right, five times', me: 'click my photo and read every note' };
+const FOUNDTXT = { drag: 'you threw a photo', zero: 'you typed zero', plane: 'you flew the plane', stub: 'you tore the stub', count: 'you counted again', stamp: 'you stamped the build', me: 'you read all my notes' };
+function listSecrets() {
+  $('#secrets ol').innerHTML = Object.keys(EGGS).map(k => found.has(k) ? `<li class="y"><i>✓</i>${FOUNDTXT[k]}</li>` : `<li><i>?</i>${HOW[k]}</li>`).join('');
+  $('#secrets p b').textContent = found.size;
+  if (found.size === NE) $('#secrets h5').textContent = 'all 7 found. you know me too well 😄';
+}
+const ARL = '<svg viewBox="0 0 46 30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M44 20C32 26 16 24 5 12M5 12l1 9M5 12l9 0"/></svg>';
+const ARD = '<svg viewBox="0 0 46 30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M8 3c8 4 16 12 18 24M26 27l-7-4M26 27l4-7"/></svg>';
+const nudges = [];
+function nudge(target, k, text, side) {
+  if (!target) return; const n = document.createElement('div'); n.className = 'nudge ' + side; n.dataset.k = k;
+  n.innerHTML = side === 'l' ? ARL + `<span>${text}</span>` : `<span>${text}</span>` + ARD; document.body.appendChild(n); n._t = target; nudges.push(n);
+}
+function placeNudges() {
+  nudges.forEach(n => { const t = n._t, r = t.getBoundingClientRect(); if (!r.width) return;
+    const vis = r.bottom > VH * .12 && r.top < VH * .88 && (!t.closest('.pr, .card') || t.closest('.pr, .card')._landed) && !document.documentElement.classList.contains('lock');
+    if (n.dataset.k === 'plane') { n.style.left = (r.left + r.width / 2 - n.offsetWidth * .62) + 'px'; n.style.top = (r.top + scrollY - n.offsetHeight - VW * .045) + 'px'; }
+    else { n.style.left = (r.right + 10) + 'px'; n.style.top = (r.top + scrollY + r.height * .5 - n.offsetHeight / 2) + 'px'; }
+    n.classList.toggle('on', vis); });
+}
+function setupNudges() {
+  const tk = $('.card.tk');
+  if (tk) { nudge(tk.querySelector('.stub'), 'stub', 'tear me off', 'l'); nudge(tk.querySelector('.path svg'), 'plane', 'click the plane', 't'); }
+  nudge($('.card.num .face'), 'count', 'click it. it counts again.', 'l');
+  nudge($('#pile .pr:last-child') || $('#pile .pr'), 'drag', 'you can pick me up', 'l');
+  placeNudges();
+  addEventListener('scroll', () => requestAnimationFrame(placeNudges), { passive: true }); addEventListener('resize', placeNudges);
+  setInterval(placeNudges, 700);
+  listSecrets();
+  const sc = $('#when .sc'), box = $('#secrets');
+  sc.addEventListener('click', e => { e.stopPropagation(); $('#psst').classList.remove('on'); box.classList.toggle('on'); });
+  box.addEventListener('click', e => e.stopPropagation());
+  addEventListener('click', () => box.classList.remove('on')); addEventListener('keydown', e => { if (e.key === 'Escape') box.classList.remove('on'); });
+  // once, a little into the story: point at the star
+  let shown = false;
+  addEventListener('scroll', () => { if (shown || scrollY < VH * 2.2 || document.documentElement.classList.contains('lock')) return; shown = true;
+    if (found.size >= 2) return; const p = $('#psst'); p.classList.add('on'); setTimeout(() => p.classList.remove('on'), 8000); }, { passive: true });
+}
+
 /* ---------- start ---------- */
 setupTune(); setupTimeline(); setupMe(); document.documentElement.classList.add('lock', 'wait'); setTimeout(() => document.documentElement.classList.remove('wait'), 5000);
 sizes();
 Promise.all([fetch('meta.json').then(r => r.json()), document.fonts.load("400 20px 'STK Bureau Serif'"), document.fonts.load("500 20px 'STK Bureau Serif'"), document.fonts.load("600 20px Geist"), document.fonts.load("20px Mansalva")]).then(([m]) => {
-  META = m; build(); buildPile(); observe(); light(); setupPaint(); setupMotion();
+  META = m; build(); buildPile(); observe(); light(); setupPaint(); setupMotion(); setupNudges();
 });
 $('#go').addEventListener('click', () => {
   startMusic(); $('#gate').classList.add('up'); $('#when').classList.add('on'); $('#me').classList.add('on'); scrollTo(0, 0);
