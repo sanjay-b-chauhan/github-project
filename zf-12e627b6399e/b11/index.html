@@ -116,7 +116,7 @@
   .tk .sb { flex: 1; padding: calc(var(--kw) * .032) calc(var(--kw) * .03) calc(var(--kw) * .028) calc(var(--kw) * .038); display: grid; grid-template-columns: 1fr 1fr; align-content: space-between; gap: calc(var(--kw) * .022) 10px; }
   .tk .sb .full { grid-column: 1 / -1; }
   .tk .sb .code2 { display: block; margin-top: 6px; font: 800 calc(var(--kw) * .036)/1 Nunito, sans-serif; letter-spacing: -.02em; }
-  .tk .stamp { position: absolute; left: calc(var(--px) - var(--kw) * .19); top: calc(var(--kw) * .11); width: calc(var(--kw) * .15); height: calc(var(--kw) * .15); border-radius: 50%; color: var(--g);
+  .tk .stamp { position: absolute; left: calc(var(--px) * .5 - var(--kw) * .02); top: calc(var(--kw) * .088); width: calc(var(--kw) * .13); height: calc(var(--kw) * .13); border-radius: 50%; color: var(--g);
     border: 2px solid currentColor; box-shadow: inset 0 0 0 4px #fbfbf8, inset 0 0 0 5.5px currentColor; display: grid; place-items: center; text-align: center;
     font: 800 calc(var(--kw) * .016)/1.2 Nunito, sans-serif; letter-spacing: .08em; text-transform: uppercase; rotate: -14deg; opacity: .78; mix-blend-mode: multiply; }
 
@@ -752,10 +752,11 @@ function setupPaint() {
   let ready = 0, painted = 0, dirty = false;
   const draw = () => {
     if (ready < 2) return;
-    lx.globalCompositeOperation = 'source-over'; lx.clearRect(0, 0, cv.width, cv.height); lx.drawImage(photo, 0, 0, cv.width, cv.height);
+    // painted: the real photo with a faint pencil line left in it. unpainted: the sketch
+    lx.globalCompositeOperation = 'source-over'; lx.globalAlpha = 1; lx.clearRect(0, 0, cv.width, cv.height); lx.drawImage(photo, 0, 0, cv.width, cv.height);
+    lx.globalCompositeOperation = 'multiply'; lx.globalAlpha = .28; lx.drawImage(sketch, 0, 0, cv.width, cv.height); lx.globalAlpha = 1;
     lx.globalCompositeOperation = 'destination-in'; lx.drawImage(mask, 0, 0);
-    ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.drawImage(layer, 0, 0);
-    ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = .9; ctx.drawImage(sketch, 0, 0, cv.width, cv.height); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(sketch, 0, 0, cv.width, cv.height); ctx.drawImage(layer, 0, 0);
   };
   const measure = () => { px.clearRect(0, 0, 64, 48); px.drawImage(mask, 0, 0, 64, 48); const d = px.getImageData(0, 0, 64, 48).data; let a = 0; for (let i = 3; i < d.length; i += 4) a += d[i]; painted = a / (64 * 48 * 255);
     const v = Math.min(100, Math.round(painted * 100 / .92)); pct.textContent = v + '% painted'; if (v >= 60) done.classList.add('on'); };
