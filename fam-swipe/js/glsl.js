@@ -381,19 +381,6 @@ const float TL=184.,TX=14.,EYE=1500.;
 // Fam 3.0 holographic foil: gold to pink to blue, it follows the tilt
 vec3 holo(float x){ x=fract(x)*3.; const vec3 G=vec3(1.,.80,.16),K=vec3(1.,.26,.50),B=vec3(.36,.56,1.);
   return x<1.?mix(G,K,smoothstep(0.,1.,x)):x<2.?mix(K,B,smoothstep(1.,2.,x)):mix(B,G,smoothstep(2.,3.,x)); }
-// Fam 3.0 ground on its dark sheet: a navy field of dots that breathes, a slow ribbon of light, and a ripple where the ticket lands
-float ring(vec2 c,vec2 at,float T){ if(T<0.)return 0.; float d=length(c-at); float t=T-d/430.; if(t<=0.)return 0.; return sin(10.5*t)*exp(-4.4*t)*exp(-d/900.)*smoothstep(0.,.12,t); }
-vec3 ground(vec2 p,out float lit){ lit=0.; vec2 q=p*uS5.x; const float P=9.; vec2 id=floor(q/P); vec2 l=q-id*P-P*.5; vec2 c=(id+.5)*P; if(length(l)>4.6)return vec3(.078,.098,.145);
-  float tw=pow(max(0.,sin(uTime*(.22+.4*hash(id+7.))+hash(id)*6.283)),10.)*step(.62,hash(id+3.));
-  vec2 st=(c+uS6.xy*.5)*vec2(402.,874.)/uS6.xy; float s=(st.y-437.)/437.; float T=uTime;
-  float xc=201.+150.*tanh(2.3*sin(.09*T+.9))+30.*sin(s*2.5-.2*T), w=104.+18.*sin(s*2.1+.3*T);
-  float dd=(st.x-xc)/w+.55*(noise(st/120.+T*.05)-.5), fl=.74+.26*cos(6.283*(st.y/437.-.05*T)+1.2*(noise(st/150.+7.)-.5)); float rb=min(1.,exp(-dd*dd)*fl);
-  vec2 at=uS5.zw; float w1=ring(c,at,uS5.y), w2=.55*ring(c,at,uS5.y-.34), W=w1+w2; vec2 dir=(c-at)/max(length(c-at),1.); vec2 sh=dir*clamp(W*4.2,-3.,3.);
-  lit=min(1.,max(0.,W)*1.05); float R=1.05*(1.+.25*lit)*(1.+.12*tw);
-  float m=clamp((R-length(l-sh))*uS6.z+.5,0.,1.);
-  float a=clamp(.11+.20*rb+.55*tw+.85*lit,0.,.9)*m;
-  vec3 ink=mix(vec3(.90,.92,.97),holo(length(c-at)*.0022-uS5.y*.45),smoothstep(.05,.5,lit));
-  return mix(vec3(.078,.098,.145),ink,a); }
 float rag(float y){ return 1.4*noise(vec2(y*.42,3.))+.8*noise(vec2(y*1.6,7.))+.45*noise(vec2(y*4.8,1.)); } // where the paper gave
 float slipD(vec2 t){ float teeth=abs(fract(t.y/5.75)-.5)*5.; return max(abs(t.y)-46.,max(t.x-TL+teeth,TX+rag(t.y)-t.x)); }
 mat3 sheetM(){ float a=uS4.x,b=uS3.z+uS4.y,r=uS.w; float ca=cos(a),sa=sin(a),cb=cos(b),sb=sin(b),cr=cos(r),sr=sin(r);
@@ -401,7 +388,7 @@ mat3 sheetM(){ float a=uS4.x,b=uS3.z+uS4.y,r=uS.w; float ca=cos(a),sa=sin(a),cb=
 // where a ray meets the sheet, in the ticket's own units
 vec2 hit(vec3 o,vec3 d,mat3 M,vec3 C,out float z){ vec3 N=M[2]; float dn=dot(d,N); float t=abs(dn)>1e-4?dot(C-o,N)/dn:-1.; if(t<0.)t=1e6; vec3 X=o+d*t; vec3 l=transpose(M)*(X-C)/uS.z; z=X.z; vec2 q=l.xy; q.y+=uS3.x*pow(sat((q.x+85.)/170.),2.)*7.; return q+vec2((TX+TL)*.5,0.); }
 void main(){ vec2 p=vP; vec4 c=vec4(0.); mat3 M=sheetM(); vec3 N=M[2]; vec3 C=vec3(uS.xy,0.); vec3 L=normalize(vec3(-.35-uLight.x,.72+uLight.y,.60));
-  { float z; vec2 ts=hit(vec3(p,-uS2.x),L,M,C,z); float ds=slipD(ts)*uS.z; float bl=2.+uS2.x*.36; c=vec4(vec3(.03,.025,.02),1.)*(.24-.0012*uS2.x)*smoothstep(bl,-bl,ds); } // the shadow it throws on the page below
+  { float z; vec2 ts=hit(vec3(p,-uS2.x),L,M,C,z); float ds=slipD(ts)*uS.z; float bl=2.5+uS2.x*.5; c=vec4(vec3(.05,.045,.04),1.)*(.20-.0011*uS2.x)*smoothstep(bl,-bl,ds); } // the shadow it throws on the page below
   vec3 eye=vec3(0.,0.,EYE); float z; vec2 t=hit(eye,normalize(vec3(p,0.)-eye),M,C,z); float d=slipD(t); float fw=max(fwidth(d),1e-3); float al=sat(.5-d/fw);
   float te=t.x-(TX+rag(t.y)); float fuzz=smoothstep(1.2,0.,-te)*step(.62,noise(vec2(t.y*11.,0.)))*step(abs(t.y),45.)*step(-1.2,te); al=max(al,fuzz*.85*step(d,1.2+fw)); // fibres stand off the torn edge
   if(al>0.){ bool back=dot(N,normalize(eye-vec3(p,0.)))<0.; float ph=t.x*.05-uTime*13.; vec3 n=normalize(N+M*vec3(.45*uS2.y*cos(ph),.04*uS3.x,0.)); if(back)n=-n;
@@ -414,16 +401,17 @@ void main(){ vec2 p=vP; vec4 c=vec4(0.); mat3 M=sheetM(); vec3 N=M[2]; vec3 C=ve
         vec3 nb=normalize(n+M*vec3(-hx,-hy,0.)*1.9); // the letters are pressed up out of the paper
         float ph=dot(t,vec2(.006,.011))+1.7*(uS4.y-uS4.x)+.35*dot(nb.xy,vec2(1.,.6))+.10*sin(uTime*.7)+uS2.z*.6;
         float spec=pow(sat(dot(nb,normalize(L+vec3(0.,0.,1.)))),26.); float gr2=.5+.5*sin(dot(t,vec2(2.6,1.3))*3.1+ph*26.);
-        float side=dot(nb-n,L)*2.2; vec3 hc=holo(ph); hc=mix(vec3(dot(hc,vec3(.33))),hc,1.45); vec3 foil=sat(hc)*(.30+.62*li+.55*side)+holo(ph+.33)*gr2*.12+vec3(1.)*spec*1.1; foil=mix(foil,foil*vec3(.55,.52,.62),sat(-side*1.5)); foil*=.92+.12*gr;
-        vec2 fc=floor(t*1.4); float fh=hash(fc+17.); foil+=vec3(1.)*pow(sat(1.-abs(fract(fh*9.+ph*3.)-.5)*12.),3.)*step(.86,fh)*.8; // glitter flakes flash when the tilt lines up
-        float under=texture(uTicket,tu+vec2(.9/TL,-.9/92.)).b; pc*=1.-.22*under*(1.-a.b); // the raised letters cast a little shadow on the paper
-        pc=mix(pc,foil,a.b*cz); float f=texture(uFoil,(zq+Z)/(2.*Z)).a; vec3 fo=sp*vec3(.70,.71,.73)*.80+vec3(.15,.152,.158); pc=mix(pc,fo,smoothstep(.25,.7,f)*cz); }
+        vec3 ink=vec3(.018,.017,.016)*(.80+.30*li)+vec3(1.)*spec*.16; // plain black print, a little gloss
+        float bx=(t.x-TX)/(TL-TX)+.30*(t.y/46.);
+        float on=sat(length(uS4.xy)*6.+uS4.z*2.5), band=exp(-pow((bx-(.5+2.8*(uS4.y-.6*uS4.x)))/.17,2.))*on+exp(-pow((bx-uS2.z)/.15,2.))*step(-.7,uS2.z); // the shine only lives where the light catches it: when you turn it, and once as it lands
+        vec3 foil=mix(ink,holo(ph+bx*.9)*(.80+.45*spec)+vec3(1.)*spec*.55,sat(band));
+        pc=mix(pc,foil,sat(a.b*1.45)*cz); float f=texture(uFoil,(zq+Z)/(2.*Z)).a; vec3 fo=sp*vec3(.70,.71,.73)*.80+vec3(.15,.152,.158); pc=mix(pc,fo,smoothstep(.25,.7,f)*cz); }
       float sh=(t.x+t.y*.55)/TL-uS2.z; pc+=vec3(1.,.97,.92)*exp(-sh*sh*40.)*.16*(1.-.6*a.b); } // one slow pass of light when it lands
     else pc*=1.-.07*texture(uTicket,vec2(t.x/TL,(t.y+46.)/92.)).r; // the print shows faintly through the back
     if(te<2.4){ float fb=smoothstep(2.4,0.,te)*(.55+.45*noise(vec2(t.y*7.,te*3.))); pc=mix(pc,vec3(.97,.965,.94)*(li+.06),fb*.8); } // torn paper is whiter inside
     pc+=sp*.035+vec3(1.)*pow(sat(dot(n,normalize(L+vec3(0.,0.,1.)))),40.)*.06; // thermal paper has a faint gloss
     c=over(vec4(pc,1.)*al,c); }
-  put(c); float lit; vec3 gd=ground(p,lit); o+=vec4(gd,1.)*uS3.y*(1.-o.a); }`; // the room becomes Fam's navy sheet with its living dots // a veil of the page itself behind it, so the ticket has the stage
+  put(c); o+=vec4(vec3(.835,.826,.806),1.)*uS3.y*(1.-o.a); }`; // the page goes one shade deeper in its own tone, flat, so the paper stands out // a veil of the page itself behind it, so the ticket has the stage
 
 // ------------------------------------------------------------------ confetti: two-sided paper, foil and streamers, each a strip that can twist, in 3D
 export const CONF_V = `#version 300 es
