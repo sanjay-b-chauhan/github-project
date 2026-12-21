@@ -375,12 +375,22 @@ void main(){ vec2 q=gl_PointCoord*2.-1.; q.y=-q.y; int k=int(vK.x+.5); if(k==0){
 
 // ------------------------------------------------------------------ the ticket, torn free: it flies to the middle, turns over once, and lands
 export const SLIP = SHARED + `
-uniform sampler2D uTicket,uFoil; uniform vec4 uS,uS2,uS3,uS4,uS5,uS6; // centre, scale, spin | height, flutter, sheen, turn | bow, veil | tilt toward you
+uniform sampler2D uTicket,uFoil; uniform vec4 uS,uS2,uS3,uS4,uS5,uS6,uS7; uniform sampler2D uScene; // centre, scale, spin | height, flutter, sheen, turn | bow, veil | tilt toward you
 const float TL=184.,TX=14.,EYE=1500.;
 
 // Fam 3.0 holographic foil: gold to pink to blue, it follows the tilt
 vec3 holo(float x){ x=fract(x)*3.; const vec3 G=vec3(1.,.80,.16),K=vec3(1.,.26,.50),B=vec3(.36,.56,1.);
   return x<1.?mix(G,K,smoothstep(0.,1.,x)):x<2.?mix(K,B,smoothstep(1.,2.,x)):mix(B,G,smoothstep(2.,3.,x)); }
+
+// the sunrise: shafts of warm light open out from behind the ticket, like an unlock in a game, then turn slowly
+vec3 sunrise(vec2 p,out float I){ vec2 d=p-uS.xy; float r=length(d)/(uS.z*92.); vec2 u=d/max(length(d),1e-3); float T=uS7.y, A=uS7.x;
+  float sh=pow(noise(u*3.1+vec2(T*.045,-T*.03)),3.4)*1.9+pow(noise(u*8.5+vec2(-T*.07,T*.05)+5.),5.)*2.2+pow(noise(u*1.6+vec2(T*.02)+9.),2.)*.45;
+  float reach=.25+3.2*A; float along=smoothstep(reach,reach*.35,r)*smoothstep(.05,.42,r);
+  float core=exp(-r*r*2.2)*.55;
+  float flash=exp(-T*3.2)*step(0.,T)*.6;
+  I=(sh*along*exp(-r*.55)+core+flash*exp(-r*1.1))*A;
+  vec3 col=mix(mix(vec3(1.,.95,.80),vec3(1.,.80,.34),sat(r*.9)),vec3(.97,.50,.10),sat(r*.45-.25));
+  return col; }
 float rag(float y){ return 1.4*noise(vec2(y*.42,3.))+.8*noise(vec2(y*1.6,7.))+.45*noise(vec2(y*4.8,1.)); } // where the paper gave
 float slipD(vec2 t){ float teeth=abs(fract(t.y/5.75)-.5)*5.; return max(abs(t.y)-46.,max(t.x-TL+teeth,TX+rag(t.y)-t.x)); }
 mat3 sheetM(){ float a=uS4.x,b=uS3.z+uS4.y,r=uS.w; float ca=cos(a),sa=sin(a),cb=cos(b),sb=sin(b),cr=cos(r),sr=sin(r);
@@ -411,7 +421,8 @@ void main(){ vec2 p=vP; vec4 c=vec4(0.); mat3 M=sheetM(); vec3 N=M[2]; vec3 C=ve
     if(te<2.4){ float fb=smoothstep(2.4,0.,te)*(.55+.45*noise(vec2(t.y*7.,te*3.))); pc=mix(pc,vec3(.97,.965,.94)*(li+.06),fb*.8); } // torn paper is whiter inside
     pc+=sp*.035+vec3(1.)*pow(sat(dot(n,normalize(L+vec3(0.,0.,1.)))),40.)*.06; // thermal paper has a faint gloss
     c=over(vec4(pc,1.)*al,c); }
-  put(c); o+=vec4(vec3(.835,.826,.806),1.)*uS3.y*(1.-o.a); }`; // the page goes one shade deeper in its own tone, flat, so the paper stands out // a veil of the page itself behind it, so the ticket has the stage
+  put(c); vec4 sc=texture(uScene,gl_FragCoord.xy/(uS6.xy*uS6.z)); vec3 bg=(sc.rgb+vec3(.973,.973,.969)*(1.-sc.a))*mix(1.,.66,uS3.y); // the room behind stays, softly out of focus and a little lower
+  float I; vec3 sl=sunrise(p,I); bg=1.-(1.-bg)*(1.-sat(sl*I)); o+=vec4(bg,1.)*uS3.y*(1.-o.a); }`; // a veil of the page itself behind it, so the ticket has the stage
 
 // ------------------------------------------------------------------ confetti: two-sided paper, foil and streamers, each a strip that can twist, in 3D
 export const CONF_V = `#version 300 es
@@ -428,3 +439,7 @@ void main(){ int kind=int(mod(vK,4.)+.5),col=int(vK/4.); vec2 q=vU*2.-1.; if(kin
   vec3 c; if(metal){ vec3 r=mirror(n,vW*3.); c=studio(r)*base*1.15+base*.05+vec3(1.,.96,.9)*pow(sat(dot(n,normalize(L+vec3(0.,0.,1.)))),60.)*1.6; }
   else { float dif=.42+.62*abs(dot(n,L)); c=base*dif*(face?1.:.86)+studio(mirror(n,vW))*.05+vec3(1.)*pow(sat(dot(n,normalize(L+vec3(0.,0.,1.)))),24.)*.10; }
   put(vec4(c,1.)*a); }`;
+
+export const BLUR = `#version 300 es
+precision highp float; uniform sampler2D uT; uniform vec2 uD; in vec2 vT; out vec4 o;
+void main(){ const float w[5]=float[](.227,.194,.121,.054,.016); vec4 s=texture(uT,vT)*w[0]; for(int i=1;i<5;i++){ s+=(texture(uT,vT+uD*float(i))+texture(uT,vT-uD*float(i)))*w[i]; } o=s; }`;
