@@ -40,7 +40,8 @@ void put(vec4 c){ vec3 k=c.a>0.?c.rgb/c.a:vec3(0); float g=(hash(gl_FragCoord.xy
 
 // ------------------------------------------------------------------ pay: a card, the machine that takes it, and the ticket it prints
 export const PAY = SHARED + `
-uniform sampler2D uDots,uArt,uFace,uTicket,uFoil; uniform vec4 uCard; // x, lift, lean, tilt
+uniform sampler2D uDots,uArt,uTicket,uFoil,uCoinArt; uniform vec4 uCard; // x, lift, lean, tilt
+uniform vec4 uCoin,uCoinL; // the coin in your fingers: where it is on the ticket, how much of it is there, how hard it is pressed; its lean, and its turn
 uniform vec4 uGate; // how far the rollers have turned, lamp 0 off 1 reading 2 paid, ticket out, its curl
 const float P=8.,MOUTH=-150.,TL=184.; const vec2 ORG=vec2(-118.,-44.),H=vec2(320,56),WIN=vec2(94.,0.),CH=vec2(81,51);
 vec3 plastic(vec3 n,vec2 p,float base){ float g=hash(floor(p/uPix))*.5+noise(p*1.7)*.5; vec3 r=mirror(normalize(n+vec3((g-.5)*.05,(noise(p*1.9+9.)-.5)*.05,0.)),p); float f=.034+.55*pow(1.-n.z,3.); return vec3(base)*(.75+.5*n.y+.25*g)+studio(r)*f; }
@@ -53,6 +54,32 @@ vec3 wall(vec2 p){ vec3 c=vec3(.0048)*(1.+.5*noise(p*.8)); vec2 g=(p-ORG)/P; ive
   vec3 r=mirror(normalize(dn+vec3(l*.016,0.)),p); float li=.62+.75*sat(dot(dn,normalize(vec3(-.25-uLight.x,.75+uLight.y,.6))));
   vec3 face=cs<0.?vec3(1.0,.215,.008)*li*(.93+.14*ht)+studio(r)*.055:vec3(.0085)*li+studio(r)*.034; face*=1.-.26*rim; face+=vec3(.05)*smoothstep(.9,.2,abs(e+.9))*sat(dn.y+.35)*step(.5,abs(cs)); float notch=length(l-vec2(R*.72,-R*.72))-.95; face*=1.-.8*cut(notch);
   c=mix(c,face,cut(e)); c=mix(c,vec3(.17),cut(max(abs(v)-.42,abs(u)-R))*smoothstep(.22,.08,abs(cs))); return c; }
+// ---- a ten rupee coin, a real disc with a thickness: brass ring, steel centre, a milled edge. traced, so it turns in the light like one
+const float CR=14.5,CT=1.2;
+mat3 coinM(){ float a=mix(.78,1.06,uCoin.w)+uCoinL.y,r=-.62+uCoinL.z,b=uCoinL.x; float ca=cos(a),sa=sin(a),cr=cos(r),sr=sin(r),cb=cos(b),sb=sin(b);
+  mat3 X=mat3(1.,0.,0., 0.,ca,sa, 0.,-sa,ca), Z=mat3(cr,sr,0., -sr,cr,0., 0.,0.,1.), Yb=mat3(cb,0.,-sb, 0.,1.,0., sb,0.,cb); return Z*X*Yb; }
+vec3 coinCentre(mat3 M,out float zc){ vec2 at=vec2(uCoin.x+320.+uGate.z-TL,uCoin.y); float u=sat((at.x-320.)/172.); at.y-=uGate.w*u*u*7.; vec3 A=M[2]; vec3 dn=vec3(0.,0.,-1.)-A*(-A.z); vec3 e=normalize(dn+vec3(1e-4,0.,0.))*CR*uCoin.z+A*CT*sign(-A.z)*uCoin.z; // the lowest point of the rim is the one that scrapes
+  zc=mix(15.,-e.z+.4,uCoin.w); return vec3(at-e.xy*mix(.55,1.,uCoin.w),zc); }
+float coinRelief(vec2 uv,float bias){ vec4 t=texture(uCoinArt,uv,bias); return t.r*.35+t.g*.45+t.b*.20; }
+vec4 coinSample(vec2 p,mat3 M,vec3 C,vec3 L){ float R=CR*uCoin.z,T=CT*uCoin.z; mat3 Mt=transpose(M); vec3 o=Mt*vec3(p-C.xy,60.),d=Mt*vec3(0.,0.,-1.); float best=1e9; vec3 n=vec3(0.); int part=-1;
+  for(int k=0;k<2;k++){ float zz=k==0?T:-T; if(abs(d.z)>1e-5){ float t=(zz-o.z)/d.z; vec3 h=o+d*t; if(t>0.&&t<best&&dot(h.xy,h.xy)<R*R){ best=t; n=vec3(0.,0.,sign(zz)); part=k; } } }
+  float a=dot(d.xy,d.xy),b=dot(o.xy,d.xy),c=dot(o.xy,o.xy)-R*R,q=b*b-a*c; if(a>1e-6&&q>0.){ float t=(-b-sqrt(q))/a; vec3 h=o+d*t; if(t>0.&&t<best&&abs(h.z)<T){ best=t; n=vec3(h.xy/R,0.); part=2; } }
+  if(part<0)return vec4(0.); vec3 h=o+d*best; float r=length(h.xy)/R; vec3 brass=vec3(1.,.70,.33),steel=vec3(.84,.85,.88);
+  vec3 nl=n,tint; float rough=0.;
+  if(part==2){ float ph=atan(h.y,h.x); nl=normalize(n+vec3(-h.y,h.x,0.)/R*sin(ph*96.)*.32); tint=brass*.92; rough=.10; } // the milled edge
+  else { float fl=part==0?1.:-1.; vec2 uv=h.xy/(2.*R)*vec2(fl,1.)+.5; float e=1./300.; float hc=coinRelief(uv,-.5); vec2 g=vec2(coinRelief(uv+vec2(e,0.),-.5)-coinRelief(uv-vec2(e,0.),-.5),coinRelief(uv+vec2(0.,e),-.5)-coinRelief(uv-vec2(0.,e),-.5));
+    float joint=smoothstep(.035,.0,abs(r-.645)); vec2 rd=h.xy/max(length(h.xy),1e-3); nl=normalize(vec3(-g*7.5*vec2(fl,1.)+rd*joint*.35*sign(r-.645),1.)); nl.z*=n.z;
+    tint=r<.645?steel:brass; float raised=smoothstep(.10,.45,hc); rough=mix(.55,.05,raised); tint*=mix(.80,1.06,raised); tint*=1.-.25*joint;
+    tint*=.94+.10*noise(h.xy*7.)+.05*noise(h.xy*23.); } // a coin that has been in a few pockets
+  vec3 nw=normalize(M*nl); vec3 rf=mirror(nw,(p-C.xy)*9.); vec3 env=studio(rf); vec3 dull=studio(normalize(rf+vec3(0.,.5,1.)))*.55+.18*vec3(.9,.92,.95);
+  vec3 col=mix(env,dull,rough)*tint*1.05+tint*.03+vec3(1.,.95,.88)*pow(sat(dot(nw,normalize(L+vec3(0.,0.,1.)))),mix(140.,18.,rough))*mix(1.4,.25,rough);
+  col*=.80+.32*sat(dot(nw,L)); return vec4(col,1.); }
+vec4 coin(vec2 p,vec3 L){ if(uCoin.z<.01)return vec4(0.); mat3 M=coinM(); float zc; vec3 C=coinCentre(M,zc); vec2 dq=p-C.xy; if(dot(dq,dq)>(CR+3.)*(CR+3.)*uCoin.z*uCoin.z+700.)return vec4(0.);
+  // its shadow on the paper, dark and tight when pressed, soft and far when held up
+  vec2 so=-L.xy/L.z*zc; vec2 U=M[0].xy*CR*uCoin.z,V=M[1].xy*CR*uCoin.z; vec2 w=p-C.xy-so; float det=U.x*V.y-U.y*V.x; det=abs(det)>1e-3?det:1e-3; vec2 st=vec2(w.x*V.y-w.y*V.x,U.x*w.y-U.y*w.x)/det; float sd=(length(st)-1.)*CR*uCoin.z*.8; float bl=.8+zc*.30;
+  vec4 c=vec4(vec3(.02,.018,.015),1.)*smoothstep(bl,-bl,sd)*mix(.20,.46,uCoin.w)*uCoin.z;
+  if(dot(dq,dq)<(CR+2.)*(CR+2.)*uCoin.z*uCoin.z){ vec4 s=vec4(0.); for(int i=0;i<4;i++){ vec2 o=(vec2(float(i&1),float(i>>1))-.5)*.5*uPix; s+=coinSample(p+o,M,C,L); } c=over(s*.25,c); }
+  return c; }
 void main(){ vec2 p=vP; float d=box(p,H,26.); vec4 c=shade(box(p+vec2(0,4),vec2(318,55),26.),box(p+vec2(0,15),vec2(312,52),30.),1.);
   // ---- the ticket, coming out from behind the right end
   if(uGate.z>.5&&p.x>290.){ float u=sat((p.x-320.)/172.); float bow=uGate.w*u*u; vec2 t=vec2(p.x-320.-uGate.z+TL,p.y+bow*7.); float teeth=abs(fract(t.y/5.75)-.5)*5.; 
@@ -78,9 +105,6 @@ void main(){ vec2 p=vP; float d=box(p,H,26.); vec4 c=shade(box(p+vec2(0,4),vec2(
     if(dc<1.){ vec2 bn=boxN(q,CH,7.5); vec3 n=edgeN(bn,dc,1.9); float in_=smoothstep(-1.4,-2.8,dc); float hair=(noise(vec2(q.x*.035,q.y*3.1))-.5)+.7*(noise(vec2(q.x*.09+7.,q.y*7.3))-.5); n=normalize(vec3(n.xy*.80+vec2(sin(uCard.z)*1.2+uCard.w*.5,hair*.17*in_),n.z));
       vec3 m=studio(mirror(n,q*vec2(2.6,4.)))*vec3(.90,.895,.885)*.98+.02; m=m*.78+vec3(.95,.94,.92)*sheen(q,205.,uCard.z*1.3-.12+uCard.x*.0014)*.66*in_; m*=.93+.16*hair;
       vec2 au_=q/vec2(176.,112.)+.5, e=vec2(.35/176.,.35/112.); vec4 a=texture(uArt,au_); float ay=texture(uArt,au_+vec2(0.,e.y*2.4)).r-texture(uArt,au_-vec2(0.,e.y*2.4)).r; m=mix(m,vec3(.016)+studio(mirror(normalize(vec3(0.,hair*.5,1.)),q*3.))*.05,a.r*.96); m+=vec3(.55)*sat(ay)*(1.-a.r)*.55; // burnt in by a laser, with a lit lower lip
-      // the orange X across the right, after the FamX card: each arm folded down its middle, enamel set into the steel, so it turns in the light with the card
-      { vec3 L=normalize(vec3(-.35-uLight.x,.72+uLight.y,.60)); vec3 fn; vec4 x=famx(vec2(760.,212.)+vec2(q.x-47.,6.-q.y)*6.2,fn); vec3 xn=normalize(fn+vec3(n.xy,0.)); float lum=dot(x.rgb,vec3(.3,.6,.1))/.12;
-        vec3 or=vec3(1.,.30,.012)*(.30+.78*lum)*(.80+.40*dot(xn,L)); or+=studio(mirror(xn,q*vec2(2.6,4.)))*vec3(1.,.55,.25)*.16+vec3(1.,.62,.30)*sheen(q,205.,uCard.z*1.3-.12+uCard.x*.0014)*.20*in_; or*=.95+.08*hair; m=mix(m,or,x.a*in_); }
       vec2 k=q-vec2(-47.,1.); float dk=box(k,vec2(16.,12.5),4.); vec3 kn=normalize(vec3(sin(uCard.z)*1.1+.10*sin(k.y*.55)+boxN(k,vec2(16.,12.5),4.)*smoothstep(-2.,0.,dk)*.9,1.)); vec3 gold=studio(mirror(kn,k*6.))*vec3(1.,.69,.28)*1.2+vec3(.05,.03,.008)+vec3(1.,.74,.34)*.16*smoothstep(-12.,12.,k.y+k.x*.4); m*=1.-.5*smoothstep(1.3,.2,abs(dk)); m=mix(m,gold*(1.-.80*a.b),cut(dk));
       c=over(vec4(m,1.)*cut(dc),c); }
     c.rgb*=mix(1.,lip,cut(d));
@@ -94,6 +118,7 @@ void main(){ vec2 p=vP; float d=box(p,H,26.); vec4 c=shade(box(p+vec2(0,4),vec2(
     vec2 lp=p-vec2(-134.,35.); float ll=length(lp)-3.4; vec3 lc=uGate.y<.5?vec3(.012,.012,.011):uGate.y<1.5?vec3(1.,.30,.010):vec3(.035,.62,.12); lc=lc*(.55+.6*sat(1.-dot(lp,lp)/11.))+studio(normalize(vec3(lp*.22,1.)))*.06; b*=1.-.8*smoothstep(1.6,.3,abs(ll-.4)); b=mix(b,lc,cut(ll)); b+=lc*step(.5,uGate.y)*.10*exp(-max(ll,0.)*.55)*step(0.,ll);
     for(int i=0;i<2;i++){ vec2 s=p-vec2(-134.,i==0?-35.:0.); float sl=length(s); if(sl<5.6){ b*=1.-.7*smoothstep(5.6,4.4,sl); float a=float(i)*.5+.35; vec2 h=vec2(cos(a)*s.x+sin(a)*s.y,-sin(a)*s.x+cos(a)*s.y); float hex=max(abs(h.x)*.866+abs(h.y)*.5,abs(h.y))-2.; vec3 sn=normalize(vec3(s/4.6*.9*smoothstep(2.4,4.6,sl)+.05*vec2(sin(sl*9.)),1.)); vec3 sc=steelish(sn,s*6.)*.62; sc=mix(sc,vec3(.008),cut(hex)); b=mix(b,sc,cut(sl-4.5)); } }
     c=over(vec4(b,1.)*cut(dh),c); }
+  c=over(coin(p,normalize(vec3(-.35-uLight.x,.72+uLight.y,.60))),c);
   put(c); }`;
 
 // ------------------------------------------------------------------ freeze: ruby metal, and the ice that grows on it
