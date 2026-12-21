@@ -66,6 +66,12 @@ export function bank(SR, seed = 11) {
   B.land = [(() => { const o = buf(.5); ring(o, 0, [[150, 1, .05], [330, .35, .025], [1150, .10, .010]], 1, .0012); air(o, 0, .07, .45, { type: 'bp', f: 900, q: .6, att: .004, fall: 6 }); return norm(o, .5); })()]; // paper landing on a table, soft
   B.pop = some(2, () => { const o = buf(1.8); ring(o, 0, [[62, 1, .09], [124, .45, .05], [310, .2, .03]], 1.1, .0004); air(o, 0, .035, 1.3, { type: 'bp', f: 1700, q: .55, fall: 9 }); air(o, .002, .012, .9, { type: 'hp', f: 4200, q: .7 });
     for (let i = 0; i < 340; i++) air(o, .03 + U(0, 1) ** 1.7 * 1.5, U(.002, .009), U(.025, .10), { type: 'bp', f: U(2600, 8200), q: U(1, 3.2), fall: 5 }); return norm(o, .72); });
+  // the sunrise: a warm chord swells up with the light, a little shimmer on top, then it settles
+  B.rise = [(() => { const len = 3.4, L = buf(len), Rr = buf(len); const notes = [[146.83, .55], [220, .5], [293.66, .62], [369.99, .42], [440, .45], [587.33, .30], [739.99, .20]];
+    notes.forEach(([f, g], j) => { for (const [ch, det, ph0] of [[L, 1 - .0016 * (j % 3), 0], [Rr, 1 + .0016 * (j % 3), 1.3]]) { let ph = ph0; for (let i = 0; i < ch.length; i++) { const t = i / SR, env = (1 - Math.exp(-t / .32)) * Math.exp(-Math.max(0, t - .5) / 1.25); ph += TAU * f * det / SR; ch[i] += (Math.sin(ph) + .18 * Math.sin(2 * ph) + .06 * Math.sin(3 * ph)) * g * env * .22; } } });
+    for (const [f, at] of [[1174.66, .18], [1479.98, .30], [1760, .42], [2349.32, .56], [2959.96, .70]]) { for (const [ch, p] of [[L, 0], [Rr, 2.1]]) { let ph = p; for (let i = Math.round(at * SR); i < ch.length; i++) { const t = i / SR - at; ph += TAU * f / SR; ch[i] += Math.sin(ph) * (1 - Math.exp(-t / .05)) * Math.exp(-t / .9) * (.75 + .25 * Math.sin(TAU * 5.5 * t + p)) * .05; } } }
+    const sw = buf(len); air(sw, 0, 1.2, .55, { type: 'bp', f: 500, to: 5200, q: .7, att: .55, fall: 3.2 }); for (let i = 0; i < sw.length; i++) { L[i] += sw[i] * .55; Rr[i] += sw[i] * .45; }
+    return norm([L, Rr], .62); })()];
   return B;
 }
 if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope) self.onmessage = e => { const B = bank(e.data), move = []; for (const k in B) for (const v of B[k]) for (const c of Array.isArray(v) ? v : [v]) move.push(c.buffer); self.postMessage(B, move); };

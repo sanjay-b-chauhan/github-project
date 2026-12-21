@@ -382,14 +382,18 @@ const float TL=184.,TX=14.,EYE=1500.;
 vec3 holo(float x){ x=fract(x)*3.; const vec3 G=vec3(1.,.80,.16),K=vec3(1.,.26,.50),B=vec3(.36,.56,1.);
   return x<1.?mix(G,K,smoothstep(0.,1.,x)):x<2.?mix(K,B,smoothstep(1.,2.,x)):mix(B,G,smoothstep(2.,3.,x)); }
 
-// the sunrise: shafts of warm light open out from behind the ticket, like an unlock in a game, then turn slowly
+// the sunrise: shafts of orange and gold light turn slowly behind the ticket, like an unlock in a game
+vec2 rot2(vec2 v,float a){ float c=cos(a),s=sin(a); return vec2(c*v.x-s*v.y,s*v.x+c*v.y); }
 vec3 sunrise(vec2 p,out float I){ vec2 d=p-uS.xy; float r=length(d)/(uS.z*92.); vec2 u=d/max(length(d),1e-3); float T=uS7.y, A=uS7.x;
-  float sh=pow(noise(u*3.1+vec2(T*.045,-T*.03)),3.4)*1.9+pow(noise(u*8.5+vec2(-T*.07,T*.05)+5.),5.)*2.2+pow(noise(u*1.6+vec2(T*.02)+9.),2.)*.45;
-  float reach=.25+3.2*A; float along=smoothstep(reach,reach*.35,r)*smoothstep(.05,.42,r);
-  float core=exp(-r*r*2.2)*.55;
-  float flash=exp(-T*3.2)*step(0.,T)*.6;
-  I=(sh*along*exp(-r*.55)+core+flash*exp(-r*1.1))*A;
-  vec3 col=mix(mix(vec3(1.,.95,.80),vec3(1.,.80,.34),sat(r*.9)),vec3(.97,.50,.10),sat(r*.45-.25));
+  float fine=pow(noise(rot2(u,T*.21)*9.5),6.)*3.2;            // thin bright shafts, turning one way
+  float wide=pow(noise(rot2(u,-T*.12)*2.7+7.),2.6)*1.5;        // broad soft beams, turning the other way
+  float mid=pow(noise(rot2(u,T*.07)*5.3+3.),4.)*1.9;
+  float breathe=.86+.14*sin(T*1.25);
+  float reach=.25+3.4*A; float along=smoothstep(reach,reach*.35,r)*smoothstep(.04,.40,r);
+  float core=exp(-r*r*2.4)*.75, flash=exp(-T*3.)*step(0.,T)*.7;
+  I=((fine+wide+mid)*breathe*along*exp(-r*.42)+core+flash*exp(-r*1.))*A;
+  vec3 col=mix(vec3(1.,.95,.82),vec3(1.,.72,.24),sat(r*1.2));
+  col=mix(col,vec3(1.,.42,.06),sat(r*.6-.2));
   return col; }
 float rag(float y){ return 1.4*noise(vec2(y*.42,3.))+.8*noise(vec2(y*1.6,7.))+.45*noise(vec2(y*4.8,1.)); } // where the paper gave
 float slipD(vec2 t){ float teeth=abs(fract(t.y/5.75)-.5)*5.; return max(abs(t.y)-46.,max(t.x-TL+teeth,TX+rag(t.y)-t.x)); }
@@ -398,10 +402,10 @@ mat3 sheetM(){ float a=uS4.x,b=uS3.z+uS4.y,r=uS.w; float ca=cos(a),sa=sin(a),cb=
 // where a ray meets the sheet, in the ticket's own units
 vec2 hit(vec3 o,vec3 d,mat3 M,vec3 C,out float z){ vec3 N=M[2]; float dn=dot(d,N); float t=abs(dn)>1e-4?dot(C-o,N)/dn:-1.; if(t<0.)t=1e6; vec3 X=o+d*t; vec3 l=transpose(M)*(X-C)/uS.z; z=X.z; vec2 q=l.xy; q.y+=uS3.x*pow(sat((q.x+85.)/170.),2.)*7.; return q+vec2((TX+TL)*.5,0.); }
 void main(){ vec2 p=vP; vec4 c=vec4(0.); mat3 M=sheetM(); vec3 N=M[2]; vec3 C=vec3(uS.xy,0.); vec3 L=normalize(vec3(-.35-uLight.x,.72+uLight.y,.60));
-  { float z; vec2 ts=hit(vec3(p,-uS2.x),L,M,C,z); float ds=slipD(ts)*uS.z; float bl=2.5+uS2.x*.5; c=vec4(vec3(.05,.045,.04),1.)*(.20-.0011*uS2.x)*smoothstep(bl,-bl,ds); } // the shadow it throws on the page below
+  { float z; vec2 ts=hit(vec3(p,-uS2.x),L,M,C,z); float ds=slipD(ts)*uS.z; float bl=3.+uS2.x*.55; c=vec4(vec3(.10,.05,.01),1.)*(.34-.0016*uS2.x)*smoothstep(bl,-bl,ds); } // the shadow it throws on the page below
   vec3 eye=vec3(0.,0.,EYE); float z; vec2 t=hit(eye,normalize(vec3(p,0.)-eye),M,C,z); float d=slipD(t); float fw=max(fwidth(d),1e-3); float al=sat(.5-d/fw);
   float te=t.x-(TX+rag(t.y)); float fuzz=smoothstep(1.2,0.,-te)*step(.62,noise(vec2(t.y*11.,0.)))*step(abs(t.y),45.)*step(-1.2,te); al=max(al,fuzz*.85*step(d,1.2+fw)); // fibres stand off the torn edge
-  if(al>0.){ bool back=dot(N,normalize(eye-vec3(p,0.)))<0.; float ph=t.x*.05-uTime*13.; vec3 n=normalize(N+M*vec3(.45*uS2.y*cos(ph),.04*uS3.x,0.)); if(back)n=-n;
+  if(al>0.){ bool back=dot(N,normalize(eye-vec3(p,0.)))<0.; float ph=t.x*.05-uTime*13.; float cx=(t.x-(TX+TL)*.5)/((TL-TX)*.5); vec3 n=normalize(N+M*vec3(.45*uS2.y*cos(ph)+.30*cx*abs(cx),.04*uS3.x-.12*(t.y/46.),0.)); /* the sheet is gently curved, so light rolls across it */ if(back)n=-n;
     float li=.66+.40*dot(n,L); float fib=noise(t*vec2(1.1,.35))*.5+noise(t*2.4)*.5; vec3 pc=vec3(.86,.845,.81)*li*(.95+.07*fib);
     vec3 sp=studio(mirror(n,p*.35));
     if(!back){ vec2 tu=vec2(t.x/TL,(t.y+46.)/92.); vec4 a=texture(uTicket,tu); pc*=1.-.93*a.r*(.90+.10*hash(floor(t*3.)));
@@ -421,8 +425,8 @@ void main(){ vec2 p=vP; vec4 c=vec4(0.); mat3 M=sheetM(); vec3 N=M[2]; vec3 C=ve
     if(te<2.4){ float fb=smoothstep(2.4,0.,te)*(.55+.45*noise(vec2(t.y*7.,te*3.))); pc=mix(pc,vec3(.97,.965,.94)*(li+.06),fb*.8); } // torn paper is whiter inside
     pc+=sp*.035+vec3(1.)*pow(sat(dot(n,normalize(L+vec3(0.,0.,1.)))),40.)*.06; // thermal paper has a faint gloss
     c=over(vec4(pc,1.)*al,c); }
-  put(c); vec4 sc=texture(uScene,gl_FragCoord.xy/(uS6.xy*uS6.z)); vec3 bg=(sc.rgb+vec3(.973,.973,.969)*(1.-sc.a))*mix(1.,.66,uS3.y); // the room behind stays, softly out of focus and a little lower
-  float I; vec3 sl=sunrise(p,I); bg=1.-(1.-bg)*(1.-sat(sl*I)); o+=vec4(bg,1.)*uS3.y*(1.-o.a); }`; // a veil of the page itself behind it, so the ticket has the stage
+  put(c); vec4 sc=texture(uScene,gl_FragCoord.xy/(uS6.xy*uS6.z)); vec3 bg=(sc.rgb+vec3(.973,.973,.969)*(1.-sc.a)); float vg=sat(length((gl_FragCoord.xy/(uS6.xy*uS6.z)-.5)*vec2(1.6,1.))); bg=mix(bg,bg*vec3(.98,.80,.60)*(1.-.30*vg*vg)+vec3(.04,.012,0.),uS3.y); // the room behind goes soft and takes on the warm light
+  float I; vec3 sl=sunrise(p,I); bg=1.-(1.-bg)*exp(-sl*I*1.25); /* light adds like film, so gold stays gold and never turns lemon */ o+=vec4(bg,1.)*uS3.y*(1.-o.a); }`; // a veil of the page itself behind it, so the ticket has the stage
 
 // ------------------------------------------------------------------ confetti: two-sided paper, foil and streamers, each a strip that can twist, in 3D
 export const CONF_V = `#version 300 es
