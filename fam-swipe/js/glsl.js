@@ -372,3 +372,48 @@ void main(){ vec2 q=gl_PointCoord*2.-1.; q.y=-q.y; int k=int(vK.x+.5); if(k==0){
   if(k==2){ q.y+=.35*sin(q.x*2.6+vK.z*9.); float e=max(abs(q.x)-.86,abs(q.y)/max(abs(turn),.16)-.42); float a=smoothstep(.10,-.10,e)*vA; float f=.34+.62*pow(abs(turn),1.5)-.10*q.y; o=vec4(vec3(f,f*1.005,f*1.02),1.)*a; return; }
   if(k==4){ vec2 w=gl_PointCoord*2.-1.; w.y=-w.y; float r=length(w); if(r>1.)discard; float z=sqrt(1.-r*r); float e=pow(1.-z,1.6); float hi=smoothstep(.34,.12,length(w-vec2(-.34,.42))); float lo=smoothstep(.9,.2,length(w-vec2(.22,-.42))); vec3 m=mix(vec3(.62,.74,.82),vec3(.18,.30,.40),e)+lo*.30+hi*.7; float a=(.30+.62*e+hi*.8)*smoothstep(1.,.86,r)*vA; o=vec4(min(m,1.),1.)*sat(a); return; }
   float r=length(q); float a=smoothstep(1.,.2,r)*vA; o=vec4(film(molten(vK.w)*1.3),1.)*a; }`;
+
+// ------------------------------------------------------------------ the ticket, torn free: it flies to the middle, turns over once, and lands
+export const SLIP = SHARED + `
+uniform sampler2D uTicket,uFoil; uniform vec4 uS,uS2,uS3,uS4; // centre, scale, spin | height, flutter, sheen, turn | bow, veil | tilt toward you
+const float TL=184.,TX=14.,EYE=1500.;
+float rag(float y){ return 1.4*noise(vec2(y*.42,3.))+.8*noise(vec2(y*1.6,7.))+.45*noise(vec2(y*4.8,1.)); } // where the paper gave
+float slipD(vec2 t){ float teeth=abs(fract(t.y/5.75)-.5)*5.; return max(abs(t.y)-46.,max(t.x-TL+teeth,TX+rag(t.y)-t.x)); }
+mat3 sheetM(){ float a=uS4.x,b=uS3.z+uS4.y,r=uS.w; float ca=cos(a),sa=sin(a),cb=cos(b),sb=sin(b),cr=cos(r),sr=sin(r);
+  mat3 X=mat3(1.,0.,0., 0.,ca,sa, 0.,-sa,ca), Y=mat3(cb,0.,-sb, 0.,1.,0., sb,0.,cb), Z=mat3(cr,sr,0., -sr,cr,0., 0.,0.,1.); return Z*Y*X; }
+// where a ray meets the sheet, in the ticket's own units
+vec2 hit(vec3 o,vec3 d,mat3 M,vec3 C,out float z){ vec3 N=M[2]; float dn=dot(d,N); float t=abs(dn)>1e-4?dot(C-o,N)/dn:-1.; if(t<0.)t=1e6; vec3 X=o+d*t; vec3 l=transpose(M)*(X-C)/uS.z; z=X.z; vec2 q=l.xy; q.y+=uS3.x*pow(sat((q.x+85.)/170.),2.)*7.; return q+vec2((TX+TL)*.5,0.); }
+void main(){ vec2 p=vP; vec4 c=vec4(0.); mat3 M=sheetM(); vec3 N=M[2]; vec3 C=vec3(uS.xy,0.); vec3 L=normalize(vec3(-.35-uLight.x,.72+uLight.y,.60));
+  { float z; vec2 ts=hit(vec3(p,-uS2.x),L,M,C,z); float ds=slipD(ts)*uS.z; float bl=2.+uS2.x*.36; c=vec4(vec3(.03,.025,.02),1.)*(.24-.0012*uS2.x)*smoothstep(bl,-bl,ds); } // the shadow it throws on the page below
+  vec3 eye=vec3(0.,0.,EYE); float z; vec2 t=hit(eye,normalize(vec3(p,0.)-eye),M,C,z); float d=slipD(t); float fw=max(fwidth(d),1e-3); float al=sat(.5-d/fw);
+  float te=t.x-(TX+rag(t.y)); float fuzz=smoothstep(1.2,0.,-te)*step(.62,noise(vec2(t.y*11.,0.)))*step(abs(t.y),45.)*step(-1.2,te); al=max(al,fuzz*.85*step(d,1.2+fw)); // fibres stand off the torn edge
+  if(al>0.){ bool back=dot(N,normalize(eye-vec3(p,0.)))<0.; float ph=t.x*.05-uTime*13.; vec3 n=normalize(N+M*vec3(.45*uS2.y*cos(ph),.04*uS3.x,0.)); if(back)n=-n;
+    float li=.66+.40*dot(n,L); float fib=noise(t*vec2(1.1,.35))*.5+noise(t*2.4)*.5; vec3 pc=vec3(.86,.845,.81)*li*(.95+.07*fib);
+    vec3 sp=studio(mirror(n,p*.35));
+    if(!back){ vec2 tu=vec2(t.x/TL,(t.y+46.)/92.); vec4 a=texture(uTicket,tu); pc*=1.-.93*a.r*(.90+.10*hash(floor(t*3.)));
+      vec2 zq=t-vec2(97.,-9.); const vec2 Z=vec2(75.,25.); float dz=box(zq,Z,4.); if(dz<1.){ float cz=smoothstep(.5,-.5,dz); pc=mix(pc,pc*vec3(.97,.955,.92),cz);
+        // the 25 is stamped in orange foil: it holds its colour and catches the light as the ticket turns
+        float gr=noise(t*6.)*.5+noise(t*13.)*.5; float sl=dot(sp,vec3(.3,.6,.1)); vec3 foil=vec3(1.,.215,.008)*(.42+.85*sl)+vec3(1.,.50,.16)*pow(sat(dot(n,normalize(L+vec3(0.,0.,1.)))),30.)*.75; foil*=.93+.12*gr;
+        pc=mix(pc,foil,a.b*cz); float f=texture(uFoil,(zq+Z)/(2.*Z)).a; vec3 fo=sp*vec3(.70,.71,.73)*.80+vec3(.15,.152,.158); pc=mix(pc,fo,smoothstep(.25,.7,f)*cz); }
+      float sh=(t.x+t.y*.55)/TL-uS2.z; pc+=vec3(1.,.97,.92)*exp(-sh*sh*40.)*.16*(1.-.6*a.b); } // one slow pass of light when it lands
+    else pc*=1.-.07*texture(uTicket,vec2(t.x/TL,(t.y+46.)/92.)).r; // the print shows faintly through the back
+    if(te<2.4){ float fb=smoothstep(2.4,0.,te)*(.55+.45*noise(vec2(t.y*7.,te*3.))); pc=mix(pc,vec3(.97,.965,.94)*(li+.06),fb*.8); } // torn paper is whiter inside
+    pc+=sp*.035+vec3(1.)*pow(sat(dot(n,normalize(L+vec3(0.,0.,1.)))),40.)*.06; // thermal paper has a faint gloss
+    c=over(vec4(pc,1.)*al,c); }
+  put(c); o+=vec4(vec3(.040,.040,.044),1.)*uS3.y*(1.-o.a); }`; // the room goes dark, only the ticket is lit // a veil of the page itself behind it, so the ticket has the stage
+
+// ------------------------------------------------------------------ confetti: two-sided paper, foil and streamers, each a strip that can twist, in 3D
+export const CONF_V = `#version 300 es
+layout(location=0) in vec4 aP; layout(location=1) in vec4 aR; layout(location=2) in vec4 aE; uniform vec4 uView; out vec3 vN; out vec2 vU; out vec2 vW; flat out float vK;
+mat3 rot(vec3 a){ vec3 c=cos(a),s=sin(a); return mat3(c.y*c.z,c.y*s.z,-s.y, s.x*s.y*c.z-c.x*s.z,s.x*s.y*s.z+c.x*c.z,s.x*c.y, c.x*s.y*c.z+s.x*s.z,c.x*s.y*s.z-s.x*c.z,c.x*c.y); }
+void main(){ int i=gl_VertexID; float u=float(i>>1)/15.,v=float(i&1); float th=(u-.5)*aE.z*6.2832;
+  vec3 lp=vec3((u-.5)*aE.x,(v-.5)*aE.y*cos(th),(v-.5)*aE.y*sin(th)); lp.z+=sin(u*3.1416)*aE.w; vec3 ln=normalize(vec3(-cos(u*3.1416)*3.1416/aE.x*aE.w*0.,-sin(th),cos(th)));
+  mat3 R=rot(aR.xyz); vec3 w=R*lp*aP.w+aP.xyz; vN=R*ln; vU=vec2(u,v); vW=w.xy; vK=aR.w; gl_Position=vec4(w.x*uView.x+uView.z,w.y*uView.y+uView.w,0.,1.); }`;
+export const CONF_F = SHARED.replace('in vec2 vP;', 'in vec3 vN; in vec2 vU; in vec2 vW; flat in float vK;') + `
+void main(){ int kind=int(mod(vK,4.)+.5),col=int(vK/4.); vec2 q=vU*2.-1.; if(kind==1&&dot(q,q)>1.)discard;
+  float ex=fwidth(vU.x)*1.2,ey=fwidth(vU.y)*1.2; float a=kind==1?smoothstep(1.,1.-max(ex,ey)*2.,length(q)):smoothstep(0.,ex,min(vU.x,1.-vU.x))*smoothstep(0.,ey,min(vU.y,1.-vU.y));
+  vec3 n=normalize(vN); bool face=n.z>=0.; if(!face)n=-n; vec3 L=normalize(vec3(-.35-uLight.x,.72+uLight.y,.60)); float wr=noise(vW*1.7+vK)*.5+noise(vW*4.1)*.5; n=normalize(n+vec3((wr-.5)*.25,0.,0.));
+  vec3 base; bool metal=false; if(col==0)base=vec3(1.,.215,.008); else if(col==1)base=vec3(.014,.013,.012); else if(col==2)base=vec3(.82,.81,.78); else if(col==3){ base=vec3(.90,.91,.93); metal=true; } else { base=vec3(1.,.68,.28); metal=true; }
+  vec3 c; if(metal){ vec3 r=mirror(n,vW*3.); c=studio(r)*base*1.15+base*.05+vec3(1.,.96,.9)*pow(sat(dot(n,normalize(L+vec3(0.,0.,1.)))),60.)*1.6; }
+  else { float dif=.42+.62*abs(dot(n,L)); c=base*dif*(face?1.:.86)+studio(mirror(n,vW))*.05+vec3(1.)*pow(sat(dot(n,normalize(L+vec3(0.,0.,1.)))),24.)*.10; }
+  put(vec4(c,1.)*a); }`;
