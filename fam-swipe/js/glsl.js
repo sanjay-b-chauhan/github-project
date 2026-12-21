@@ -74,15 +74,14 @@ void main(){ vec2 p=vP; float d=box(p,H,26.); vec4 c=shade(box(p+vec2(0,4),vec2(
   if(p.x<MOUTH+3.){ // ---- the card
     float ct=cos(uCard.w),st=sin(uCard.w); vec2 q=p-vec2(uCard.x,uCard.y); q=vec2(ct*q.x+st*q.y,-st*q.x+ct*q.y); float cy=cos(uCard.z); q.x/=cy; q*=1.+uCard.y*.0016; float dc=box(q,CH,7.5); 
     c=over(vec4(vec3(.006,.005,.004),1.)*.72*smoothstep(4.+uCard.y*1.1,-3.-uCard.y*.5,box(q+vec2(-1.,3.+uCard.y*1.25),CH,9.))*cut(d),c);
-    float th=cut(box(q+vec2(uCard.z*3.,1.5+uCard.y*.10),CH,7.5)); c=over(vec4(vec3(.050,.046,.043)*(.7+.5*studio(vec3(0.,-.4,.9)).g),1.)*th*.999,c);
-    if(dc<1.){ vec2 bn=boxN(q,CH,7.5); vec3 n=edgeN(bn,dc,1.9); float in_=smoothstep(-1.4,-2.8,dc); float hair=(noise(vec2(q.x*.035,q.y*3.1))-.5)+.7*(noise(vec2(q.x*.09+7.,q.y*7.3))-.5); n=normalize(vec3(n.xy*.80+vec2(sin(uCard.z)*1.2+uCard.w*.5,hair*.025*in_),n.z));
-      // the FamX card: soft black, the folded amber X, and its print. it turns in the light as it goes into the machine
-      vec3 L=normalize(vec3(-.35-uLight.x,.72+uLight.y,.60)); float sw=sheen(q,205.,uCard.z*1.3-.12+uCard.x*.0014)*in_; vec3 fn; vec4 x=famx(vec2(510.5,249.)+vec2(q.x,-q.y)*4.883,fn); vec3 xn=normalize(fn+vec3(n.xy,0.));
-      vec3 m=vec3(.0080)*(.92+.16*hair)+studio(mirror(n,q*vec2(2.6,4.)))*.042+vec3(.9,.92,.95)*sw*.030;
-      vec3 xc=x.rgb*(.78+.42*dot(xn,L))+studio(mirror(xn,q*vec2(2.6,4.)))*x.rgb*.55+vec3(1.,.80,.50)*sw*.07; m=mix(m,xc,x.a);
-      m+=vec3(.9,.92,.95)*pow(sat(1.-n.z),1.5)*.10; // the cut edge catches the light
-      vec2 au_=q/vec2(176.,112.)+.5; vec4 a=texture(uArt,au_); vec4 pr=texture(uFace,au_); m=mix(m,pr.rgb*pr.rgb*(.90+.14*studio(mirror(n,q)).g)+vec3(.04)*sw,pr.a); // printed on: the famX mark, the name, Prepaid, RuPay
-      vec2 k=q-vec2(-52.,-6.); float dk=box(k,vec2(16.,12.5),4.); vec3 kn=normalize(vec3(sin(uCard.z)*1.1+.10*sin(k.y*.55)+boxN(k,vec2(16.,12.5),4.)*smoothstep(-2.,0.,dk)*.9,1.)); vec3 gold=studio(mirror(kn,k*6.))*vec3(1.,.69,.28)*1.2+vec3(.05,.03,.008)+vec3(1.,.74,.34)*.16*smoothstep(-12.,12.,k.y+k.x*.4); m*=1.-.5*smoothstep(1.3,.2,abs(dk)); m=mix(m,gold*(1.-.80*a.b),cut(dk));
+    float th=cut(box(q+vec2(uCard.z*3.,1.5+uCard.y*.10),CH,7.5)); c=over(vec4(vec3(.34,.33,.32)*(.7+.5*studio(vec3(0.,-.4,.9)).g),1.)*th*.999,c);
+    if(dc<1.){ vec2 bn=boxN(q,CH,7.5); vec3 n=edgeN(bn,dc,1.9); float in_=smoothstep(-1.4,-2.8,dc); float hair=(noise(vec2(q.x*.035,q.y*3.1))-.5)+.7*(noise(vec2(q.x*.09+7.,q.y*7.3))-.5); n=normalize(vec3(n.xy*.80+vec2(sin(uCard.z)*1.2+uCard.w*.5,hair*.17*in_),n.z));
+      vec3 m=studio(mirror(n,q*vec2(2.6,4.)))*vec3(.90,.895,.885)*.98+.02; m=m*.78+vec3(.95,.94,.92)*sheen(q,205.,uCard.z*1.3-.12+uCard.x*.0014)*.66*in_; m*=.93+.16*hair;
+      vec2 au_=q/vec2(176.,112.)+.5, e=vec2(.35/176.,.35/112.); vec4 a=texture(uArt,au_); float ay=texture(uArt,au_+vec2(0.,e.y*2.4)).r-texture(uArt,au_-vec2(0.,e.y*2.4)).r; m=mix(m,vec3(.016)+studio(mirror(normalize(vec3(0.,hair*.5,1.)),q*3.))*.05,a.r*.96); m+=vec3(.55)*sat(ay)*(1.-a.r)*.55; // burnt in by a laser, with a lit lower lip
+      // the orange X across the right, after the FamX card: each arm folded down its middle, enamel set into the steel, so it turns in the light with the card
+      { vec3 L=normalize(vec3(-.35-uLight.x,.72+uLight.y,.60)); vec3 fn; vec4 x=famx(vec2(760.,212.)+vec2(q.x-47.,6.-q.y)*6.2,fn); vec3 xn=normalize(fn+vec3(n.xy,0.)); float lum=dot(x.rgb,vec3(.3,.6,.1))/.12;
+        vec3 or=vec3(1.,.30,.012)*(.30+.78*lum)*(.80+.40*dot(xn,L)); or+=studio(mirror(xn,q*vec2(2.6,4.)))*vec3(1.,.55,.25)*.16+vec3(1.,.62,.30)*sheen(q,205.,uCard.z*1.3-.12+uCard.x*.0014)*.20*in_; or*=.95+.08*hair; m=mix(m,or,x.a*in_); }
+      vec2 k=q-vec2(-47.,1.); float dk=box(k,vec2(16.,12.5),4.); vec3 kn=normalize(vec3(sin(uCard.z)*1.1+.10*sin(k.y*.55)+boxN(k,vec2(16.,12.5),4.)*smoothstep(-2.,0.,dk)*.9,1.)); vec3 gold=studio(mirror(kn,k*6.))*vec3(1.,.69,.28)*1.2+vec3(.05,.03,.008)+vec3(1.,.74,.34)*.16*smoothstep(-12.,12.,k.y+k.x*.4); m*=1.-.5*smoothstep(1.3,.2,abs(dk)); m=mix(m,gold*(1.-.80*a.b),cut(dk));
       c=over(vec4(m,1.)*cut(dc),c); }
     c.rgb*=mix(1.,lip,cut(d));
     // ---- three rubber tyres on a steel axle. the top of a roller runs against the card
